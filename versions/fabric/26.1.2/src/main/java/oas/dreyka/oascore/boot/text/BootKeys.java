@@ -17,11 +17,12 @@ public final class BootKeys {
     public static final String LOG_HEADER = "oascore.boot.log.header";
     public static final String LOG_LINK = "oascore.boot.log.link";
     public static final String LOG_FOOTER = "oascore.boot.log.footer";
+    public static final String LOG_FOOTER_CLIENT = "oascore.boot.log.footer.client";
     public static final String KIND_MISSING = "oascore.boot.kind.missing";
     public static final String KIND_TOO_OLD = "oascore.boot.kind.too_old";
     public static final String KIND_DOES_NOT_FIT = "oascore.boot.kind.does_not_fit";
     public static final List<String> ALL = List.of(TITLE, INTRO, ROW, VERSIONS, VERSIONS_MISSING, VERSIONS_INSTALLED,
-        NEEDED_BY, VIOLATION, DOWNLOAD, QUIT, LOG_HEADER, LOG_LINK, LOG_FOOTER, KIND_MISSING, KIND_TOO_OLD, KIND_DOES_NOT_FIT);
+        NEEDED_BY, VIOLATION, DOWNLOAD, QUIT, LOG_HEADER, LOG_LINK, LOG_FOOTER, LOG_FOOTER_CLIENT, KIND_MISSING, KIND_TOO_OLD, KIND_DOES_NOT_FIT);
 
     private BootKeys() {
     }

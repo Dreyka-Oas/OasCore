@@ -14,5 +14,6 @@
   "oascore.boot.quit": "Quitter le jeu",
   "oascore.boot.log.header": "OasCore a arrêté le jeu avant son chargement : des mods ont besoin de quelque chose qui manque ou qui est trop ancien.",
   "oascore.boot.log.link": "Téléchargement : %s",
-  "oascore.boot.log.footer": "Installe ce qui est listé plus haut, puis relance le serveur."
+  "oascore.boot.log.footer": "Installe ce qui est listé plus haut, puis relance le serveur.",
+  "oascore.boot.log.footer.client": "Installe ce qui est listé plus haut, puis relance le jeu."
 }

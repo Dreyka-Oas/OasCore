@@ -14,5 +14,6 @@
   "oascore.boot.quit": "Quit game",
   "oascore.boot.log.header": "OasCore stopped the game before it loaded: some mods need something that is missing or too old.",
   "oascore.boot.log.link": "Download: %s",
-  "oascore.boot.log.footer": "Install what is listed above, then start the server again."
+  "oascore.boot.log.footer": "Install what is listed above, then start the server again.",
+  "oascore.boot.log.footer.client": "Install what is listed above, then start the game again."
 }

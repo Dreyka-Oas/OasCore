@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import java.util.Optional;
+import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.Version;
 import oas.dreyka.oascore.boot.report.InstallProblem;
 import oas.dreyka.oascore.boot.report.InstallProblem.Kind;
@@ -24,7 +25,7 @@ class ServerReportLogTest {
             List.of("OasCore Test B"), List.of(new Violation("OasCore Test C", "~1.5")),
             "https://modrinth.com/mods?q=oascore_fixture_api");
 
-        List<String> lines = ServerReportLog.lines(new InstallReport(List.of(fabricApi, api)), BootText.english());
+        List<String> lines = ServerReportLog.lines(new InstallReport(List.of(fabricApi, api)), BootText.english(), EnvType.SERVER);
 
         assertEquals(List.of(
             "OasCore stopped the game before it loaded: some mods need something that is missing or too old.",
@@ -32,5 +33,16 @@ class ServerReportLogTest {
             "OasCore Test API: version too old. Installed version: 1.0.0, minimum version: 2.0.0. Needed by: OasCore Test B. Download: https://modrinth.com/mods?q=oascore_fixture_api",
             "  OasCore Test C asks for ~1.5",
             "Install what is listed above, then start the server again."), lines);
+    }
+
+    @Test
+    void clientLogEndsOnStartingTheGameAgain() throws Exception {
+        InstallProblem fabricApi = new InstallProblem("fabric-api", "Fabric API", Kind.MISSING, Optional.empty(),
+            Optional.of(new Minimum(Version.parse("0.155.3"), false)), List.of("OasCore"), List.of(),
+            "https://modrinth.com/mod/fabric-api");
+
+        List<String> lines = ServerReportLog.lines(new InstallReport(List.of(fabricApi)), BootText.english(), EnvType.CLIENT);
+
+        assertEquals("Install what is listed above, then start the game again.", lines.getLast());
     }
 }

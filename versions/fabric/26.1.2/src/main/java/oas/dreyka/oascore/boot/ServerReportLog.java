@@ -3,6 +3,7 @@ package oas.dreyka.oascore.boot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
+import net.fabricmc.api.EnvType;
 import oas.dreyka.oascore.boot.report.InstallProblem;
 import oas.dreyka.oascore.boot.report.InstallReport;
 import oas.dreyka.oascore.boot.text.BootKeys;
@@ -14,11 +15,11 @@ public final class ServerReportLog {
     private ServerReportLog() {
     }
 
-    public static void write(InstallReport report, Logger logger) {
-        lines(report, BootText.english()).forEach(logger::error);
+    public static void write(InstallReport report, Logger logger, EnvType environment) {
+        lines(report, BootText.english(), environment).forEach(logger::error);
     }
 
-    public static List<String> lines(InstallReport report, BootText text) {
+    public static List<String> lines(InstallReport report, BootText text, EnvType environment) {
         List<String> lines = new ArrayList<>();
         lines.add(text.template(BootKeys.LOG_HEADER));
         for (InstallProblem problem : report.problems()) {
@@ -26,7 +27,7 @@ public final class ServerReportLog {
             problem.violations().forEach(violation ->
                 lines.add("  " + text.format(BootKeys.VIOLATION, violation.requesterName(), violation.constraint())));
         }
-        lines.add(text.template(BootKeys.LOG_FOOTER));
+        lines.add(text.template(environment == EnvType.SERVER ? BootKeys.LOG_FOOTER : BootKeys.LOG_FOOTER_CLIENT));
         return lines;
     }
 
