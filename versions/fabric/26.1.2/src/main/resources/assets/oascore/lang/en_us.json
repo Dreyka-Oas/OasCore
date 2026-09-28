@@ -1,1 +1,18 @@
-{}
+{
+  "oascore.boot.title": "Something is missing to start the game",
+  "oascore.boot.intro": "These mods need something that is missing or too old. Install it, then start the game again.",
+  "oascore.boot.row": "%s: %s",
+  "oascore.boot.kind.missing": "not installed",
+  "oascore.boot.kind.too_old": "version too old",
+  "oascore.boot.kind.does_not_fit": "version does not fit",
+  "oascore.boot.versions": "Installed version: %s, minimum version: %s",
+  "oascore.boot.versions.missing": "Minimum version: %s",
+  "oascore.boot.versions.installed": "Installed version: %s",
+  "oascore.boot.needed_by": "Needed by: %s",
+  "oascore.boot.violation": "%s asks for %s",
+  "oascore.boot.download": "Download",
+  "oascore.boot.quit": "Quit game",
+  "oascore.boot.log.header": "OasCore stopped the game before it loaded: some mods need something that is missing or too old.",
+  "oascore.boot.log.link": "Download: %s",
+  "oascore.boot.log.footer": "Install what is listed above, then start the server again."
+}

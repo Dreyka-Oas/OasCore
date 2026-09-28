@@ -1,1 +1,18 @@
-{}
+{
+  "oascore.boot.title": "Il manque quelque chose pour lancer le jeu",
+  "oascore.boot.intro": "Ces mods ont besoin de quelque chose qui manque ou qui est trop ancien. Installe-le, puis relance le jeu.",
+  "oascore.boot.row": "%s : %s",
+  "oascore.boot.kind.missing": "à installer",
+  "oascore.boot.kind.too_old": "version trop ancienne",
+  "oascore.boot.kind.does_not_fit": "version qui ne convient pas",
+  "oascore.boot.versions": "Version installée : %s, version minimale : %s",
+  "oascore.boot.versions.missing": "Version minimale : %s",
+  "oascore.boot.versions.installed": "Version installée : %s",
+  "oascore.boot.needed_by": "Nécessaire à : %s",
+  "oascore.boot.violation": "%s demande %s",
+  "oascore.boot.download": "Télécharger",
+  "oascore.boot.quit": "Quitter le jeu",
+  "oascore.boot.log.header": "OasCore a arrêté le jeu avant son chargement : des mods ont besoin de quelque chose qui manque ou qui est trop ancien.",
+  "oascore.boot.log.link": "Téléchargement : %s",
+  "oascore.boot.log.footer": "Installe ce qui est listé plus haut, puis relance le serveur."
+}
