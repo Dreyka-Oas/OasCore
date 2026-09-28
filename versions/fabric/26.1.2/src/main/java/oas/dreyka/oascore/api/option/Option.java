@@ -1,0 +1,91 @@
+package oas.dreyka.oascore.api.option;
+
+import com.google.gson.JsonElement;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Pattern;
+import oas.dreyka.oascore.config.Slot;
+
+public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOption, TextOption, ChoiceOption {
+    private static final Pattern KEY = Pattern.compile("[a-z][a-zA-Z0-9]*");
+
+    private final String key;
+    private final T defaultValue;
+    private final Slot<T> slot;
+    private final List<String> formerKeys = new CopyOnWriteArrayList<>();
+
+    Option(String key, T defaultValue, Slot<T> slot) {
+        requireCamelCase(key);
+        this.key = key;
+        this.defaultValue = defaultValue;
+        this.slot = slot;
+    }
+
+    public String key() {
+        return key;
+    }
+
+    public T defaultValue() {
+        return defaultValue;
+    }
+
+    public T value() {
+        return slot.current();
+    }
+
+    public String defaultText() {
+        return format(defaultValue);
+    }
+
+    public void onChange(Runnable listener) {
+        slot.listen(listener);
+    }
+
+    public List<String> formerKeys() {
+        return List.copyOf(formerKeys);
+    }
+
+    public Optional<Range> range() {
+        return Optional.empty();
+    }
+
+    public final Parsed<T> accept(String text) {
+        Parsed<T> parsed = parse(text);
+        if (!parsed.isAccepted()) {
+            return parsed;
+        }
+        return check(parsed.value()).map(Parsed::<T>refused).orElse(parsed);
+    }
+
+    public abstract Option<T> renamedFrom(String formerKey);
+
+    public abstract Parsed<T> parse(String text);
+
+    public abstract String format(T value);
+
+    public abstract Optional<Refusal> check(T value);
+
+    public abstract T clamp(T value);
+
+    public abstract JsonElement toJson(T value);
+
+    public abstract Optional<T> fromJson(JsonElement element);
+
+    void addFormerKey(String formerKey) {
+        requireCamelCase(formerKey);
+        if (formerKey.equals(key)) {
+            throw new IllegalArgumentException(key + " cannot be renamed from itself");
+        }
+        formerKeys.add(formerKey);
+    }
+
+    private static void requireCamelCase(String key) {
+        if (!KEY.matcher(key).matches()) {
+            throw new IllegalArgumentException("option key " + key + " must be camelCase, like sleepDistance");
+        }
+    }
+
+    public record Range(String min, String max) {
+    }
+}
