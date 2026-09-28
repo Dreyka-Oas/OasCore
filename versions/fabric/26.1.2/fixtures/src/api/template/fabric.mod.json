@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "oascore_fixture_api",
+  "version": "${version}",
+  "name": "OasCore Test API",
+  "environment": "*"
+}

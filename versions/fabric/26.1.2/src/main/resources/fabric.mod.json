@@ -8,8 +8,12 @@
   "license": "MIT",
   "icon": "assets/oascore/icon.png",
   "environment": "*",
+  "languageAdapters": {
+    "oas": "oas.dreyka.oascore.boot.GatedLanguageAdapter"
+  },
   "entrypoints": {
-    "main": ["oas.dreyka.oascore.OasCoreMod"]
+    "preLaunch": ["oas.dreyka.oascore.boot.OasCorePreLaunch"],
+    "main": [{ "adapter": "oas", "value": "oas.dreyka.oascore.OasCoreMod" }]
   },
   "depends": {
     "minecraft": "~26.1.2",

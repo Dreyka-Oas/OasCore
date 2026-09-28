@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "oascore_fixture_a",
+  "version": "1.0.0",
+  "name": "OasCore Test A",
+  "environment": "*",
+  "entrypoints": {
+    "main": [{ "adapter": "oas", "value": "oas.dreyka.oascore.fixture.a.FixtureA" }]
+  },
+  "mixins": ["oascore_fixture_a.mixins.json"],
+  "depends": { "oascore": "*" },
+  "recommends": { "oascore_fixture_api": ">=1.5.0" }
+}

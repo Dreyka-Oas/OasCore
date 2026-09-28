@@ -52,6 +52,11 @@ tasks.test {
 val headlessWayland = providers.gradleProperty("headlessWayland")
 
 loom {
+    mods {
+        register("oascore") {
+            sourceSet(sourceSets.main.get())
+        }
+    }
     runs {
         named("client") {
             runDir("run")
@@ -65,6 +70,40 @@ loom {
             if (headlessWayland.isPresent) {
                 environmentVariable("WAYLAND_DISPLAY", headlessWayland.get())
             }
+        }
+    }
+}
+
+val bootScenario = providers.gradleProperty("oascoreBootScenario")
+val scenarioFixtures = mapOf(
+    "absent" to listOf("consumerAJar"),
+    "too-old" to listOf("apiJar100", "consumerBJar"),
+    "two-minimums" to listOf("apiJar100", "consumerAJar", "consumerBJar"),
+    "java" to listOf("consumerJavaJar"),
+    "all-good" to listOf("apiJar200", "consumerAJar", "consumerBJar"),
+)
+
+if (bootScenario.isPresent) {
+    evaluationDependsOn(":fixtures")
+    val scenario = bootScenario.get()
+    val jarNames = scenarioFixtures[scenario] ?: error("oascoreBootScenario $scenario, expected one of ${scenarioFixtures.keys}")
+    val jarTasks = jarNames.map { project(":fixtures").tasks.named<Jar>(it) }
+    val addMods = jarTasks.joinToString(File.pathSeparator) { it.get().archiveFile.get().asFile.absolutePath }
+    loom.runs.matching { it.name == "client" || it.name == "server" }.configureEach { vmArg("-Dfabric.addMods=$addMods") }
+    tasks.matching { it.name == "runClient" || it.name == "runServer" }.configureEach { dependsOn(jarTasks) }
+    if (scenario == "absent") {
+        configurations.named("runtimeClasspath") { exclude(group = "net.fabricmc.fabric-api") }
+    }
+}
+
+val loaderOverrides = file("run/config/fabric_loader_dependencies.json")
+tasks.matching { it.name == "runClient" }.configureEach {
+    doFirst {
+        if (bootScenario.orNull == "absent") {
+            loaderOverrides.parentFile.mkdirs()
+            loaderOverrides.writeText("{\"version\": 1, \"overrides\": {\"waygl\": {\"-depends\": {\"fabric-api\": \"*\"}}}}\n")
+        } else {
+            loaderOverrides.delete()
         }
     }
 }

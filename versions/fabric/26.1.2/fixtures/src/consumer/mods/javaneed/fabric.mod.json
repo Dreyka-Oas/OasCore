@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "oascore_fixture_java",
+  "version": "1.0.0",
+  "name": "OasCore Test Java",
+  "environment": "*",
+  "entrypoints": {
+    "main": [{ "adapter": "oas", "value": "oas.dreyka.oascore.fixture.javaneed.FixtureJava" }]
+  },
+  "depends": { "oascore": "*" },
+  "recommends": { "java": ">=26" }
+}

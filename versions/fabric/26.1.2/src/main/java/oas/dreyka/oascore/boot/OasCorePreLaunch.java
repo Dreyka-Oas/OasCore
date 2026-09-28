@@ -1,0 +1,24 @@
+package oas.dreyka.oascore.boot;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
+import oas.dreyka.oascore.boot.report.InstallReport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class OasCorePreLaunch implements PreLaunchEntrypoint {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+
+    @Override
+    public void onPreLaunch() {
+        InstallReport report = InstallCheck.report();
+        if (!report.hasProblems()) {
+            return;
+        }
+        ServerReportLog.write(report, LOGGER);
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
+            System.exit(1);
+        }
+    }
+}

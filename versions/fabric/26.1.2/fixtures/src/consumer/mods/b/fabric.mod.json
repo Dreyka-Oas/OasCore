@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "oascore_fixture_b",
+  "version": "1.0.0",
+  "name": "OasCore Test B",
+  "environment": "*",
+  "entrypoints": {
+    "main": [{ "adapter": "oas", "value": "oas.dreyka.oascore.fixture.b.FixtureB" }]
+  },
+  "depends": { "oascore": "*" },
+  "recommends": { "oascore_fixture_api": ">=2.0.0" }
+}
