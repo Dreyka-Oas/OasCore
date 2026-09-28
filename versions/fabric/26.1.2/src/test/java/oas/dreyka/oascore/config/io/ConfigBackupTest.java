@@ -39,6 +39,17 @@ class ConfigBackupTest {
         assertTrue(Files.exists(clientBackup));
     }
 
+    @Test
+    void twoBackupsAtTheSameInstantBothSurvive() throws IOException {
+        Path backups = folder.resolve("backup");
+        Files.writeString(folder.resolve("demo.json"), "{\"n\": 1}");
+        Path first = ConfigBackup.moveAside(folder.resolve("demo.json"), backups, at(0));
+        Files.writeString(folder.resolve("demo.json"), "{\"n\": 2}");
+        Path second = ConfigBackup.moveAside(folder.resolve("demo.json"), backups, at(0));
+        assertEquals("{\"n\": 1}", Files.readString(first));
+        assertEquals("{\"n\": 2}", Files.readString(second));
+    }
+
     private static Clock at(int second) {
         return Clock.fixed(START.plusSeconds(second), ZoneOffset.UTC);
     }
