@@ -1,0 +1,58 @@
+package oas.dreyka.oascore.config.watch;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import oas.dreyka.oascore.api.Side;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class HandEditsTest {
+    @TempDir
+    Path folder;
+
+    @Test
+    void ourOwnWritesAreIgnoredAndOthersAreApplied() throws IOException {
+        OwnWrites ownWrites = new OwnWrites();
+        HandEdits handEdits = new HandEdits(ownWrites);
+        AtomicInteger reloads = new AtomicInteger();
+        Path file = folder.resolve("demo.json");
+        handEdits.track(file, Side.RULES, reloads::incrementAndGet);
+        ownWrites.remember(file, "{}\n");
+        Files.writeString(file, "{}\n");
+        handEdits.onChange(file);
+        assertEquals(0, reloads.get());
+        Files.writeString(file, "{\"general\": {}}\n");
+        handEdits.onChange(file);
+        assertEquals(1, reloads.get());
+        Files.writeString(file, "{}\n");
+        handEdits.onChange(file);
+        assertEquals(2, reloads.get());
+    }
+
+    @Test
+    void theReloadRunsOnTheExecutorOfItsSide() throws IOException {
+        HandEdits handEdits = new HandEdits(new OwnWrites());
+        List<Runnable> queued = new ArrayList<>();
+        handEdits.useExecutor(Side.DISPLAY, queued::add);
+        AtomicInteger reloads = new AtomicInteger();
+        Path file = folder.resolve("demo-client.json");
+        handEdits.track(file, Side.DISPLAY, reloads::incrementAndGet);
+        Files.writeString(file, "{}");
+        handEdits.onChange(file);
+        assertEquals(0, reloads.get());
+        queued.forEach(Runnable::run);
+        assertEquals(1, reloads.get());
+    }
+
+    @Test
+    void anUntrackedFileIsIgnored() {
+        assertDoesNotThrow(() -> new HandEdits(new OwnWrites()).onChange(folder.resolve("other.json")));
+    }
+}

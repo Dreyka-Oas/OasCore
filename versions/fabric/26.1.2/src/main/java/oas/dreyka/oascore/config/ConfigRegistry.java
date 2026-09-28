@@ -1,0 +1,140 @@
+package oas.dreyka.oascore.config;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
+import java.util.regex.Pattern;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
+import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.config.io.ConfigPaths;
+import oas.dreyka.oascore.config.io.LoadReport;
+import oas.dreyka.oascore.config.watch.BrokenFile;
+import oas.dreyka.oascore.config.watch.HandEdits;
+import oas.dreyka.oascore.config.watch.OwnWrites;
+
+public final class ConfigRegistry implements AutoCloseable {
+    private static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_-]{1,63}");
+
+    private final Path oasRoot;
+    private final boolean client;
+    private final OwnWrites ownWrites = new OwnWrites();
+    private final HandEdits handEdits = new HandEdits(ownWrites);
+    private final ConfigEvents events = new ConfigEvents();
+    private final ConfigLoad load;
+    private final Map<String, ModSettings> defined = new ConcurrentHashMap<>();
+    private final Map<String, LoadReport> rulesReports = new ConcurrentHashMap<>();
+    private final List<String> registered = new CopyOnWriteArrayList<>();
+
+    public ConfigRegistry(Path oasRoot, boolean client, Clock clock, ModTexts texts) {
+        this.oasRoot = oasRoot;
+        this.client = client;
+        this.load = new ConfigLoad(clock, ownWrites, texts);
+    }
+
+    public static ConfigRegistry global() {
+        return Global.REGISTRY;
+    }
+
+    public ModSettings define(String modId) {
+        if (!MOD_ID.matcher(modId).matches()) {
+            throw new IllegalArgumentException(modId + " is not a Fabric mod id");
+        }
+        ModSettings settings = new ModSettings(modId);
+        if (defined.putIfAbsent(modId, settings) != null) {
+            throw new IllegalStateException(modId + " defines its options twice");
+        }
+        return settings;
+    }
+
+    public synchronized void register(String modId) {
+        ModSettings settings = defined.get(modId);
+        if (settings == null || registered.contains(modId)) {
+            throw new IllegalStateException(modId + " must be defined once, then registered once");
+        }
+        settings.checkFormerKeys();
+        ConfigPaths paths = ConfigPaths.of(oasRoot, modId);
+        List<Side> sides = Arrays.stream(Side.values())
+            .filter(settings::hasSide)
+            .filter(side -> client || side == Side.RULES)
+            .toList();
+        for (Side side : sides) {
+            LoadReport report = load.load(paths, settings, side);
+            if (side == Side.RULES) {
+                rulesReports.put(modId, report);
+            }
+            handEdits.track(paths.file(side), side, () -> reload(settings, paths, side));
+        }
+        registered.add(modId);
+        if (!sides.isEmpty()) {
+            load.explain(paths, settings);
+            handEdits.watch(paths.directory());
+        }
+    }
+
+    public List<ModSettings> registered() {
+        return registered.stream().map(defined::get).toList();
+    }
+
+    public Optional<ModSettings> find(String modId) {
+        return registered.contains(modId) ? Optional.of(defined.get(modId)) : Optional.empty();
+    }
+
+    public Optional<LoadReport> lastRulesReport(String modId) {
+        return Optional.ofNullable(rulesReports.get(modId));
+    }
+
+    public EditOutcome edit(String modId, String key, String text, Side side) {
+        Optional<ModSettings> settings = find(modId);
+        Optional<Setting<?>> setting = settings.flatMap(found -> found.find(key)).filter(found -> found.side() == side);
+        if (setting.isEmpty()) {
+            return EditOutcome.refused("", Refusal.of(Refusal.Reason.UNKNOWN_OPTION));
+        }
+        EditOutcome outcome = setting.get().submit(text);
+        if (outcome.isAccepted()) {
+            load.save(ConfigPaths.of(oasRoot, modId), settings.get(), side);
+            if (side == Side.RULES) {
+                events.rulesChanged(settings.get());
+            }
+        }
+        return outcome;
+    }
+
+    public ConfigEvents events() {
+        return events;
+    }
+
+    public void useExecutor(Side side, Executor executor) {
+        handEdits.useExecutor(side, executor);
+    }
+
+    @Override
+    public void close() throws IOException {
+        handEdits.close();
+    }
+
+    private void reload(ModSettings settings, ConfigPaths paths, Side side) {
+        ConfigLoad.Reload result = load.reload(paths, settings, side);
+        if (result == ConfigLoad.Reload.BROKEN) {
+            events.brokenFile(new BrokenFile(settings.modId(), paths.file(side)));
+        } else if (result == ConfigLoad.Reload.CHANGED && side == Side.RULES) {
+            events.rulesChanged(settings);
+        }
+    }
+
+    private static final class Global {
+        private static final ConfigRegistry REGISTRY = new ConfigRegistry(
+            FabricLoader.getInstance().getConfigDir().resolve("oas"),
+            FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT,
+            Clock.systemDefaultZone(),
+            ModTexts.fromLoader());
+    }
+}
