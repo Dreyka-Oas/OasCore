@@ -119,6 +119,19 @@ class ConfigRegistryTest {
     }
 
     @Test
+    void aThrowingListenerDoesNotStopTheOthersOrTheEdit() {
+        List<String> announced = new ArrayList<>();
+        registry.events().onRulesChanged(settings -> {
+            throw new RuntimeException("boom");
+        });
+        registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
+        registry.register("demo");
+        EditOutcome outcome = registry.edit("demo", "sleepDistance", "64", Side.RULES);
+        assertTrue(outcome.isAccepted());
+        assertEquals(List.of("demo"), announced);
+    }
+
+    @Test
     void aServerWritesNoDisplayFile() throws IOException {
         try (ConfigRegistry server = new ConfigRegistry(oasRoot.resolve("server"), false, CLOCK, TEXTS)) {
             new DemoSettings(server.define("demo"));

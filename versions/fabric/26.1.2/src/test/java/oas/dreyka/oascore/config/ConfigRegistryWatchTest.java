@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -59,6 +60,17 @@ class ConfigRegistryWatchTest {
         Files.writeString(rulesPath(), Files.readString(rulesPath()).replace("\"sleepDistance\": 48", "\"sleepDistance\": 99"));
         assertTrue(announced.await(5, TimeUnit.SECONDS));
         assertEquals(99, demo.sleepDistance.get());
+    }
+
+    @Test
+    void aHandEditNeedingRepairIsAppliedOnceThenSaved() throws Exception {
+        BlockingQueue<String> announced = new LinkedBlockingQueue<>();
+        registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
+        Files.writeString(rulesPath(), Files.readString(rulesPath()).replace("\"sleepDistance\": 48", "\"sleepDistance\": 999"));
+        assertEquals("demo", announced.poll(5, TimeUnit.SECONDS));
+        assertEquals(256, demo.sleepDistance.get());
+        assertTrue(Files.readString(rulesPath()).contains("\"sleepDistance\": 256"));
+        assertNull(announced.poll(1, TimeUnit.SECONDS));
     }
 
     @Test

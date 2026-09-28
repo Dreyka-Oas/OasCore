@@ -70,13 +70,17 @@ public final class ConfigWatcher implements AutoCloseable {
                 changed.add(directory.resolve(name));
             }
         }
-        key.reset();
+        if (!key.reset() && directory != null) {
+            LOGGER.warn("OasCore stopped watching {}, hand edits there apply at the next start", directory);
+        }
     }
 
     private void report(Path file) {
         try {
             onChange.accept(file);
-        } catch (RuntimeException e) {
+        } catch (VirtualMachineError e) {
+            throw e;
+        } catch (Throwable e) {
             LOGGER.error("OasCore could not apply the change made to {}", file, e);
         }
     }

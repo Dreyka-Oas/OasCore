@@ -4,8 +4,12 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import oas.dreyka.oascore.config.watch.BrokenFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class ConfigEvents {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+
     private final List<Consumer<ModSettings>> rulesChanged = new CopyOnWriteArrayList<>();
     private final List<Consumer<BrokenFile>> brokenFiles = new CopyOnWriteArrayList<>();
 
@@ -18,10 +22,22 @@ public final class ConfigEvents {
     }
 
     void rulesChanged(ModSettings settings) {
-        rulesChanged.forEach(listener -> listener.accept(settings));
+        for (Consumer<ModSettings> listener : rulesChanged) {
+            try {
+                listener.accept(settings);
+            } catch (RuntimeException e) {
+                LOGGER.error("Listener for {} rules changed failed", settings.modId(), e);
+            }
+        }
     }
 
     void brokenFile(BrokenFile file) {
-        brokenFiles.forEach(listener -> listener.accept(file));
+        for (Consumer<BrokenFile> listener : brokenFiles) {
+            try {
+                listener.accept(file);
+            } catch (RuntimeException e) {
+                LOGGER.error("Listener for {} broken file failed", file.modId(), e);
+            }
+        }
     }
 }

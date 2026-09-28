@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -25,6 +26,24 @@ class ConfigWatcherTest {
             Files.writeString(folder.resolve("demo.json"), "{}");
             assertEquals(folder.resolve("demo.json"), changed.poll(5, TimeUnit.SECONDS));
             assertNull(changed.poll(1, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
+    void aListenersErrorDoesNotStopTheWatcher() throws Exception {
+        AtomicInteger calls = new AtomicInteger();
+        BlockingQueue<Path> afterError = new LinkedBlockingQueue<>();
+        try (ConfigWatcher watcher = new ConfigWatcher(path -> {
+            if (calls.incrementAndGet() == 1) {
+                throw new AssertionError("listener boom");
+            }
+            afterError.add(path);
+        })) {
+            watcher.watch(folder);
+            Files.writeString(folder.resolve("first.json"), "{}");
+            Thread.sleep(300);
+            Files.writeString(folder.resolve("second.json"), "{}");
+            assertEquals(folder.resolve("second.json"), afterError.poll(5, TimeUnit.SECONDS));
         }
     }
 }

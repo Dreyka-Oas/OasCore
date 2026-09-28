@@ -1,0 +1,22 @@
+package oas.dreyka.oascore.boot.text;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class LangFileTest {
+    @TempDir
+    Path folder;
+
+    @Test
+    void aNullValueIsDropped() throws IOException {
+        Path file = folder.resolve("en_us.json");
+        Files.writeString(file, "{\"a\": \"x\", \"b\": null}");
+        assertEquals(Map.of("a", "x"), LangFile.read(file));
+    }
+}

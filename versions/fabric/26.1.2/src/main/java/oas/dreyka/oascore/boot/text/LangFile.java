@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Objects;
 
 public final class LangFile {
     private static final Type ENTRIES = new TypeToken<Map<String, String>>() { }.getType();
@@ -37,7 +38,11 @@ public final class LangFile {
     private static Map<String, String> parse(InputStream in) {
         try {
             Map<String, String> entries = new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), ENTRIES);
-            return entries == null ? Map.of() : Map.copyOf(entries);
+            if (entries == null) {
+                return Map.of();
+            }
+            entries.values().removeIf(Objects::isNull);
+            return Map.copyOf(entries);
         } catch (JsonParseException e) {
             return Map.of();
         }

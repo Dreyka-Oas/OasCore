@@ -1,10 +1,12 @@
 package oas.dreyka.oascore.config;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.boot.text.LangFile;
@@ -35,24 +37,33 @@ public final class ConfigLoad {
     public LoadReport load(ConfigPaths paths, ModSettings settings, Side side) {
         Path file = paths.file(side);
         List<LoadReport.Problem> problems = new ArrayList<>();
-        try {
-            if (side == Side.RULES) {
+        boolean skipSave = false;
+        if (side == Side.RULES) {
+            try {
                 LegacyConfig.moveIntoFolder(paths, clock).ifPresent(problems::add);
+            } catch (IOException e) {
+                LOGGER.error("OasCore could not move the old settings file of {} into its folder", settings.modId(), e);
+                skipSave = true;
             }
-            ConfigFileReader.Outcome outcome = ConfigFileReader.read(file, settings, side);
-            problems.addAll(outcome.report().problems());
-            if (outcome.status() == ConfigFileReader.Status.ABSENT) {
-                LOGGER.info("{} has no {} yet, OasCore writes the defaults", settings.modId(), file.getFileName());
-            }
-            if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {
+        }
+        ConfigFileReader.Outcome outcome = ConfigFileReader.read(file, settings, side);
+        problems.addAll(outcome.report().problems());
+        if (outcome.status() == ConfigFileReader.Status.ABSENT) {
+            LOGGER.info("{} has no {} yet, OasCore writes the defaults", settings.modId(), file.getFileName());
+        }
+        if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {
+            try {
                 Path backup = ConfigBackup.moveAside(file, paths.backups(), clock);
                 problems.add(new LoadReport.Problem(LoadReport.Kind.MOVED_TO_BACKUP, "", backup.getFileName().toString()));
+            } catch (IOException e) {
+                LOGGER.error("OasCore could not back up {}", file, e);
+                skipSave = true;
             }
-            outcome.found().forEach(ConfigFileReader.Found::store);
-        } catch (IOException e) {
-            LOGGER.error("OasCore could not prepare {}", file, e);
         }
-        save(paths, settings, side);
+        outcome.found().forEach(ConfigFileReader.Found::store);
+        if (!skipSave) {
+            save(paths, settings, side);
+        }
         problems.forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
         return new LoadReport(file, problems);
     }
@@ -61,7 +72,7 @@ public final class ConfigLoad {
         Path file = paths.file(side);
         ConfigFileReader.Outcome outcome = ConfigFileReader.read(file, settings, side);
         if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {
-            LOGGER.warn("{} cannot be read, OasCore keeps the current values", file);
+            outcome.report().problems().forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
             return Reload.BROKEN;
         }
         boolean changed = false;
@@ -80,7 +91,8 @@ public final class ConfigLoad {
         String content = ConfigFileWriter.render(settings, side);
         try {
             ownWrites.remember(file, content);
-            if (!Files.isRegularFile(file) || !Files.readString(file).equals(content)) {
+            byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+            if (!Files.isRegularFile(file) || !Arrays.equals(Files.readAllBytes(file), bytes)) {
                 ConfigFileWriter.write(file, content);
             }
         } catch (IOException e) {
