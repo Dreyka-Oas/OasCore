@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "oascore",
+  "version": "${version}",
+  "name": "OasCore",
+  "description": "Shared settings screen and startup check for OAS mods. Every OAS mod keeps its config in one screen, and a missing or too old API or Java shows a clear message instead of a crash.",
+  "authors": ["Dreyka-Oas"],
+  "license": "MIT",
+  "icon": "assets/oascore/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["oas.dreyka.oascore.OasCoreMod"]
+  },
+  "depends": {
+    "minecraft": "~26.1.2",
+    "fabricloader": ">=0.19.5",
+    "java": ">=25"
+  },
+  "recommends": {
+    "fabric-api": ">=0.155.3"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

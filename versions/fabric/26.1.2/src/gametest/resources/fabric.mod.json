@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "oascore-gametest",
+  "version": "1.0.0",
+  "name": "OasCore Demo",
+  "environment": "*",
+  "entrypoints": {},
+  "depends": {
+    "oascore": "*"
+  }
+}
