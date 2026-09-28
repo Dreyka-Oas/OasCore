@@ -44,4 +44,17 @@ class SettingTest {
         assertTrue(setting.store(50));
         assertEquals(1, heard.get());
     }
+
+    @Test
+    void aThrowingListenerDoesNotStopTheOthers() {
+        AtomicInteger secondListener = new AtomicInteger();
+        option.onChange(() -> {
+            throw new RuntimeException("boom");
+        });
+        option.onChange(secondListener::incrementAndGet);
+        EditOutcome outcome = setting.submit("100");
+        assertTrue(outcome.isAccepted());
+        assertEquals(1, heard.get());
+        assertEquals(1, secondListener.get());
+    }
 }

@@ -3,14 +3,25 @@ package oas.dreyka.oascore.config;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class Slot<T> {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
     private volatile T local;
     private volatile T remote;
+    private volatile String modId = "?";
+    private volatile String key = "?";
 
     public Slot(T initial) {
         this.local = Objects.requireNonNull(initial);
+    }
+
+    public void describe(String modId, String key) {
+        this.modId = modId;
+        this.key = key;
     }
 
     public T current() {
@@ -39,6 +50,12 @@ public final class Slot<T> {
     }
 
     public void notifyListeners() {
-        listeners.forEach(Runnable::run);
+        for (Runnable listener : listeners) {
+            try {
+                listener.run();
+            } catch (RuntimeException e) {
+                LOGGER.error("Listener for {} option {} failed", modId, key, e);
+            }
+        }
     }
 }
