@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -41,6 +42,8 @@ public final class ProblemRow extends ContainerObjectSelectionList.Entry<Problem
             violation.requesterName(), violation.constraint()), textWidth, GRAY));
         download = Button.builder(InstallProblemScreen.translated(text, BootKeys.DOWNLOAD),
                 button -> ConfirmLinkScreen.confirmLinkNow(owner, problem.link()))
+            .createNarration(message -> AbstractWidget.wrapDefaultNarrationMessage(
+                InstallProblemScreen.translated(text, BootKeys.DOWNLOAD_NARRATION, problem.targetName())))
             .width(BUTTON_WIDTH)
             .build();
     }

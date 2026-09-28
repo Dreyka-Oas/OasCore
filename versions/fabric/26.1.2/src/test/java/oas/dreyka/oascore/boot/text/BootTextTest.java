@@ -51,4 +51,10 @@ class BootTextTest {
             Optional.of(new Minimum(Version.parse("2.0.0"), true)), List.of("A"), List.of(), "https://example.org");
         assertEquals("Minimum version: > 2.0.0", ProblemText.versions(problem).orElseThrow().format(BootText.english()));
     }
+
+    @Test
+    void downloadNarrationNamesTheApi() {
+        assertEquals("Download Fabric API", BootText.english().format(BootKeys.DOWNLOAD_NARRATION, "Fabric API"));
+        assertEquals("Télécharger Fabric API", BootText.forLanguage("fr_fr").format(BootKeys.DOWNLOAD_NARRATION, "Fabric API"));
+    }
 }

@@ -11,6 +11,7 @@
   "oascore.boot.needed_by": "Needed by: %s",
   "oascore.boot.violation": "%s asks for %s",
   "oascore.boot.download": "Download",
+  "oascore.boot.download.narration": "Download %s",
   "oascore.boot.quit": "Quit game",
   "oascore.boot.log.header": "OasCore stopped the game before it loaded: some mods need something that is missing or too old.",
   "oascore.boot.log.link": "Download: %s",

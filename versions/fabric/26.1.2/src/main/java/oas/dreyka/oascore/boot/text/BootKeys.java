@@ -13,6 +13,7 @@ public final class BootKeys {
     public static final String NEEDED_BY = "oascore.boot.needed_by";
     public static final String VIOLATION = "oascore.boot.violation";
     public static final String DOWNLOAD = "oascore.boot.download";
+    public static final String DOWNLOAD_NARRATION = "oascore.boot.download.narration";
     public static final String QUIT = "oascore.boot.quit";
     public static final String LOG_HEADER = "oascore.boot.log.header";
     public static final String LOG_LINK = "oascore.boot.log.link";
@@ -22,7 +23,7 @@ public final class BootKeys {
     public static final String KIND_TOO_OLD = "oascore.boot.kind.too_old";
     public static final String KIND_DOES_NOT_FIT = "oascore.boot.kind.does_not_fit";
     public static final List<String> ALL = List.of(TITLE, INTRO, ROW, VERSIONS, VERSIONS_MISSING, VERSIONS_INSTALLED,
-        NEEDED_BY, VIOLATION, DOWNLOAD, QUIT, LOG_HEADER, LOG_LINK, LOG_FOOTER, LOG_FOOTER_CLIENT, KIND_MISSING, KIND_TOO_OLD, KIND_DOES_NOT_FIT);
+        NEEDED_BY, VIOLATION, DOWNLOAD, DOWNLOAD_NARRATION, QUIT, LOG_HEADER, LOG_LINK, LOG_FOOTER, LOG_FOOTER_CLIENT, KIND_MISSING, KIND_TOO_OLD, KIND_DOES_NOT_FIT);
 
     private BootKeys() {
     }
