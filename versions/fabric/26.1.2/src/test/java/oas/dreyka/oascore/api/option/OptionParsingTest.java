@@ -3,6 +3,7 @@ package oas.dreyka.oascore.api.option;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import java.util.List;
 import java.util.Optional;
@@ -66,6 +67,13 @@ class OptionParsingTest {
         assertEquals(Optional.empty(), option.fromJson(new JsonPrimitive("5")));
         assertEquals(Optional.of(Integer.MAX_VALUE), option.fromJson(new JsonPrimitive(1e12)));
         assertEquals(Optional.empty(), new BoolOption("enabled", true, new Slot<>(true)).fromJson(new JsonPrimitive("yes")));
+        assertEquals(Optional.empty(), option.fromJson(JsonParser.parseString("1e10000")));
+        DoubleOption doubleOption = new DoubleOption("wakeChance", 0.25, 0, 1, new Slot<>(0.25));
+        assertEquals(Optional.empty(), doubleOption.fromJson(JsonParser.parseString("1e400")));
+        TextOption textOption = new TextOption("nameTag", "Sleepy", 16, new Slot<>("Sleepy"));
+        assertEquals(Optional.empty(), textOption.fromJson(new JsonPrimitive(5)));
+        ChoiceOption<Mode> choiceOption = new ChoiceOption<>("sendMode", Mode.GROUPED, new Slot<>(Mode.GROUPED));
+        assertEquals(Optional.empty(), choiceOption.fromJson(new JsonPrimitive(true)));
     }
 
     @Test

@@ -89,7 +89,12 @@ public final class IntOption extends Option<Integer> {
         if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
             return Optional.empty();
         }
-        BigDecimal number = element.getAsBigDecimal();
+        BigDecimal number;
+        try {
+            number = element.getAsBigDecimal();
+        } catch (NumberFormatException e) {
+            return Optional.empty();
+        }
         if (number.stripTrailingZeros().scale() > 0) {
             return Optional.empty();
         }
