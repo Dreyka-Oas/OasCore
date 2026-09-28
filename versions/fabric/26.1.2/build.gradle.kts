@@ -93,6 +93,7 @@ if (bootScenario.isPresent) {
     tasks.matching { it.name == "runClient" || it.name == "runServer" }.configureEach { dependsOn(jarTasks) }
     if (scenario == "absent") {
         configurations.named("runtimeClasspath") { exclude(group = "net.fabricmc.fabric-api") }
+        loom.enableTransitiveAccessWideners.set(false)
     }
 }
 
