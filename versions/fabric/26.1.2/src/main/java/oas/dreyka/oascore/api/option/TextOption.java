@@ -48,7 +48,11 @@ public final class TextOption extends Option<String> {
 
     @Override
     public String clamp(String value) {
-        return value.length() > maxLength ? value.substring(0, maxLength) : value;
+        if (value.length() <= maxLength) {
+            return value;
+        }
+        int cut = maxLength > 0 && Character.isHighSurrogate(value.charAt(maxLength - 1)) ? maxLength - 1 : maxLength;
+        return value.substring(0, cut);
     }
 
     @Override

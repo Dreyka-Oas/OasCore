@@ -51,6 +51,13 @@ class OptionParsingTest {
     }
 
     @Test
+    void clampNeverSplitsASurrogatePair() {
+        String emoji = "😀";
+        TextOption option = new TextOption("nameTag", "x", 5, new Slot<>("x"));
+        assertEquals("abcd", option.clamp("abcd" + emoji));
+    }
+
+    @Test
     void choicesAreNamedInLowercase() {
         ChoiceOption<Mode> option = new ChoiceOption<>("sendMode", Mode.GROUPED, new Slot<>(Mode.GROUPED));
         assertEquals(Mode.SINGLE, option.accept("Single").value());
