@@ -102,6 +102,23 @@ class ConfigFileReaderTest {
         assertEquals(false, values(outcome).get("enabled"));
     }
 
+    @Test
+    void anEmptyFileIsUnreadable() throws IOException {
+        assertEquals(Status.UNREADABLE, read("").status());
+    }
+
+    @Test
+    void aRootThatIsNotAnObjectIsUnreadable() throws IOException {
+        assertEquals(Status.UNREADABLE, read("[]").status());
+    }
+
+    @Test
+    void aNullValueIsLeftOut() throws IOException {
+        Outcome outcome = read("{\"general\": {\"sleepDistance\": null, \"enabled\": true}}");
+        assertEquals(Map.of("enabled", true), values(outcome));
+        assertEquals(List.of("WRONG_TYPE sleepDistance a whole number"), problems(outcome));
+    }
+
     private Outcome read(String json) throws IOException {
         Path file = folder.resolve("demo.json");
         Files.writeString(file, json);
