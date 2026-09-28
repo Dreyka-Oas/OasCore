@@ -1,0 +1,11 @@
+{
+  "java": { "name": "Java", "link": "https://adoptium.net/" },
+  "fabric-api": { "name": "Fabric API", "link": "https://modrinth.com/mod/fabric-api" },
+  "cloth-config": { "name": "Cloth Config API", "link": "https://modrinth.com/mod/cloth-config" },
+  "modmenu": { "name": "Mod Menu", "link": "https://modrinth.com/mod/modmenu" },
+  "geckolib": { "name": "GeckoLib", "link": "https://modrinth.com/mod/geckolib" },
+  "architectury": { "name": "Architectury API", "link": "https://modrinth.com/mod/architectury-api" },
+  "owo": { "name": "owo-lib", "link": "https://modrinth.com/mod/owo-lib" },
+  "yet_another_config_lib_v3": { "name": "YetAnotherConfigLib", "link": "https://modrinth.com/mod/yacl" },
+  "fabric-language-kotlin": { "name": "Fabric Language Kotlin", "link": "https://modrinth.com/mod/fabric-language-kotlin" }
+}
