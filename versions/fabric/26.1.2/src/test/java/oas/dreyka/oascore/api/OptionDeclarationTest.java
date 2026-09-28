@@ -41,6 +41,8 @@ class OptionDeclarationTest {
         assertThrows(IllegalArgumentException.class, () -> general.integer("sleepDistance", 5, 10, 1));
         assertThrows(IllegalArgumentException.class, () -> general.decimal("wakeChance", 2, 0, 1));
         assertThrows(IllegalArgumentException.class, () -> general.text("nameTag", "far too long", 4));
+        assertThrows(IllegalArgumentException.class, () -> general.decimal("speed", 1.0, 0, Double.POSITIVE_INFINITY));
+        assertThrows(IllegalArgumentException.class, () -> general.decimal("speed", Double.NaN, 0, 1));
     }
 
     @Test

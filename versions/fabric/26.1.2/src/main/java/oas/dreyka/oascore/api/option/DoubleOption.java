@@ -12,8 +12,8 @@ public final class DoubleOption extends Option<Double> {
 
     public DoubleOption(String key, double defaultValue, double min, double max, Slot<Double> slot) {
         super(key, defaultValue, slot);
-        if (!Double.isFinite(defaultValue) || min > max) {
-            throw new IllegalArgumentException(key + " needs a finite default and a minimum below its maximum");
+        if (!Double.isFinite(defaultValue) || !Double.isFinite(min) || !Double.isFinite(max) || min > max) {
+            throw new IllegalArgumentException(key + " needs a finite default and finite bounds, with the minimum below the maximum; call decimal(key, defaultValue) for no bounds");
         }
         if (defaultValue < min || defaultValue > max) {
             throw new IllegalArgumentException(key + ": default " + defaultValue + " is outside " + min + " to " + max);
