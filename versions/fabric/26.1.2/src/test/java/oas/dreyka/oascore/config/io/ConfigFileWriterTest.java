@@ -1,6 +1,8 @@
 package oas.dreyka.oascore.config.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -54,5 +56,14 @@ class ConfigFileWriterTest {
         try (Stream<Path> files = Files.list(file.getParent())) {
             assertEquals(List.of(file), files.toList());
         }
+    }
+
+    @Test
+    void aFailedMoveDoesNotLeaveATemporaryFile() throws IOException {
+        Path file = folder.resolve("demo.json");
+        Files.createDirectory(file);
+        Files.createFile(file.resolve("child"));
+        assertThrows(IOException.class, () -> ConfigFileWriter.write(file, "{}\n"));
+        assertFalse(Files.exists(file.resolveSibling(file.getFileName() + ".tmp")));
     }
 }
