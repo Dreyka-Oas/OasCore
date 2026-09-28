@@ -1,0 +1,42 @@
+package oas.dreyka.oascore.config.io;
+
+import java.nio.file.Path;
+import java.util.List;
+
+public record LoadReport(Path file, List<Problem> problems) {
+    public LoadReport {
+        problems = List.copyOf(problems);
+    }
+
+    public boolean hasProblems() {
+        return !problems.isEmpty();
+    }
+
+    public enum Kind {
+        UNKNOWN_KEY,
+        AMBIGUOUS_KEY,
+        REPAIRED_KEY,
+        WRONG_TYPE,
+        OUT_OF_BOUNDS,
+        UNREADABLE,
+        MOVED_TO_BACKUP,
+        LEGACY_MOVED
+    }
+
+    public record Problem(Kind kind, String key, String detail) {
+        public String describe() {
+            return switch (kind) {
+                case UNKNOWN_KEY -> detail.isEmpty()
+                    ? "unknown option " + key + ", left out"
+                    : "unknown option " + key + ", left out, closest option: " + detail;
+                case AMBIGUOUS_KEY -> key + " could be " + detail + ", left out";
+                case REPAIRED_KEY -> key + " read as " + detail;
+                case WRONG_TYPE -> key + " should be " + detail + ", left as it was";
+                case OUT_OF_BOUNDS -> key + " was out of bounds, set to " + detail;
+                case UNREADABLE -> "the file cannot be read: " + detail;
+                case MOVED_TO_BACKUP -> "the file was moved to backup/" + detail + " and the defaults written";
+                case LEGACY_MOVED -> "the old file " + key + " was moved to " + detail;
+            };
+        }
+    }
+}

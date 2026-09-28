@@ -1,0 +1,108 @@
+package oas.dreyka.oascore.config.io;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.config.DemoSettings;
+import oas.dreyka.oascore.config.io.ConfigFileReader.Outcome;
+import oas.dreyka.oascore.config.io.ConfigFileReader.Status;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ConfigFileReaderTest {
+    @TempDir
+    Path folder;
+
+    private final DemoSettings demo = DemoSettings.standalone();
+
+    @Test
+    void anAbsentFileIsReportedAsAbsent() {
+        assertEquals(Status.ABSENT, ConfigFileReader.read(folder.resolve("demo.json"), demo.settings, Side.RULES).status());
+    }
+
+    @Test
+    void valuesAreReadFromTheirCategoryOrFromTheTop() throws IOException {
+        Outcome outcome = read("{\"general\": {\"sleepDistance\": 100, \"sendMode\": \"single\"}, \"nameTag\": \"Zzz\"}");
+        assertEquals(Status.READ, outcome.status());
+        assertEquals(Map.of("sleepDistance", 100, "sendMode", DemoSettings.Mode.SINGLE, "nameTag", "Zzz"), values(outcome));
+        assertEquals(List.of(), problems(outcome));
+    }
+
+    @Test
+    void aTypoOfTwoLettersAtMostIsRepaired() throws IOException {
+        Outcome outcome = read("{\"general\": {\"sleepDistanse\": 100}}");
+        assertEquals(Map.of("sleepDistance", 100), values(outcome));
+        assertEquals(List.of("REPAIRED_KEY sleepDistanse sleepDistance"), problems(outcome));
+    }
+
+    @Test
+    void aRenamedOptionReadsItsFormerKey() throws IOException {
+        Outcome outcome = read("{\"limits\": {\"sleeperCap\": 100}}");
+        assertEquals(Map.of("maxSleepers", 100), values(outcome));
+        assertEquals(List.of("REPAIRED_KEY sleeperCap maxSleepers"), problems(outcome));
+    }
+
+    @Test
+    void twoTyposConvergingOnOneOptionAreLeftOut() throws IOException {
+        Outcome outcome = read("{\"limits\": {\"maxSleeper\": 100, \"maxSleeperz\": 200}, \"enabled\": false}");
+        assertEquals(Map.of("enabled", false), values(outcome));
+        assertEquals(List.of("AMBIGUOUS_KEY maxSleeper maxSleepers", "AMBIGUOUS_KEY maxSleeperz maxSleepers"), problems(outcome));
+    }
+
+    @Test
+    void aNameFarFromEveryOptionIsReportedWithTheClosestOne() throws IOException {
+        Outcome outcome = read("{\"general\": {\"sleepDist\": 100, \"zzz\": 1, \"enabled\": false}}");
+        assertEquals(List.of("UNKNOWN_KEY sleepDist sleepDistance", "UNKNOWN_KEY zzz"), problems(outcome));
+    }
+
+    @Test
+    void aValueOfTheWrongTypeIsLeftOut() throws IOException {
+        Outcome outcome = read("{\"general\": {\"enabled\": \"yes\", \"sleepDistance\": 100}}");
+        assertEquals(Map.of("sleepDistance", 100), values(outcome));
+        assertEquals(List.of("WRONG_TYPE enabled true or false"), problems(outcome));
+    }
+
+    @Test
+    void aValueOutOfBoundsIsClamped() throws IOException {
+        Outcome outcome = read("{\"general\": {\"sleepDistance\": 999}}");
+        assertEquals(Map.of("sleepDistance", 256), values(outcome));
+        assertEquals(List.of("OUT_OF_BOUNDS sleepDistance 256"), problems(outcome));
+    }
+
+    @Test
+    void brokenJsonIsUnreadable() throws IOException {
+        assertEquals(Status.UNREADABLE, read("{\"general\": {").status());
+    }
+
+    @Test
+    void aFileWithoutAnyKnownOptionIsUnreadable() throws IOException {
+        assertEquals(Status.UNREADABLE, read("{\"colour\": \"blue\"}").status());
+    }
+
+    private Outcome read(String json) throws IOException {
+        Path file = folder.resolve("demo.json");
+        Files.writeString(file, json);
+        return ConfigFileReader.read(file, demo.settings, Side.RULES);
+    }
+
+    private static Map<String, Object> values(Outcome outcome) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        outcome.found().forEach(found -> values.put(found.setting().key(), found.value()));
+        return values;
+    }
+
+    private static List<String> problems(Outcome outcome) {
+        return outcome.report().problems().stream()
+            .map(problem -> String.join(" ", Stream.of(problem.kind().name(), problem.key(), problem.detail())
+                .filter(part -> !part.isEmpty())
+                .toList()))
+            .toList();
+    }
+}

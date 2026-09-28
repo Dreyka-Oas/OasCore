@@ -1,0 +1,74 @@
+package oas.dreyka.oascore.config.io;
+
+import java.util.Locale;
+import java.util.Map;
+import java.util.StringJoiner;
+import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.option.BoolOption;
+import oas.dreyka.oascore.api.option.ChoiceOption;
+import oas.dreyka.oascore.api.option.DoubleOption;
+import oas.dreyka.oascore.api.option.IntOption;
+import oas.dreyka.oascore.api.option.Option;
+import oas.dreyka.oascore.api.option.TextOption;
+import oas.dreyka.oascore.config.ModSettings;
+import oas.dreyka.oascore.config.Setting;
+
+public final class ExplanationWriter {
+    private ExplanationWriter() {
+    }
+
+    public static String render(ModSettings settings, String modName, Map<String, String> modEnglish,
+                                Map<String, String> oasEnglish) {
+        Texts texts = new Texts(settings.modId(), modEnglish, oasEnglish);
+        StringBuilder out = new StringBuilder();
+        out.append("# ").append(texts.oas("oascore.explain.title", modName)).append("\n\n");
+        out.append(texts.oas("oascore.explain.intro", modName)).append("\n");
+        for (Side side : Side.values()) {
+            String fileName = ConfigPaths.fileName(settings.modId(), side);
+            for (String category : settings.categories(side)) {
+                String title = texts.mod("category." + category, category);
+                out.append("\n## ").append(texts.oas("oascore.explain.category", title, fileName)).append("\n\n");
+                settings.settings(side).stream()
+                    .filter(setting -> setting.category().equals(category))
+                    .forEach(setting -> out.append(line(setting, texts)).append("\n"));
+            }
+        }
+        return out.toString();
+    }
+
+    private static String line(Setting<?> setting, Texts texts) {
+        Option<?> option = setting.option();
+        String key = option.key();
+        String description = texts.mod("config." + key + ".tooltip", texts.mod("config." + key, key));
+        StringJoiner line = new StringJoiner(" ");
+        line.add("- `" + key + "`: " + sentence(description));
+        line.add(type(option, texts));
+        line.add(texts.oas("oascore.explain.default", option.defaultText()));
+        option.range().ifPresent(range -> line.add(texts.oas("oascore.explain.range", range.min(), range.max())));
+        return line.toString();
+    }
+
+    private static String type(Option<?> option, Texts texts) {
+        return switch (option) {
+            case BoolOption _ -> texts.oas("oascore.explain.type.bool");
+            case IntOption _ -> texts.oas("oascore.explain.type.integer");
+            case DoubleOption _ -> texts.oas("oascore.explain.type.decimal");
+            case TextOption text -> texts.oas("oascore.explain.type.text", text.maxLength());
+            case ChoiceOption<?> choice -> texts.oas("oascore.explain.type.choice", String.join(", ", choice.names()));
+        };
+    }
+
+    private static String sentence(String text) {
+        return text.endsWith(".") || text.endsWith("!") || text.endsWith("?") ? text : text + ".";
+    }
+
+    private record Texts(String modId, Map<String, String> modEnglish, Map<String, String> oasEnglish) {
+        String mod(String suffix, String fallback) {
+            return modEnglish.getOrDefault(modId + "." + suffix, fallback);
+        }
+
+        String oas(String key, Object... args) {
+            return String.format(Locale.ROOT, oasEnglish.getOrDefault(key, key), args);
+        }
+    }
+}
