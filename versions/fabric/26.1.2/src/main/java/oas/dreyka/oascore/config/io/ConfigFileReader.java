@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -35,7 +36,8 @@ public final class ConfigFileReader {
         }
         Map<String, JsonElement> values;
         try {
-            JsonElement root = JsonParser.parseString(Files.readString(file));
+            String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+            JsonElement root = JsonParser.parseString(text);
             if (!root.isJsonObject()) {
                 return unreadable(file, "it does not hold a JSON object");
             }

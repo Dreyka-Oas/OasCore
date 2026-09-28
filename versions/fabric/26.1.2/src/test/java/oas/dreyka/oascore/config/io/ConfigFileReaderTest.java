@@ -3,6 +3,7 @@ package oas.dreyka.oascore.config.io;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -84,6 +85,21 @@ class ConfigFileReaderTest {
     @Test
     void aFileWithoutAnyKnownOptionIsUnreadable() throws IOException {
         assertEquals(Status.UNREADABLE, read("{\"colour\": \"blue\"}").status());
+    }
+
+    @Test
+    void aLatinOneByteInATextValueKeepsTheRestOfTheFile() throws IOException {
+        byte[] prefix = "{\"limits\": {\"nameTag\": \"Caf".getBytes(StandardCharsets.UTF_8);
+        byte[] suffix = "\"}, \"general\": {\"enabled\": false}}".getBytes(StandardCharsets.UTF_8);
+        byte[] content = new byte[prefix.length + 1 + suffix.length];
+        System.arraycopy(prefix, 0, content, 0, prefix.length);
+        content[prefix.length] = (byte) 0xE9;
+        System.arraycopy(suffix, 0, content, prefix.length + 1, suffix.length);
+        Path file = folder.resolve("demo.json");
+        Files.write(file, content);
+        Outcome outcome = ConfigFileReader.read(file, demo.settings, Side.RULES);
+        assertEquals(Status.READ, outcome.status());
+        assertEquals(false, values(outcome).get("enabled"));
     }
 
     private Outcome read(String json) throws IOException {
