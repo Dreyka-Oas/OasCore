@@ -15,9 +15,10 @@ import oas.dreyka.oascore.boot.report.InstallProblem.Violation;
 
 public final class RequirementAggregator {
     public static final String JAVA_ID = "java";
+    private static final Comparator<String> NAME_ORDER = Comparator.comparing(name -> name.toLowerCase(Locale.ROOT));
     private static final Comparator<InstallProblem> ROW_ORDER = Comparator
         .comparing((InstallProblem problem) -> !problem.targetId().equals(JAVA_ID))
-        .thenComparing(problem -> problem.targetName().toLowerCase(Locale.ROOT));
+        .thenComparing(InstallProblem::targetName, NAME_ORDER);
 
     private final DownloadLinks links;
 
@@ -36,7 +37,7 @@ public final class RequirementAggregator {
 
     private Optional<InstallProblem> check(String targetId, List<Requirement> group, Optional<ModFacts> facts) {
         Optional<Minimum> minimum = Minimum.highest(group);
-        List<String> requesters = group.stream().map(Requirement::requesterName).distinct().toList();
+        List<String> requesters = group.stream().map(Requirement::requesterName).distinct().sorted(NAME_ORDER).toList();
         String name = facts.map(ModFacts::name).or(() -> links.knownName(targetId)).orElse(targetId);
         String link = links.linkFor(targetId, facts.flatMap(ModFacts::homepage));
         if (facts.isEmpty()) {

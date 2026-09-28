@@ -37,6 +37,13 @@ class RequirementAggregatorTest {
     }
 
     @Test
+    void requestersReadInNameOrderWhateverTheDiscoveryOrder() {
+        InstallReport report = aggregator.aggregate(List.of(need("api", "OasCore Test B", ">=2.0.0"),
+            need("api", "oasCore Test A", ">=2.0.0"), need("api", "Bravo", ">=1.0.0")), installed("api", "1.0.0"));
+        assertEquals(List.of("Bravo", "oasCore Test A", "OasCore Test B"), only(report).requesters());
+    }
+
+    @Test
     void strictMinimumBeatsInclusiveAtTheSameVersion() {
         InstallReport report = aggregator.aggregate(
             List.of(need("api", "Alpha", ">=2.0.0"), need("api", "Bravo", ">2.0.0")), installed("api", "2.0.0"));
