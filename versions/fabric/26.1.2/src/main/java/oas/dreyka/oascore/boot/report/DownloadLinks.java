@@ -9,10 +9,15 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Type;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class DownloadLinks {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final String TABLE = "/oascore/links.json";
     private static final String SEARCH = "https://modrinth.com/mods?q=";
     private static final Type TABLE_TYPE = new TypeToken<Map<String, KnownTarget>>() { }.getType();
@@ -20,18 +25,31 @@ public final class DownloadLinks {
     private final Map<String, KnownTarget> table;
 
     public DownloadLinks(Map<String, KnownTarget> table) {
-        this.table = Map.copyOf(table);
+        Map<String, KnownTarget> known = new HashMap<>(table);
+        known.values().removeIf(Objects::isNull);
+        this.table = Map.copyOf(known);
     }
 
     public static DownloadLinks bundled() {
-        try (InputStream in = DownloadLinks.class.getResourceAsStream(TABLE)) {
+        return read(TABLE, LOGGER);
+    }
+
+    static DownloadLinks read(String resource, Logger logger) {
+        Optional<Map<String, KnownTarget>> parsed = parse(resource);
+        if (parsed.isEmpty()) {
+            logger.warn("OasCore cannot read its download links in {}, the report points to homepages and Modrinth searches", resource);
+        }
+        return new DownloadLinks(parsed.orElse(Map.of()));
+    }
+
+    private static Optional<Map<String, KnownTarget>> parse(String resource) {
+        try (InputStream in = DownloadLinks.class.getResourceAsStream(resource)) {
             if (in == null) {
-                return new DownloadLinks(Map.of());
+                return Optional.empty();
             }
-            Map<String, KnownTarget> parsed = new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), TABLE_TYPE);
-            return new DownloadLinks(parsed == null ? Map.of() : parsed);
+            return Optional.ofNullable(new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), TABLE_TYPE));
         } catch (IOException | JsonParseException e) {
-            return new DownloadLinks(Map.of());
+            return Optional.empty();
         }
     }
 
