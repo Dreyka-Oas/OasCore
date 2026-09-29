@@ -1,7 +1,10 @@
 package oas.dreyka.oascore.client.sync;
 
+import com.google.gson.JsonPrimitive;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.Executor;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Option;
@@ -69,15 +72,27 @@ public final class RemoteRules {
 
     private static <T> void useServerValue(Setting<T> setting, String text, List<Change<?>> changed) {
         Option<T> option = setting.option();
-        Parsed<T> parsed = option.parse(text);
-        if (!parsed.isAccepted()) {
+        Optional<T> read = read(option, text);
+        if (read.isEmpty()) {
             return;
         }
-        T value = option.clamp(parsed.value());
+        T value = option.clamp(read.get());
         T before = setting.slot().current();
         setting.slot().setRemote(value);
         if (!before.equals(value)) {
             changed.add(new Change<>(setting.slot(), value));
+        }
+    }
+
+    private static <T> Optional<T> read(Option<T> option, String text) {
+        Parsed<T> parsed = option.parse(text);
+        if (parsed.isAccepted()) {
+            return Optional.of(parsed.value());
+        }
+        try {
+            return option.fromJson(new JsonPrimitive(new BigDecimal(text.strip())));
+        } catch (NumberFormatException e) {
+            return Optional.empty();
         }
     }
 

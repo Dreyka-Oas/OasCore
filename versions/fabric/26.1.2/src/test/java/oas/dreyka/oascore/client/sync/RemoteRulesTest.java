@@ -81,6 +81,14 @@ class RemoteRulesTest {
     }
 
     @Test
+    void aServerNumberAnIntCannotHoldIsBroughtToTheLocalBound() {
+        rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "99999999999", "maxSleepers", "-99999999999")));
+
+        assertEquals(256, demo.sleepDistance.get());
+        assertEquals(1, demo.maxSleepers.get());
+    }
+
+    @Test
     void aServerTextLongerThanTheLocalLimitIsCut() {
         rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("nameTag", "x".repeat(40))));
 
