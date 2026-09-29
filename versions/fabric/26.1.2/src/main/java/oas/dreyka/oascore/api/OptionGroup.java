@@ -12,16 +12,14 @@ import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Slot;
 
 public final class OptionGroup {
-    private static final Pattern CATEGORY = Pattern.compile("[a-z][a-zA-Z0-9]*");
+    private static final Pattern CAMEL_CASE = Pattern.compile("[a-z][a-zA-Z0-9]*");
 
     private final String category;
     private final Side side;
     private final ModSettings settings;
 
     OptionGroup(String category, Side side, ModSettings settings) {
-        if (!CATEGORY.matcher(category).matches()) {
-            throw new IllegalArgumentException("category " + category + " must be camelCase, like general");
-        }
+        requireCamelCase("category", category, "general");
         this.category = category;
         this.side = side;
         this.settings = settings;
@@ -61,7 +59,14 @@ public final class OptionGroup {
     }
 
     private <T> T requireDefault(String key, T defaultValue) {
+        requireCamelCase("option key", key, "sleepDistance");
         return Objects.requireNonNull(defaultValue, () -> settings.modId() + " declares " + key + " with a null defaultValue");
+    }
+
+    private static void requireCamelCase(String what, String name, String example) {
+        if (!CAMEL_CASE.matcher(name).matches()) {
+            throw new IllegalArgumentException(what + " " + name + " must be camelCase, like " + example);
+        }
     }
 
     private <T, O extends Option<T>> O add(O option, Slot<T> slot) {

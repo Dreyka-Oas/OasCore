@@ -8,10 +8,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.IntOption;
+import oas.dreyka.oascore.api.option.TextOption;
 import oas.dreyka.oascore.config.DemoSettings;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
+import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.io.ConfigFileReader;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Found;
 import org.junit.jupiter.api.Test;
@@ -110,5 +113,22 @@ class OptionDeclarationTest {
         OptionGroup general = options.rules("general");
         assertThrows(IllegalArgumentException.class, () -> general.text("t", "", 8193));
         assertEquals(8192, general.text("t", "", 8192).maxLength());
+    }
+
+    @Test
+    void aNullDefaultGivenToAConstructorNamesTheKeyAndTheArgument() {
+        assertEquals("nameTag: default cannot be null",
+            assertThrows(NullPointerException.class, () -> new TextOption("nameTag", null, 16, new Slot<>(""))).getMessage());
+        assertEquals("sendMode: default cannot be null", assertThrows(NullPointerException.class,
+            () -> new ChoiceOption<DemoSettings.Mode>("sendMode", null, new Slot<>(DemoSettings.Mode.GROUPED))).getMessage());
+    }
+
+    @Test
+    void aBadKeyGetsTheKeyMessageWhateverTheOtherArguments() {
+        OptionGroup general = options.rules("general");
+        assertEquals("option key BadKey must be camelCase, like sleepDistance",
+            assertThrows(IllegalArgumentException.class, () -> general.text("BadKey", null, 10)).getMessage());
+        assertEquals("option key BadKey must be camelCase, like sleepDistance",
+            assertThrows(IllegalArgumentException.class, () -> general.<DemoSettings.Mode>choice("BadKey", null)).getMessage());
     }
 }

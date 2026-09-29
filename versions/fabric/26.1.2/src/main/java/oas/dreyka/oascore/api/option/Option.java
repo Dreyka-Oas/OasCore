@@ -2,6 +2,7 @@ package oas.dreyka.oascore.api.option;
 
 import com.google.gson.JsonElement;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
@@ -19,7 +20,7 @@ public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOpti
     Option(String key, T defaultValue, Slot<T> slot) {
         requireCamelCase(key);
         this.key = key;
-        this.defaultValue = defaultValue;
+        this.defaultValue = Objects.requireNonNull(defaultValue, () -> key + ": default cannot be null");
         this.slot = slot;
     }
 
