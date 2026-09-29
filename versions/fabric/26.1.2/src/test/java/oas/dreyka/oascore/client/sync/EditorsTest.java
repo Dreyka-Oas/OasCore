@@ -1,0 +1,82 @@
+package oas.dreyka.oascore.client.sync;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.config.ConfigRegistry;
+import oas.dreyka.oascore.config.DemoSettings;
+import oas.dreyka.oascore.config.EditOutcome;
+import oas.dreyka.oascore.config.TestTexts;
+import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
+import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class EditorsTest {
+    @TempDir
+    Path folder;
+
+    @BeforeAll
+    static void bootstrap() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    @Test
+    void aLocalEditGoesThroughTheRegistryAndTheFile() throws IOException {
+        try (ConfigRegistry registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE)) {
+            DemoSettings demo = new DemoSettings(registry.define("demo"));
+            registry.register("demo");
+            List<EditOutcome> outcomes = new ArrayList<>();
+            LocalEditor rules = new LocalEditor(registry, Side.RULES);
+
+            rules.submit("demo", "sleepDistance", "100", outcomes::add);
+            rules.submit("demo", "showParticles", "false", outcomes::add);
+
+            assertEquals(List.of(EditOutcome.accepted("100"),
+                EditOutcome.refused("", Refusal.of(Refusal.Reason.UNKNOWN_OPTION))), outcomes);
+            assertEquals(100, demo.sleepDistance.get());
+            assertTrue(Files.readString(folder.resolve("demo/demo.json")).contains("\"sleepDistance\": 100"));
+        }
+    }
+
+    @Test
+    void aRemoteEditWaitsForTheServerAnswer() {
+        List<EditRulePayload> sent = new ArrayList<>();
+        List<EditOutcome> outcomes = new ArrayList<>();
+        RemoteEditor editor = new RemoteEditor(sent::add);
+        EditOutcome refused = EditOutcome.refused("48", Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, "8", "256"));
+
+        editor.submit("demo", "sleepDistance", "999", outcomes::add);
+        assertEquals(List.of(new EditRulePayload("demo", "sleepDistance", "999")), sent);
+        assertTrue(outcomes.isEmpty());
+
+        editor.complete(EditResultPayload.of("demo", "sleepDistance", refused));
+        editor.complete(EditResultPayload.of("demo", "sleepDistance", refused));
+        assertEquals(List.of(refused), outcomes);
+    }
+
+    @Test
+    void aDisconnectDropsTheWaitingEdits() {
+        List<EditOutcome> outcomes = new ArrayList<>();
+        RemoteEditor editor = new RemoteEditor(payload -> {
+        });
+
+        editor.submit("demo", "sleepDistance", "100", outcomes::add);
+        editor.clear();
+        editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100")));
+
+        assertTrue(outcomes.isEmpty());
+    }
+}
