@@ -47,4 +47,30 @@ class RequirementOrderTest {
         assertEquals(expected, aggregator.aggregate(discovered, installed("api", "2.0.0")).problems().getFirst().violations());
         assertEquals(expected, aggregator.aggregate(discovered.reversed(), installed("api", "2.0.0")).problems().getFirst().violations());
     }
+
+    @Test
+    void requestersNamedAlikeButForCaseReadTheSameWhateverTheDiscoveryOrder() {
+        List<Requirement> discovered = List.of(need("api", "alpha", "<2.0.0"), need("api", "Alpha", "<2.0.0"));
+        InstallProblem forward = aggregator.aggregate(discovered, installed("api", "2.0.0")).problems().getFirst();
+        InstallProblem backward = aggregator.aggregate(discovered.reversed(), installed("api", "2.0.0")).problems().getFirst();
+        assertEquals(List.of("Alpha", "alpha"), forward.requesters());
+        assertEquals(forward.requesters(), backward.requesters());
+        assertEquals(List.of(new Violation("Alpha", "<2.0.0"), new Violation("alpha", "<2.0.0")), forward.violations());
+        assertEquals(forward.violations(), backward.violations());
+    }
+
+    @Test
+    void rowsNamedAlikeReadTheSameWhateverTheDiscoveryOrder() {
+        Function<String, Optional<ModFacts>> world = id -> switch (id) {
+            case "b-api" -> facts("b-api", "Shared", "1.0.0");
+            case "a-api" -> facts("a-api", "Shared", "1.0.0");
+            case "c-api" -> facts("c-api", "shared", "1.0.0");
+            default -> Optional.empty();
+        };
+        List<Requirement> discovered = List.of(need("c-api", "Mod", ">=2.0.0"), need("b-api", "Mod", ">=2.0.0"),
+            need("a-api", "Mod", ">=2.0.0"));
+        List<String> expected = List.of("a-api", "b-api", "c-api");
+        assertEquals(expected, aggregator.aggregate(discovered, world).problems().stream().map(InstallProblem::targetId).toList());
+        assertEquals(expected, aggregator.aggregate(discovered.reversed(), world).problems().stream().map(InstallProblem::targetId).toList());
+    }
 }

@@ -15,10 +15,12 @@ import oas.dreyka.oascore.boot.report.InstallProblem.Violation;
 
 public final class RequirementAggregator {
     public static final String JAVA_ID = "java";
-    private static final Comparator<String> NAME_ORDER = Comparator.comparing(name -> name.toLowerCase(Locale.ROOT));
+    private static final Comparator<String> NAME_ORDER = Comparator.<String, String>comparing(name -> name.toLowerCase(Locale.ROOT))
+        .thenComparing(Comparator.naturalOrder());
     private static final Comparator<InstallProblem> ROW_ORDER = Comparator
         .comparing((InstallProblem problem) -> !problem.targetId().equals(JAVA_ID))
-        .thenComparing(InstallProblem::targetName, NAME_ORDER);
+        .thenComparing(InstallProblem::targetName, NAME_ORDER)
+        .thenComparing(InstallProblem::targetId);
     private static final Comparator<Violation> VIOLATION_ORDER = Comparator
         .comparing(Violation::requesterName, NAME_ORDER)
         .thenComparing(Violation::constraint);
