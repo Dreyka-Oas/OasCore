@@ -61,6 +61,7 @@ public final class ConfigRegistry implements AutoCloseable {
             throw new IllegalStateException(modId + " must be defined once, then registered once");
         }
         settings.checkFormerKeys();
+        settings.seal();
         ConfigPaths paths = ConfigPaths.of(oasRoot, modId);
         List<Side> sides = Arrays.stream(Side.values())
             .filter(settings::hasSide)

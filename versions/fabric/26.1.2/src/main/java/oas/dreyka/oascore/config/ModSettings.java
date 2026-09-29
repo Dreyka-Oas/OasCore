@@ -13,6 +13,7 @@ import oas.dreyka.oascore.api.option.Option;
 public final class ModSettings {
     private final String modId;
     private final List<Setting<?>> settings = new CopyOnWriteArrayList<>();
+    private boolean sealed;
 
     public ModSettings(String modId) {
         this.modId = modId;
@@ -22,7 +23,11 @@ public final class ModSettings {
         return modId;
     }
 
-    public <T> void add(String category, Side side, Option<T> option, Slot<T> slot) {
+    public synchronized <T> void add(String category, Side side, Option<T> option, Slot<T> slot) {
+        if (sealed) {
+            throw new IllegalStateException(
+                modId + " declares " + option.key() + " after register: declare every setting before register");
+        }
         if (find(option.key()).isPresent()) {
             throw new IllegalArgumentException(modId + " declares the option " + option.key() + " twice");
         }
@@ -31,6 +36,10 @@ public final class ModSettings {
         }
         slot.describe(modId, option.key());
         settings.add(new Setting<>(category, side, option, slot));
+    }
+
+    public synchronized void seal() {
+        sealed = true;
     }
 
     public List<Setting<?>> settings() {

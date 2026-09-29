@@ -1,6 +1,9 @@
 package oas.dreyka.oascore.config;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -15,6 +18,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.config.io.LoadReport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -106,5 +110,16 @@ class ConfigRegistryLoadTest {
         assertEquals(List.of(LoadReport.Kind.UNREADABLE, LoadReport.Kind.MOVED_TO_BACKUP),
             registry.lastRulesReport("demo").orElseThrow().problems().stream().map(LoadReport.Problem::kind).toList());
         assertTrue(Files.readString(oasRoot.resolve("demo/demo.json")).contains("\"sleepDistance\": 48"));
+    }
+
+    @Test
+    void aSettingDeclaredAfterRegisterIsRefusedBeforeTheFileIsTouched() throws IOException {
+        registry.register("demo");
+        byte[] registered = Files.readAllBytes(oasRoot.resolve("demo/demo.json"));
+        IllegalStateException refused = assertThrows(IllegalStateException.class,
+            () -> TestOptions.wrap(demo.settings).rules("late").integer("lateCount", 3));
+        assertEquals("demo declares lateCount after register: declare every setting before register", refused.getMessage());
+        assertFalse(demo.settings.find("lateCount").isPresent());
+        assertArrayEquals(registered, Files.readAllBytes(oasRoot.resolve("demo/demo.json")));
     }
 }
