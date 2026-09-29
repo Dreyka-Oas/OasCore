@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.client.sync;
 
+import java.util.concurrent.Executor;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import oas.dreyka.oascore.config.ConfigRegistry;
@@ -25,10 +26,13 @@ public final class ClientSync {
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(EditResultPayload.TYPE, (payload, context) -> EDITOR.complete(payload));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
-            RemoteRules.clear(registry);
-            EDITOR.clear();
-        }));
+        ClientPlayConnectionEvents.INIT.register((handler, client) -> forgetServer(registry, client));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> forgetServer(registry, client));
+    }
+
+    private static void forgetServer(ConfigRegistry registry, Executor listeners) {
+        EDITOR.clear();
+        RemoteRules.clear(registry, listeners);
     }
 
     public static SettingEditor editor() {

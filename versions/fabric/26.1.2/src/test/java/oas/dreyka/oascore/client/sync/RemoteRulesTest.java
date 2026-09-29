@@ -7,7 +7,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -55,7 +57,7 @@ class RemoteRulesTest {
         assertEquals(100, demo.sleepDistance.get());
         assertEquals(1, heard.get());
 
-        RemoteRules.clear(registry);
+        RemoteRules.clear(registry, Runnable::run);
         assertEquals(48, demo.sleepDistance.get());
         assertEquals(2, heard.get());
     }
@@ -95,5 +97,26 @@ class RemoteRulesTest {
         RemoteRules.apply(registry, new RuleValuesPayload("demo", Map.of("nameTag", "x".repeat(40))));
 
         assertEquals("x".repeat(16), demo.nameTag.get());
+    }
+
+    @Test
+    void aLostConnectionForgetsTheServerAtOnceAndNotifiesThroughTheExecutor() throws InterruptedException {
+        List<Thread> heardOn = new CopyOnWriteArrayList<>();
+        List<Runnable> handedOver = new CopyOnWriteArrayList<>();
+        AtomicInteger untouchedHeard = new AtomicInteger();
+        demo.sleepDistance.onChange(() -> heardOn.add(Thread.currentThread()));
+        demo.maxSleepers.onChange(untouchedHeard::incrementAndGet);
+        RemoteRules.apply(registry, new RuleValuesPayload("demo", Map.of("sleepDistance", "100", "maxSleepers", "64")));
+        heardOn.clear();
+
+        Thread network = new Thread(() -> RemoteRules.clear(registry, handedOver::add));
+        network.start();
+        network.join();
+
+        assertEquals(48, demo.sleepDistance.get());
+        assertTrue(heardOn.isEmpty());
+        handedOver.forEach(Runnable::run);
+        assertEquals(List.of(Thread.currentThread()), heardOn);
+        assertEquals(0, untouchedHeard.get());
     }
 }

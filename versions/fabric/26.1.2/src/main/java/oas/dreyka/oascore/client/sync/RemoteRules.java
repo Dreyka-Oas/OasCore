@@ -1,10 +1,14 @@
 package oas.dreyka.oascore.client.sync;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executor;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.Parsed;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.Setting;
+import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 
 public final class RemoteRules {
@@ -18,9 +22,16 @@ public final class RemoteRules {
                 .ifPresent(setting -> useServerValue(setting, text))));
     }
 
-    public static void clear(ConfigRegistry registry) {
-        registry.registered().forEach(settings ->
-            settings.settings(Side.RULES).forEach(setting -> forgetServerValue(setting)));
+    public static void clear(ConfigRegistry registry, Executor listeners) {
+        List<Slot<?>> changed = new ArrayList<>();
+        registry.registered().forEach(settings -> settings.settings(Side.RULES).forEach(setting -> {
+            if (forgetServerValue(setting.slot())) {
+                changed.add(setting.slot());
+            }
+        }));
+        if (!changed.isEmpty()) {
+            listeners.execute(() -> changed.forEach(Slot::notifyListeners));
+        }
     }
 
     private static <T> void useServerValue(Setting<T> setting, String text) {
@@ -37,11 +48,9 @@ public final class RemoteRules {
         }
     }
 
-    private static <T> void forgetServerValue(Setting<T> setting) {
-        T before = setting.slot().current();
-        setting.slot().clearRemote();
-        if (!before.equals(setting.slot().current())) {
-            setting.slot().notifyListeners();
-        }
+    private static <T> boolean forgetServerValue(Slot<T> slot) {
+        T before = slot.current();
+        slot.clearRemote();
+        return !before.equals(slot.current());
     }
 }
