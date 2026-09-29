@@ -9,6 +9,7 @@ import oas.dreyka.oascore.config.Slot;
 
 public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOption, TextOption, ChoiceOption {
     private static final Pattern KEY = Pattern.compile("[a-z][a-zA-Z0-9]*");
+    private static final Pattern FORMER_KEY = Pattern.compile("[A-Za-z][A-Za-z0-9_.-]*");
 
     private final String key;
     private final T defaultValue;
@@ -73,7 +74,9 @@ public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOpti
     public abstract Optional<T> fromJson(JsonElement element);
 
     void addFormerKey(String formerKey) {
-        requireCamelCase(formerKey);
+        if (!FORMER_KEY.matcher(formerKey).matches()) {
+            throw new IllegalArgumentException("former key " + formerKey + " must start with a letter, then only letters, digits, underscores, dashes or dots");
+        }
         if (formerKey.equals(key)) {
             throw new IllegalArgumentException(key + " cannot be renamed from itself");
         }

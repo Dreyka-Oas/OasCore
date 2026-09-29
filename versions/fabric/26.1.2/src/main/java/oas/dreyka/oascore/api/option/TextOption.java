@@ -6,12 +6,17 @@ import java.util.Optional;
 import oas.dreyka.oascore.config.Slot;
 
 public final class TextOption extends Option<String> {
+    private static final int LONGEST_SENDABLE = 8192;
+
     private final int maxLength;
 
     public TextOption(String key, String defaultValue, int maxLength, Slot<String> slot) {
         super(key, defaultValue, slot);
         if (maxLength < 1 || defaultValue.length() > maxLength) {
             throw new IllegalArgumentException(key + ": default " + defaultValue + " does not fit in " + maxLength + " characters");
+        }
+        if (maxLength > LONGEST_SENDABLE) {
+            throw new IllegalArgumentException(key + ": maximum length " + maxLength + " is above " + LONGEST_SENDABLE + ", the longest text a value packet carries");
         }
         this.maxLength = maxLength;
     }

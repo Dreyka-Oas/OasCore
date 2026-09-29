@@ -3,12 +3,19 @@ package oas.dreyka.oascore.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.config.DemoSettings;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
+import oas.dreyka.oascore.config.io.ConfigFileReader;
+import oas.dreyka.oascore.config.io.ConfigFileReader.Found;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class OptionDeclarationTest {
     private final OasOptions options = TestOptions.wrap(new ModSettings("demo"));
@@ -63,5 +70,41 @@ class OptionDeclarationTest {
         ModSettings settings = new ModSettings("demo");
         new DemoSettings(settings).enabled.renamedFrom("nameTag");
         assertThrows(IllegalStateException.class, settings::checkFormerKeys);
+    }
+
+    @Test
+    void aSnakeCaseFormerKeyCarriesTheStoredValueOver(@TempDir Path folder) throws IOException {
+        ModSettings settings = new ModSettings("demo");
+        IntOption perChunk = TestOptions.wrap(settings).rules("limits").integer("maxSleepersPerChunk", 4, 1, 64)
+            .renamedFrom("max_sleepers_per_chunk");
+        Path file = folder.resolve("demo.json");
+        Files.writeString(file, "{\"limits\": {\"max_sleepers_per_chunk\": 12}}");
+        Found<?> found = ConfigFileReader.read(file, settings, Side.RULES).found().getFirst();
+        assertEquals(perChunk.key(), found.setting().key());
+        assertEquals(12, found.value());
+    }
+
+    @Test
+    void aFormerKeyStartsWithALetter() {
+        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
+            () -> options.rules("general").bool("enabled", true).renamedFrom("9lives"));
+        assertEquals("former key 9lives must start with a letter, then only letters, digits, underscores, dashes or dots",
+            refused.getMessage());
+    }
+
+    @Test
+    void aNullTextOrChoiceDefaultNamesTheModTheKeyAndTheArgument() {
+        OptionGroup general = options.rules("general");
+        assertEquals("demo declares nameTag with a null defaultValue",
+            assertThrows(NullPointerException.class, () -> general.text("nameTag", null, 16)).getMessage());
+        assertEquals("demo declares sendMode with a null defaultValue",
+            assertThrows(NullPointerException.class, () -> general.<DemoSettings.Mode>choice("sendMode", null)).getMessage());
+    }
+
+    @Test
+    void aTextLongerThanTheServerCanReceiveIsRefused() {
+        OptionGroup general = options.rules("general");
+        assertThrows(IllegalArgumentException.class, () -> general.text("t", "", 8193));
+        assertEquals(8192, general.text("t", "", 8192).maxLength());
     }
 }

@@ -26,6 +26,14 @@ public final class DoubleOption extends Option<Double> {
         return value();
     }
 
+    public double min() {
+        return min;
+    }
+
+    public double max() {
+        return max;
+    }
+
     @Override
     public Optional<Range> range() {
         boolean bounded = min != -Double.MAX_VALUE || max != Double.MAX_VALUE;

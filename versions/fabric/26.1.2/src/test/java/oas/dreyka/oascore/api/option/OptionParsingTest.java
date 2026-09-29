@@ -34,6 +34,8 @@ class OptionParsingTest {
         assertRefused(Refusal.of(Reason.OUT_OF_BOUNDS, "0", "1"), option.accept("2"));
         assertEquals("0.25", option.format(0.25));
         assertEquals("1", option.format(1.0));
+        assertEquals(0d, option.min());
+        assertEquals(1d, option.max());
     }
 
     @Test

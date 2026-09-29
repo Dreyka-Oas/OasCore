@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.api;
 
+import java.util.Objects;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
@@ -50,13 +51,17 @@ public final class OptionGroup {
     }
 
     public TextOption text(String key, String defaultValue, int maxLength) {
-        Slot<String> slot = new Slot<>(defaultValue);
+        Slot<String> slot = new Slot<>(requireDefault(key, defaultValue));
         return add(new TextOption(key, defaultValue, maxLength, slot), slot);
     }
 
     public <E extends Enum<E>> ChoiceOption<E> choice(String key, E defaultValue) {
-        Slot<E> slot = new Slot<>(defaultValue);
+        Slot<E> slot = new Slot<>(requireDefault(key, defaultValue));
         return add(new ChoiceOption<>(key, defaultValue, slot), slot);
+    }
+
+    private <T> T requireDefault(String key, T defaultValue) {
+        return Objects.requireNonNull(defaultValue, () -> settings.modId() + " declares " + key + " with a null defaultValue");
     }
 
     private <T, O extends Option<T>> O add(O option, Slot<T> slot) {
