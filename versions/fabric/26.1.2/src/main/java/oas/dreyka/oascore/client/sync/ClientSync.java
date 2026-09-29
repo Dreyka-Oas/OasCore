@@ -1,6 +1,6 @@
 package oas.dreyka.oascore.client.sync;
 
-import java.util.concurrent.Executor;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import oas.dreyka.oascore.config.ConfigRegistry;
@@ -10,6 +10,7 @@ import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 
 public final class ClientSync {
     private static final RemoteEditor EDITOR = new RemoteEditor(ClientPlayNetworking::send);
+    private static final TickQueue NOTICES = new TickQueue();
 
     private ClientSync() {
     }
@@ -26,13 +27,14 @@ public final class ClientSync {
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(EditResultPayload.TYPE, (payload, context) -> EDITOR.complete(payload));
-        ClientPlayConnectionEvents.INIT.register((handler, client) -> forgetServer(registry, client));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> forgetServer(registry, client));
+        ClientPlayConnectionEvents.INIT.register((handler, client) -> forgetServer(registry));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> forgetServer(registry));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> NOTICES.drain());
     }
 
-    private static void forgetServer(ConfigRegistry registry, Executor listeners) {
+    private static void forgetServer(ConfigRegistry registry) {
         EDITOR.clear();
-        RemoteRules.clear(registry, listeners);
+        RemoteRules.clear(registry, NOTICES);
     }
 
     public static SettingEditor editor() {
