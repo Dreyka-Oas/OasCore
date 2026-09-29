@@ -19,4 +19,25 @@ class LangFileTest {
         Files.writeString(file, "{\"a\": \"x\", \"b\": null}");
         assertEquals(Map.of("a", "x"), LangFile.read(file));
     }
+
+    @Test
+    void aDuplicateKeyKeepsTheLastValue() throws IOException {
+        assertEquals(Map.of("a", "c"), read("{\"a\":\"b\",\"a\":\"c\"}"));
+    }
+
+    @Test
+    void aNestedObjectIsSkippedAndTheRestKept() throws IOException {
+        assertEquals(Map.of("b", "t"), read("{\"a\":{\"x\":1},\"b\":\"t\"}"));
+    }
+
+    @Test
+    void anArrayIsSkippedAndTheRestKept() throws IOException {
+        assertEquals(Map.of("b", "t"), read("{\"a\":[\"x\"],\"b\":\"t\"}"));
+    }
+
+    private Map<String, String> read(String json) throws IOException {
+        Path file = folder.resolve("en_us.json");
+        Files.writeString(file, json);
+        return LangFile.read(file);
+    }
 }
