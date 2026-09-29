@@ -1,17 +1,21 @@
 package oas.dreyka.oascore.client.screen.model;
 
+import java.text.Normalizer;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.regex.Pattern;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class SearchFilter {
+    private static final Pattern ACCENTS = Pattern.compile("\\p{M}+");
+
     private final String query;
 
     public SearchFilter(String text) {
-        this.query = text.strip().toLowerCase(Locale.ROOT);
+        this.query = folded(text.strip());
     }
 
     public boolean isEmpty() {
@@ -19,7 +23,7 @@ public final class SearchFilter {
     }
 
     public boolean matches(OptionSchema option, String shownName) {
-        return shownName.toLowerCase(Locale.ROOT).contains(query) || option.key().toLowerCase(Locale.ROOT).contains(query);
+        return folded(shownName).contains(query) || folded(option.key()).contains(query);
     }
 
     public Map<String, List<OptionSchema>> apply(ScreenModel model, BiFunction<String, OptionSchema, String> shownName) {
@@ -33,5 +37,9 @@ public final class SearchFilter {
             }
         }
         return found;
+    }
+
+    private static String folded(String text) {
+        return ACCENTS.matcher(Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)).replaceAll("");
     }
 }

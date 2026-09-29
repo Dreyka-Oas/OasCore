@@ -40,6 +40,23 @@ class SearchFilterTest {
     }
 
     @Test
+    void accentsAreIgnoredOnBothSides() {
+        OptionSchema chance = rule("wakeChance");
+
+        assertTrue(new SearchFilter("reveil").matches(chance, "Chance de réveil"));
+        assertTrue(new SearchFilter("RÉVEIL").matches(chance, "Chance de réveil"));
+        assertTrue(new SearchFilter("wâke").matches(chance, "Chance"));
+    }
+
+    @Test
+    void anEmptyOrBlankSearchMatchesEverything() {
+        OptionSchema chance = rule("wakeChance");
+
+        assertTrue(new SearchFilter("").matches(chance, "Chance de réveil"));
+        assertTrue(new SearchFilter("   ").matches(chance, "Chance de réveil"));
+    }
+
+    @Test
     void resultsKeepOnlyTheModsThatAnswer() {
         ScreenModel model = ScreenModel.local(
             List.of(mod("zeta", "Zeta", rule("speed"), rule("range")), mod("alpha", "Alpha", rule("color"))),
