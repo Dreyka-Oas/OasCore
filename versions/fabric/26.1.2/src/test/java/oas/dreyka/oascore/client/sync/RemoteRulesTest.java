@@ -7,12 +7,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.DemoSettings;
 import oas.dreyka.oascore.config.TestTexts;
@@ -118,5 +120,19 @@ class RemoteRulesTest {
         handedOver.forEach(Runnable::run);
         assertEquals(List.of(Thread.currentThread()), heardOn);
         assertEquals(0, untouchedHeard.get());
+    }
+
+    @Test
+    void aLocalEditUnderAServerValueStaysQuietUntilTheServerLeaves() {
+        List<Integer> heard = new ArrayList<>();
+        demo.sleepDistance.onChange(() -> heard.add(demo.sleepDistance.get()));
+        RemoteRules.apply(registry, new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
+
+        registry.edit("demo", "sleepDistance", "64", Side.RULES);
+        assertEquals(100, demo.sleepDistance.get());
+        assertEquals(List.of(100), heard);
+
+        RemoteRules.clear(registry, Runnable::run);
+        assertEquals(List.of(100, 64), heard);
     }
 }

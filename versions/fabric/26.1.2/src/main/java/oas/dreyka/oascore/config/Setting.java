@@ -26,8 +26,11 @@ public record Setting<T>(String category, Side side, Option<T> option, Slot<T> s
         if (value.equals(slot.local())) {
             return false;
         }
+        T before = slot.current();
         slot.setLocal(value);
-        slot.notifyListeners();
+        if (!before.equals(slot.current())) {
+            slot.notifyListeners();
+        }
         return true;
     }
 }
