@@ -3,6 +3,7 @@ package oas.dreyka.oascore.config.sync.payload;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.netty.buffer.Unpooled;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -69,6 +70,26 @@ class PayloadCodecTest {
         EditResultPayload fromNewerServer = new EditResultPayload("demo", "sleepDistance", "48", "SOMETHING_NEW", List.of());
 
         assertEquals(Refusal.Reason.UNKNOWN_OPTION, fromNewerServer.outcome().refusal().orElseThrow().reason());
+    }
+
+    @Test
+    void anOptionOfAKindThisClientDoesNotKnowIsLeftOutOfItsMod() {
+        OptionSchema enabled = new OptionSchema("enabled", "general", "General", false, OptionSchema.Kind.BOOL,
+            "Enabled", "", "true", "true", "", "", 0, List.of(), List.of());
+        OptionSchema mode = new OptionSchema("sendMode", "general", "General", false, OptionSchema.Kind.CHOICE,
+            "Mode", "", "grouped", "single", "", "", 0, List.of("grouped", "single"), List.of("Grouped", "Single"));
+        OptionSchema tag = new OptionSchema("nameTag", "limits", "Limits", false, OptionSchema.Kind.TEXT,
+            "Name tag", "", "Sleepy", "Sleepy", "", "", 16, List.of(), List.of());
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        ModSchema.CODEC.encode(buffer, new ModSchema("demo", "Demo", List.of(enabled, mode, tag)));
+        byte[] bytes = new byte[buffer.readableBytes()];
+        buffer.readBytes(bytes);
+        String wire = new String(bytes, StandardCharsets.ISO_8859_1).replace("CHOICE", "SLIDER");
+
+        ModSchema received = ModSchema.CODEC.decode(new FriendlyByteBuf(Unpooled.wrappedBuffer(
+            wire.getBytes(StandardCharsets.ISO_8859_1))));
+
+        assertEquals(new ModSchema("demo", "Demo", List.of(enabled, tag)), received);
     }
 
     private static <T> T roundTrip(StreamCodec<? super FriendlyByteBuf, T> codec, T value) {

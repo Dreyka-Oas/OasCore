@@ -9,7 +9,7 @@ public record ModSchema(String modId, String name, List<OptionSchema> options) {
     public static final StreamCodec<FriendlyByteBuf, ModSchema> CODEC = StreamCodec.composite(
         ByteBufCodecs.STRING_UTF8, ModSchema::modId,
         ByteBufCodecs.STRING_UTF8, ModSchema::name,
-        OptionSchema.CODEC.apply(ByteBufCodecs.list()), ModSchema::options,
+        OptionSchema.KNOWN_LIST_CODEC, ModSchema::options,
         ModSchema::new);
 
     public ModSchema {
