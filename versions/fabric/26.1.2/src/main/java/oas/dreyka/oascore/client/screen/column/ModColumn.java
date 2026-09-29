@@ -18,27 +18,28 @@ import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ModColumn extends ObjectSelectionList<ColumnItem> {
     public static final int WIDTH = 130;
+    public static final int COMPACT_WIDTH = 36;
     private static final int ITEM_HEIGHT = 20;
 
     private final Consumer<String> onMod;
     private final BiConsumer<String, String> onCategory;
 
-    public ModColumn(Minecraft minecraft, Consumer<String> onMod, BiConsumer<String, String> onCategory) {
-        super(minecraft, WIDTH, 0, 0, ITEM_HEIGHT);
+    public ModColumn(Minecraft minecraft, int width, Consumer<String> onMod, BiConsumer<String, String> onCategory) {
+        super(minecraft, width, 0, 0, ITEM_HEIGHT);
         this.onMod = onMod;
         this.onCategory = onCategory;
     }
 
     @Override
     public int getRowWidth() {
-        return WIDTH - 12;
+        return width - 12;
     }
 
     public void showMods(ScreenModel model, String selectedMod) {
         List<ColumnItem> items = new ArrayList<>();
         for (String modId : model.modIds()) {
             items.add(new ModItem(modId, model.modName(modId), onMod));
-            if (modId.equals(selectedMod)) {
+            if (modId.equals(selectedMod) && width >= WIDTH) {
                 categories(model, modId).forEach((category, title) ->
                     items.add(new CategoryItem(modId, category, title, onCategory)));
             }

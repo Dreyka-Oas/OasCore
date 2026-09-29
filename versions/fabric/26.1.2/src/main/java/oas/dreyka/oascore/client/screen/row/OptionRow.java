@@ -14,8 +14,10 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
+import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
@@ -23,19 +25,23 @@ public abstract class OptionRow extends ListRow {
     public static final int CONTROL_WIDTH = 140;
     protected static final int NUMBER_LENGTH = 32;
     private static final int NAME_COLOR = 0xFFFFFFFF;
-    private static final String ELLIPSIS = "...";
+    private static final int CONTROL_HEIGHT = 20;
     private static final Component RESET = Component.translatable("oascore.screen.reset");
 
     protected final RowHost host;
     protected final String modId;
     private final Button reset;
+    private final RowText text;
     private OptionSchema option;
     private List<AbstractWidget> widgets = List.of();
+    private ShortText name;
 
     protected OptionRow(RowHost host, String modId, OptionSchema option) {
         this.host = host;
         this.modId = modId;
         this.option = option;
+        this.text = new RowText(modId, option);
+        this.name = ShortText.whole("");
         this.reset = Button.builder(Component.literal("↺"), button -> submit(this.option.defaultText()))
             .size(20, 20)
             .tooltip(Tooltip.create(RESET))
@@ -81,16 +87,26 @@ public abstract class OptionRow extends ListRow {
     }
 
     @Override
+    public void setWidth(int width) {
+        super.setWidth(width);
+        name = text.name(ScreenLayout.nameWidth(getContentWidth()));
+    }
+
+    @Override
     public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
         Font font = Minecraft.getInstance().font;
-        int nameWidth = getContentWidth() - CONTROL_WIDTH - 32;
-        String name = ScreenTexts.optionName(modId, option).getString();
-        graphics.text(font, shortened(font, name, nameWidth), getContentX(), getContentYMiddle() - 4, NAME_COLOR);
-        placeControls(getContentRight() - 24 - CONTROL_WIDTH, getContentYMiddle() - 10);
-        reset.setPosition(getContentRight() - 20, getContentYMiddle() - 10);
-        widgets().forEach(widget -> widget.extractRenderState(graphics, mouseX, mouseY, a));
-        if (hovered && mouseX < getContentX() + nameWidth) {
-            graphics.setTooltipForNextFrame(font, RowTooltip.lines(font, modId, option), mouseX, mouseY);
+        boolean stacked = ScreenLayout.stacks(getContentWidth());
+        int controlsY = stacked ? getContentBottom() - CONTROL_HEIGHT : getContentYMiddle() - CONTROL_HEIGHT / 2;
+        int nameY = stacked ? getContentY() + 1 : getContentYMiddle() - 4;
+        graphics.text(font, name.shown(), getContentX(), nameY, NAME_COLOR);
+        placeControls(getContentRight() - ScreenLayout.CONTROLS_WIDTH, controlsY);
+        reset.setPosition(getContentRight() - CONTROL_HEIGHT, controlsY);
+        for (AbstractWidget widget : widgets()) {
+            widget.extractRenderState(graphics, mouseX, mouseY, a);
+        }
+        boolean overName = stacked ? mouseY < controlsY : mouseX < getContentX() + ScreenLayout.nameWidth(getContentWidth());
+        if (hovered && overName) {
+            graphics.setTooltipForNextFrame(font, text.tooltip(option), mouseX, mouseY);
         }
     }
 
@@ -129,12 +145,5 @@ public abstract class OptionRow extends ListRow {
             widgets = List.copyOf(all);
         }
         return widgets;
-    }
-
-    private static String shortened(Font font, String text, int width) {
-        if (font.width(text) <= width) {
-            return text;
-        }
-        return font.plainSubstrByWidth(text, width - font.width(ELLIPSIS)) + ELLIPSIS;
     }
 }

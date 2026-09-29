@@ -2,8 +2,6 @@ package oas.dreyka.oascore.client.screen;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.model.SearchFilter;
@@ -31,15 +29,8 @@ final class ScreenContent {
         }
     }
 
-    Component statusText(Optional<Component> refusal, boolean nothingShown) {
-        StatusLine status = StatusLine.pick(refusal.isPresent(), model.state(), !filter.isEmpty(), nothingShown)
-            .after(waitedTicks);
-        return switch (status) {
-            case NONE -> Component.empty();
-            case REFUSAL -> refusal.orElseThrow();
-            case LOADING, NO_ANSWER, NO_MODS, NO_RESULTS, DISPLAY_ONLY, NO_OASCORE ->
-                Component.translatable(status.translationKey());
-        };
+    StatusLine status(boolean refused, boolean nothingShown) {
+        return StatusLine.pick(refused, model.state(), !filter.isEmpty(), nothingShown).after(waitedTicks);
     }
 
     void show(String query, ModColumn column, OptionList list) {

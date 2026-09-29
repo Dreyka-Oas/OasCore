@@ -47,10 +47,11 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     protected void init() {
         search = addRenderableWidget(new EditBox(font, width / 2 - 100, 22, 200, 18, search, SEARCH_HINT));
         search.setResponder(text -> refresh());
-        column = addRenderableWidget(new ModColumn(minecraft, this::selectMod, this::scrollTo));
-        column.updateSizeAndPosition(ModColumn.WIDTH, height - TOP - BOTTOM, 8, TOP);
-        list = addRenderableWidget(new OptionList(minecraft, this));
-        list.updateSizeAndPosition(width - ModColumn.WIDTH - 24, height - TOP - BOTTOM, ModColumn.WIDTH + 16, TOP);
+        ScreenLayout layout = ScreenLayout.of(width);
+        column = addRenderableWidget(new ModColumn(minecraft, layout.columnWidth(), this::selectMod, this::scrollTo));
+        column.updateSizeAndPosition(layout.columnWidth(), height - TOP - BOTTOM, 8, TOP);
+        list = addRenderableWidget(new OptionList(minecraft, this, layout.rowHeight()));
+        list.updateSizeAndPosition(layout.listWidth(), height - TOP - BOTTOM, layout.listX(), TOP);
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
             .bounds(width / 2 - 100, height - 26, 200, 20).build());
         refresh();
@@ -68,13 +69,15 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     @Override
     public void tick() {
         content.tick();
+        status.update();
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, popups.isOpen() ? -1 : mouseX, mouseY, a);
+        int pointerX = popups.isOpen() ? -1 : mouseX;
+        super.extractRenderState(graphics, pointerX, mouseY, a);
         graphics.centeredText(font, title, width / 2, 8, TITLE_COLOR);
-        status.extract(graphics, font, width, height - 42, list.children().isEmpty());
+        status.extract(graphics, font, height - 42, pointerX, mouseY);
         popups.extract(graphics, font, mouseX, mouseY);
     }
 
@@ -137,6 +140,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
         popups.close();
         search.setSuggestion(search.getValue().isEmpty() ? SEARCH_HINT.getString() : null);
         content.show(search.getValue(), column, list);
+        status.layout(width, list.children().isEmpty());
     }
 
     private void selectMod(String modId) {

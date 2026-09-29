@@ -1,0 +1,35 @@
+package oas.dreyka.oascore.client.screen;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import oas.dreyka.oascore.client.screen.column.ModColumn;
+import org.junit.jupiter.api.Test;
+
+class ScreenLayoutTest {
+    @Test
+    void everyWidthLeavesRoomForTheNameBesideOrAboveTheControls() {
+        for (int width = 320; width <= 1200; width++) {
+            ScreenLayout layout = ScreenLayout.of(width);
+            int nameSpan = layout.stacked() ? 0 : layout.nameWidth() + ScreenLayout.NAME_GAP;
+            assertTrue(layout.nameWidth() >= ScreenLayout.NAME_FLOOR, "name width at " + width);
+            assertTrue(layout.rowContentWidth() >= ScreenLayout.CONTROLS_WIDTH + nameSpan, "controls at " + width);
+        }
+    }
+
+    @Test
+    void aSmallWindowShrinksTheColumnAndPutsNamesAboveTheirControls() {
+        ScreenLayout narrow = ScreenLayout.of(320);
+
+        assertTrue(narrow.columnWidth() < ModColumn.WIDTH);
+        assertTrue(narrow.stacked());
+    }
+
+    @Test
+    void theUsualWindowKeepsOneLinePerSetting() {
+        ScreenLayout usual = ScreenLayout.of(480);
+
+        assertFalse(usual.stacked());
+        assertTrue(usual.columnWidth() == ModColumn.WIDTH);
+    }
+}

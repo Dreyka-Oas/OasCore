@@ -18,19 +18,28 @@ import oas.dreyka.oascore.client.screen.widget.SliderScale;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class OptionList extends ContainerObjectSelectionList<ListRow> {
-    private static final int ROW_HEIGHT = 24;
+    public static final int ROW_HEIGHT = 24;
+    public static final int STACKED_ROW_HEIGHT = 36;
     private static final int MAX_ROW_WIDTH = 440;
 
     private final RowHost host;
 
-    public OptionList(Minecraft minecraft, RowHost host) {
-        super(minecraft, 0, 0, 0, ROW_HEIGHT);
+    public OptionList(Minecraft minecraft, RowHost host, int rowHeight) {
+        super(minecraft, 0, 0, 0, rowHeight);
         this.host = host;
     }
 
     @Override
     public int getRowWidth() {
-        return Math.min(width - 16, MAX_ROW_WIDTH);
+        return rowWidth(width);
+    }
+
+    static int rowContentWidth(int listWidth) {
+        return rowWidth(listWidth) - 2 * Entry.CONTENT_PADDING;
+    }
+
+    private static int rowWidth(int listWidth) {
+        return Math.min(listWidth - 16, MAX_ROW_WIDTH);
     }
 
     public void show(Map<String, List<OptionSchema>> options) {
@@ -49,7 +58,7 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
         List<ListRow> rows = children();
         for (int index = 0; index < rows.size(); index++) {
             if (rows.get(index).isHeading(modId, category)) {
-                setScrollAmount(index * ROW_HEIGHT);
+                setScrollAmount(index * defaultEntryHeight);
                 return;
             }
         }
