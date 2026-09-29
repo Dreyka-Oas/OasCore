@@ -20,8 +20,7 @@ public record Setting<T>(String category, Side side, Option<T> option, Slot<T> s
         if (!parsed.isAccepted()) {
             return EditOutcome.refused(currentText(), parsed.refusal());
         }
-        store(parsed.value());
-        if (!saveChange.getAsBoolean()) {
+        if (store(parsed.value()) && !saveChange.getAsBoolean()) {
             return EditOutcome.refused(currentText(), Refusal.of(Refusal.Reason.NOT_SAVED));
         }
         return EditOutcome.accepted(currentText());

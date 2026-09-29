@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -10,6 +11,8 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
@@ -51,5 +54,17 @@ class ConfigRegistryEditTest {
             Files.setPosixFilePermissions(folder, open);
         }
         assertEquals(64, demo.sleepDistance.get());
+    }
+
+    @Test
+    void anEditThatChangesNothingIsNeitherSavedNorAnnounced() throws IOException {
+        List<String> announced = new ArrayList<>();
+        registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
+        Path rules = oasRoot.resolve("demo/demo.json");
+        assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
+        Files.delete(rules);
+        assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
+        assertFalse(Files.exists(rules));
+        assertEquals(List.of("demo"), announced);
     }
 }
