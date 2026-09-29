@@ -60,10 +60,14 @@ public final class SchemaBuilder {
         }
     }
 
-    private static String cut(String text) {
-        return text.codePointCount(0, text.length()) > MAX_TEXT
-            ? text.substring(0, text.offsetByCodePoints(0, MAX_TEXT))
+    static String cut(String text, int limit) {
+        return text.codePointCount(0, text.length()) > limit
+            ? text.substring(0, text.offsetByCodePoints(0, limit))
             : text;
+    }
+
+    private static String cut(String text) {
+        return cut(text, MAX_TEXT);
     }
 
     private static OptionSchema option(String modId, Setting<?> setting, Map<String, String> lang) {

@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.config.sync;
 
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import oas.dreyka.oascore.api.Side;
@@ -18,6 +19,7 @@ import org.slf4j.LoggerFactory;
 
 public final class RuleEdits {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+    private static final int UNKNOWN_ECHO = 64;
 
     private RuleEdits() {
     }
@@ -40,17 +42,23 @@ public final class RuleEdits {
     public static EditResultPayload handle(MinecraftServer server, ServerPlayer player, EditRulePayload edit,
                                            ConfigRegistry registry) {
         if (!EditPermission.canEdit(server, player)) {
-            String current = registry.find(edit.modId())
-                .flatMap(settings -> settings.find(edit.key()))
-                .map(Setting::currentText)
-                .orElse("");
-            Refusal refusal = Refusal.of(Refusal.Reason.NOT_ALLOWED);
-            return EditResultPayload.of(edit.modId(), edit.key(), EditOutcome.refused(current, refusal));
+            return refusedWithoutRights(edit, registry);
         }
         EditOutcome outcome = registry.edit(edit.modId(), edit.key(), edit.text(), Side.RULES);
         if (outcome.isAccepted()) {
             LOGGER.info("{} set {} {} to {}", player.nameAndId().name(), edit.modId(), edit.key(), outcome.currentText());
         }
         return EditResultPayload.of(edit.modId(), edit.key(), outcome);
+    }
+
+    public static EditResultPayload refusedWithoutRights(EditRulePayload edit, ConfigRegistry registry) {
+        Optional<Setting<?>> setting = registry.find(edit.modId()).flatMap(settings -> settings.find(edit.key()));
+        String current = setting.filter(found -> found.side() == Side.RULES).map(Setting::currentText).orElse("");
+        EditOutcome refused = EditOutcome.refused(current, Refusal.of(Refusal.Reason.NOT_ALLOWED));
+        if (setting.isEmpty()) {
+            String modId = SchemaBuilder.cut(edit.modId(), UNKNOWN_ECHO);
+            return EditResultPayload.of(modId, SchemaBuilder.cut(edit.key(), UNKNOWN_ECHO), refused);
+        }
+        return EditResultPayload.of(edit.modId(), edit.key(), refused);
     }
 }
