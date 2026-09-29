@@ -1,11 +1,15 @@
 package oas.dreyka.oascore.config.io;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -22,13 +26,17 @@ public final class ConfigBackup {
     }
 
     public static Path moveAside(Path file, Path backupDirectory, Clock clock) throws IOException {
+        return moveAside(file, backupDirectory, clock, Files::list);
+    }
+
+    static Path moveAside(Path file, Path backupDirectory, Clock clock, Listing listing) throws IOException {
         Files.createDirectories(backupDirectory);
         String name = file.getFileName().toString();
         String stem = name.endsWith(".json") ? name.substring(0, name.length() - ".json".length()) : name;
         String stamp = stem + "-" + LocalDateTime.now(clock).format(STAMP);
         Path target = freeTarget(backupDirectory, stamp);
         Files.move(file, target);
-        trim(backupDirectory, stem);
+        trim(backupDirectory, stem, new Made(target, clock.instant()), listing);
         return target;
     }
 
@@ -40,17 +48,53 @@ public final class ConfigBackup {
         return candidate;
     }
 
-    private static void trim(Path backupDirectory, String stem) {
+    private static void trim(Path backupDirectory, String stem, Made latest, Listing listing) {
         Pattern own = Pattern.compile(Pattern.quote(stem) + "-\\d{8}-\\d{6}-\\d{3}(-\\d+)?\\.json");
-        try (Stream<Path> files = Files.list(backupDirectory)) {
-            List<Path> backups = files.filter(file -> own.matcher(file.getFileName().toString()).matches())
-                .sorted(Comparator.comparing((Path file) -> file.getFileName().toString()).reversed())
-                .toList();
-            for (Path old : backups.subList(Math.min(KEPT, backups.size()), backups.size())) {
-                Files.deleteIfExists(old);
-            }
-        } catch (IOException e) {
+        List<Made> backups = new ArrayList<>();
+        try (Stream<Path> files = listing.list(backupDirectory)) {
+            files.filter(file -> !file.equals(latest.path()) && own.matcher(file.getFileName().toString()).matches())
+                .forEach(file -> backups.add(Made.readFrom(file)));
+        } catch (IOException | UncheckedIOException e) {
             LOGGER.warn("OasCore could not remove the old backups of {} in {}", stem, backupDirectory, e);
+            return;
+        }
+        Made newest = latest.after(backups);
+        List<IOException> failures = new ArrayList<>();
+        try {
+            Files.setLastModifiedTime(newest.path(), FileTime.from(newest.at()));
+        } catch (IOException e) {
+            failures.add(e);
+        }
+        backups.add(newest);
+        backups.sort(Comparator.comparing(Made::at).reversed());
+        for (Made old : backups.subList(Math.min(KEPT, backups.size()), backups.size())) {
+            try {
+                Files.deleteIfExists(old.path());
+            } catch (IOException e) {
+                failures.add(e);
+            }
+        }
+        if (!failures.isEmpty()) {
+            LOGGER.warn("OasCore could not remove the old backups of {} in {}", stem, backupDirectory, failures.getFirst());
+        }
+    }
+
+    interface Listing {
+        Stream<Path> list(Path directory) throws IOException;
+    }
+
+    private record Made(Path path, Instant at) {
+        static Made readFrom(Path path) {
+            try {
+                return new Made(path, Files.getLastModifiedTime(path).toInstant());
+            } catch (IOException e) {
+                return new Made(path, Instant.MIN);
+            }
+        }
+
+        Made after(List<Made> earlier) {
+            Instant last = earlier.stream().map(Made::at).max(Comparator.naturalOrder()).orElse(Instant.MIN);
+            return last.isBefore(at) ? this : new Made(path, last.plusMillis(1));
         }
     }
 }
