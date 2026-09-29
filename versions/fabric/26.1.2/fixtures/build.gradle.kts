@@ -7,13 +7,20 @@ repositories {
     mavenCentral()
 }
 
+val javaRelease = (project.property("java_version") as String).toInt()
+
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(javaRelease))
+        vendor.set(JvmVendorSpec.AZUL)
+    }
+    sourceCompatibility = JavaVersion.toVersion(javaRelease)
+    targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
-    options.release.set(25)
+    options.release.set(javaRelease)
 }
 
 val api: SourceSet by sourceSets.creating
