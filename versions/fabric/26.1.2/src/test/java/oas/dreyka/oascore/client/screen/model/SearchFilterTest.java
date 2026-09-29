@@ -49,6 +49,14 @@ class SearchFilterTest {
     }
 
     @Test
+    void ligaturesMatchTheirTwoLetters() {
+        OptionSchema chance = rule("wakeChance");
+
+        assertTrue(new SearchFilter("coeur").matches(chance, "Cœur"));
+        assertTrue(new SearchFilter("OEUF").matches(chance, "Œuf"));
+    }
+
+    @Test
     void anEmptyOrBlankSearchMatchesEverything() {
         OptionSchema chance = rule("wakeChance");
 

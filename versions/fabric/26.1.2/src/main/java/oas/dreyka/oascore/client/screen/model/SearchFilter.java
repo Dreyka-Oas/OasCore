@@ -11,6 +11,7 @@ import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class SearchFilter {
     private static final Pattern ACCENTS = Pattern.compile("\\p{M}+");
+    private static final Map<String, String> LIGATURES = Map.of("œ", "oe", "æ", "ae", "ø", "o", "ł", "l", "ß", "ss");
 
     private final String query;
 
@@ -40,6 +41,10 @@ public final class SearchFilter {
     }
 
     private static String folded(String text) {
-        return ACCENTS.matcher(Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)).replaceAll("");
+        String folded = ACCENTS.matcher(Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)).replaceAll("");
+        for (Map.Entry<String, String> ligature : LIGATURES.entrySet()) {
+            folded = folded.replace(ligature.getKey(), ligature.getValue());
+        }
+        return folded;
     }
 }
