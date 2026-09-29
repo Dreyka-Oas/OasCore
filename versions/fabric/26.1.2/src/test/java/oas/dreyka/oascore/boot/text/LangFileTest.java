@@ -41,6 +41,16 @@ class LangFileTest {
             read("{\"a\": 5, \"b\": true, \"c\": {\"x\": 1}, \"d\": [\"x\"], \"e\": \"t\"}"));
     }
 
+    @Test
+    void aFileStartingWithAByteOrderMarkIsReadWhole() throws IOException {
+        assertEquals(Map.of("a", "x", "b", "y"), read("\uFEFF{\"a\": \"x\", \"b\": \"y\"}"));
+    }
+
+    @Test
+    void escapesComeOutAsTheCharacterAndTheLineBreak() throws IOException {
+        assertEquals(Map.of("e", "caf\u00e9", "n", "one\ntwo"), read("{\"e\": \"caf\\u00e9\", \"n\": \"one\\ntwo\"}"));
+    }
+
     private Map<String, String> read(String json) throws IOException {
         Path file = folder.resolve("en_us.json");
         Files.writeString(file, json);
