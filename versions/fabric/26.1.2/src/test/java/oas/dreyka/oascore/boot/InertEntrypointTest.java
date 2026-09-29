@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.boot;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,6 +25,14 @@ class InertEntrypointTest {
 
         String label();
 
+        float scale();
+
+        char initial();
+
+        byte flags();
+
+        short level();
+
         default String name() {
             return "sample " + count();
         }
@@ -38,6 +47,16 @@ class InertEntrypointTest {
         assertEquals(0L, sample.size());
         assertEquals(0d, sample.ratio());
         assertNull(sample.label());
+    }
+
+    @Test
+    void narrowPrimitivesAnswerTheirOwnZero() {
+        Sample sample = InertEntrypoint.of(Sample.class);
+        assertAll(
+            () -> assertEquals(0f, sample.scale()),
+            () -> assertEquals('\0', sample.initial()),
+            () -> assertEquals((byte) 0, sample.flags()),
+            () -> assertEquals((short) 0, sample.level()));
     }
 
     @Test
