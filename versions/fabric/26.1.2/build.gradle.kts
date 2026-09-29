@@ -79,6 +79,8 @@ val scenarioFixtures = mapOf(
     "two-minimums" to listOf("apiJar100", "consumerAJar", "consumerBJar"),
     "java" to listOf("consumerJavaJar"),
     "all-good" to listOf("apiJar200", "consumerAJar", "consumerBJar"),
+    "nested" to listOf("consumerNestedJar"),
+    "nested-two" to listOf("consumerNestedJar", "consumerNewerJar"),
 )
 
 if (bootScenario.isPresent) {
@@ -92,6 +94,13 @@ if (bootScenario.isPresent) {
     if (scenario == "absent") {
         configurations.named("runtimeClasspath") { exclude(group = "net.fabricmc.fabric-api") }
         loom.enableTransitiveAccessWideners.set(false)
+    }
+    if (scenario.startsWith("nested")) {
+        val main = sourceSets.main.get()
+        val withoutTopLevelOasCore = sourceSets.create("withoutTopLevelOasCore") {
+            runtimeClasspath = main.runtimeClasspath.minus(main.output)
+        }
+        loom.runs.matching { it.name == "client" || it.name == "server" }.configureEach { source(withoutTopLevelOasCore) }
     }
 }
 

@@ -57,12 +57,42 @@ fun consumerJar(taskName: String, fixture: String) = tasks.register<Jar>(taskNam
     }
 }
 
+val oascoreJar = rootProject.tasks.named<Jar>("jar")
+
+val oascoreJar101 = tasks.register<Jar>("oascoreJar101") {
+    archiveBaseName.set("oascore")
+    archiveVersion.set("1.0.1")
+    destinationDirectory.set(layout.buildDirectory.dir("nested"))
+    manifest {
+        from(oascoreJar.map { zipTree(it.archiveFile).matching { include("META-INF/MANIFEST.MF") }.singleFile })
+    }
+    from(oascoreJar.map { zipTree(it.archiveFile) }) {
+        exclude("fabric.mod.json")
+    }
+    from(rootProject.file("src/main/resources/fabric.mod.json")) {
+        expand("version" to "1.0.1")
+    }
+}
+
+fun nestingJar(taskName: String, fixture: String, oascore: TaskProvider<Jar>) = consumerJar(taskName, fixture).also { jar ->
+    jar.configure {
+        into("META-INF/jars") {
+            from(oascore)
+        }
+        filesMatching("fabric.mod.json") {
+            expand("oascoreJar" to oascore.get().archiveFileName.get())
+        }
+    }
+}
+
 val fixtureJars = listOf(
     apiJar("apiJar100", "1.0.0"),
     apiJar("apiJar200", "2.0.0"),
     consumerJar("consumerAJar", "a"),
     consumerJar("consumerBJar", "b"),
     consumerJar("consumerJavaJar", "javaneed"),
+    nestingJar("consumerNestedJar", "nested", oascoreJar),
+    nestingJar("consumerNewerJar", "newer", oascoreJar101),
 )
 
 tasks.assemble {
