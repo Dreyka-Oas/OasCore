@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.client.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -75,6 +76,33 @@ class EditorsTest {
 
         editor.submit("demo", "sleepDistance", "100", outcomes::add);
         editor.clear();
+        editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100")));
+
+        assertTrue(outcomes.isEmpty());
+    }
+
+    @Test
+    void twoEditsOfTheSameSettingEachGetTheirOwnAnswer() {
+        List<String> outcomes = new ArrayList<>();
+        RemoteEditor editor = new RemoteEditor(payload -> {
+        });
+
+        editor.submit("demo", "sleepDistance", "100", outcome -> outcomes.add("first " + outcome.currentText()));
+        editor.submit("demo", "sleepDistance", "120", outcome -> outcomes.add("second " + outcome.currentText()));
+        editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100")));
+        editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("120")));
+
+        assertEquals(List.of("first 100", "second 120"), outcomes);
+    }
+
+    @Test
+    void aSendThatFailsLeavesNothingWaiting() {
+        List<EditOutcome> outcomes = new ArrayList<>();
+        RemoteEditor editor = new RemoteEditor(payload -> {
+            throw new IllegalStateException("not connected");
+        });
+
+        assertThrows(IllegalStateException.class, () -> editor.submit("demo", "sleepDistance", "100", outcomes::add));
         editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100")));
 
         assertTrue(outcomes.isEmpty());

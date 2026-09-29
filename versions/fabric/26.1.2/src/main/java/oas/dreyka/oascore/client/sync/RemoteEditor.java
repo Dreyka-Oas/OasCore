@@ -1,7 +1,10 @@
 package oas.dreyka.oascore.client.sync;
 
+import java.util.ArrayDeque;
 import java.util.Map;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
@@ -9,7 +12,7 @@ import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 
 public final class RemoteEditor implements SettingEditor {
     private final Consumer<EditRulePayload> sender;
-    private final Map<String, Consumer<EditOutcome>> waiting = new ConcurrentHashMap<>();
+    private final Map<String, Queue<Consumer<EditOutcome>>> waiting = new ConcurrentHashMap<>();
 
     public RemoteEditor(Consumer<EditRulePayload> sender) {
         this.sender = sender;
@@ -17,14 +20,22 @@ public final class RemoteEditor implements SettingEditor {
 
     @Override
     public void submit(String modId, String key, String text, Consumer<EditOutcome> done) {
-        waiting.put(modId + "/" + key, done);
         sender.accept(new EditRulePayload(modId, key, text));
+        waiting.compute(modId + "/" + key, (id, queue) -> {
+            Queue<Consumer<EditOutcome>> kept = queue != null ? queue : new ArrayDeque<>();
+            kept.add(done);
+            return kept;
+        });
     }
 
     public void complete(EditResultPayload result) {
-        Consumer<EditOutcome> done = waiting.remove(result.modId() + "/" + result.key());
-        if (done != null) {
-            done.accept(result.outcome());
+        AtomicReference<Consumer<EditOutcome>> oldest = new AtomicReference<>();
+        waiting.computeIfPresent(result.modId() + "/" + result.key(), (id, queue) -> {
+            oldest.set(queue.poll());
+            return queue.isEmpty() ? null : queue;
+        });
+        if (oldest.get() != null) {
+            oldest.get().accept(result.outcome());
         }
     }
 
