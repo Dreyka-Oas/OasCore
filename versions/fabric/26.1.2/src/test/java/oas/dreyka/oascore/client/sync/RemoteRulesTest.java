@@ -84,9 +84,16 @@ class RemoteRulesTest {
     }
 
     @Test
-    void theServerValueWinsEvenOutsideTheLocalBounds() {
+    void aServerValueOutsideTheLocalBoundsIsBroughtBackInside() {
         RemoteRules.apply(registry, new RuleValuesPayload("demo", Map.of("sleepDistance", "400")));
 
-        assertEquals(400, demo.sleepDistance.get());
+        assertEquals(256, demo.sleepDistance.get());
+    }
+
+    @Test
+    void aServerTextLongerThanTheLocalLimitIsCut() {
+        RemoteRules.apply(registry, new RuleValuesPayload("demo", Map.of("nameTag", "x".repeat(40))));
+
+        assertEquals("x".repeat(16), demo.nameTag.get());
     }
 }

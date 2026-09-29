@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.client.sync;
 
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.Parsed;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.Setting;
@@ -23,13 +24,15 @@ public final class RemoteRules {
     }
 
     private static <T> void useServerValue(Setting<T> setting, String text) {
-        Parsed<T> parsed = setting.option().parse(text);
+        Option<T> option = setting.option();
+        Parsed<T> parsed = option.parse(text);
         if (!parsed.isAccepted()) {
             return;
         }
+        T value = option.clamp(parsed.value());
         T before = setting.slot().current();
-        setting.slot().setRemote(parsed.value());
-        if (!before.equals(parsed.value())) {
+        setting.slot().setRemote(value);
+        if (!before.equals(value)) {
             setting.slot().notifyListeners();
         }
     }
