@@ -1,0 +1,51 @@
+package oas.dreyka.oascore.config.sync;
+
+import java.util.concurrent.atomic.AtomicReference;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.MinecraftServer;
+import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.config.ConfigRegistry;
+import oas.dreyka.oascore.config.ModTexts;
+import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
+import oas.dreyka.oascore.config.sync.payload.OpenScreenRequestPayload;
+import oas.dreyka.oascore.config.sync.payload.Payloads;
+
+public final class ServerSync {
+    private ServerSync() {
+    }
+
+    public static void register(ConfigRegistry registry, ModTexts texts) {
+        Payloads.register();
+        AtomicReference<MinecraftServer> running = new AtomicReference<>();
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            running.set(server);
+            registry.useExecutor(Side.RULES, server::execute);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            running.set(null);
+            registry.useExecutor(Side.RULES, Runnable::run);
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            RuleBroadcast.sendEverything(handler.player, registry);
+            OpsNotice.onJoin(server, handler.player, registry, texts);
+        });
+        ServerPlayNetworking.registerGlobalReceiver(OpenScreenRequestPayload.TYPE, (payload, context) ->
+            context.responseSender().sendPacket(RuleEdits.schemaFor(context.server(), context.player(), registry, texts)));
+        ServerPlayNetworking.registerGlobalReceiver(EditRulePayload.TYPE, (payload, context) ->
+            context.responseSender().sendPacket(RuleEdits.handle(context.server(), context.player(), payload, registry)));
+        registry.events().onRulesChanged(settings -> {
+            MinecraftServer server = running.get();
+            if (server != null) {
+                RuleBroadcast.sendAll(server, settings);
+            }
+        });
+        registry.events().onBrokenFile(file -> {
+            MinecraftServer server = running.get();
+            if (server != null) {
+                OpsNotice.brokenFile(server, file, texts);
+            }
+        });
+    }
+}

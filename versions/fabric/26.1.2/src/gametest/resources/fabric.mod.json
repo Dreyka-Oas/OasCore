@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "name": "OasCore Demo",
   "environment": "*",
-  "entrypoints": {},
+  "entrypoints": {
+    "main": ["oas.dreyka.oascore.gametest.DemoMod"],
+    "fabric-gametest": ["oas.dreyka.oascore.gametest.RuleEditGameTest"]
+  },
   "depends": {
     "oascore": "*"
   }

@@ -26,5 +26,7 @@
   "oascore.explain.type.text": "Text, %s characters at most.",
   "oascore.explain.type.choice": "One of %s.",
   "oascore.explain.default": "Default: %s.",
-  "oascore.explain.range": "Between %s and %s."
+  "oascore.explain.range": "Between %s and %s.",
+  "oascore.notice.load_problems": "%1$s: %3$s was fixed while loading. Problems found: %2$s.",
+  "oascore.notice.broken_file": "%s: %s cannot be read, the current values stay in place."
 }

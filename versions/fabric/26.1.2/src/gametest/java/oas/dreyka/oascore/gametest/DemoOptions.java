@@ -1,0 +1,37 @@
+package oas.dreyka.oascore.gametest;
+
+import oas.dreyka.oascore.api.OasConfig;
+import oas.dreyka.oascore.api.OasOptions;
+import oas.dreyka.oascore.api.OptionGroup;
+import oas.dreyka.oascore.api.option.BoolOption;
+import oas.dreyka.oascore.api.option.ChoiceOption;
+import oas.dreyka.oascore.api.option.DoubleOption;
+import oas.dreyka.oascore.api.option.IntOption;
+import oas.dreyka.oascore.api.option.TextOption;
+
+public final class DemoOptions {
+    public static final String MOD_ID = "oascore-gametest";
+    public static final OasOptions OPTIONS = OasConfig.define(MOD_ID);
+
+    private static final OptionGroup GENERAL = OPTIONS.rules("general");
+    public static final BoolOption ENABLED = GENERAL.bool("enabled", true);
+    public static final IntOption SLEEP_DISTANCE = GENERAL.integer("sleepDistance", 48, 8, 256);
+    public static final DoubleOption WAKE_CHANCE = GENERAL.decimal("wakeChance", 0.25, 0, 1);
+    public static final ChoiceOption<SendMode> SEND_MODE = GENERAL.choice("sendMode", SendMode.GROUPED);
+
+    private static final OptionGroup LIMITS = OPTIONS.rules("limits");
+    public static final IntOption MAX_SLEEPERS = LIMITS.integer("maxSleepers", 64, 1, 512);
+    public static final TextOption NAME_TAG = LIMITS.text("nameTag", "Sleepy", 16);
+
+    private static final OptionGroup DISPLAY = OPTIONS.display("display");
+    public static final BoolOption SHOW_PARTICLES = DISPLAY.bool("showParticles", true);
+    public static final IntOption PARTICLE_DENSITY = DISPLAY.integer("particleDensity", 50, 0, 100);
+
+    private DemoOptions() {
+    }
+
+    public enum SendMode {
+        GROUPED,
+        ONE_BY_ONE
+    }
+}

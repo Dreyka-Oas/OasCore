@@ -1,0 +1,23 @@
+{
+  "oascore-gametest.category.general": "General",
+  "oascore-gametest.category.limits": "Limits",
+  "oascore-gametest.category.display": "Display",
+  "oascore-gametest.config.enabled": "Mobs fall asleep",
+  "oascore-gametest.config.enabled.tooltip": "Lets mobs far from every player fall asleep to spare the server.",
+  "oascore-gametest.config.sleepDistance": "Sleep distance",
+  "oascore-gametest.config.sleepDistance.tooltip": "How far, in blocks, a mob must be from every player before it falls asleep.",
+  "oascore-gametest.config.wakeChance": "Wake chance",
+  "oascore-gametest.config.wakeChance.tooltip": "Chance that a sleeping mob wakes up on its own, each second.",
+  "oascore-gametest.config.sendMode": "Send mode",
+  "oascore-gametest.config.sendMode.tooltip": "How sleeping mobs are sent to players.",
+  "oascore-gametest.config.sendMode.grouped": "Grouped",
+  "oascore-gametest.config.sendMode.one_by_one": "One by one",
+  "oascore-gametest.config.maxSleepers": "Most sleepers",
+  "oascore-gametest.config.maxSleepers.tooltip": "How many mobs can sleep at once in one dimension.",
+  "oascore-gametest.config.nameTag": "Name tag",
+  "oascore-gametest.config.nameTag.tooltip": "Text shown above a sleeping mob.",
+  "oascore-gametest.config.showParticles": "Sleep particles",
+  "oascore-gametest.config.showParticles.tooltip": "Shows small Z letters above sleeping mobs.",
+  "oascore-gametest.config.particleDensity": "Particle density",
+  "oascore-gametest.config.particleDensity.tooltip": "Share of sleeping mobs that show particles, in percent."
+}

@@ -1,0 +1,54 @@
+package oas.dreyka.oascore.config.sync;
+
+import java.util.List;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.config.ConfigRegistry;
+import oas.dreyka.oascore.config.EditOutcome;
+import oas.dreyka.oascore.config.ModTexts;
+import oas.dreyka.oascore.config.Setting;
+import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
+import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
+import oas.dreyka.oascore.config.sync.payload.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class RuleEdits {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+
+    private RuleEdits() {
+    }
+
+    public static RulesSchemaPayload schemaFor(MinecraftServer server, ServerPlayer player, ConfigRegistry registry,
+                                               ModTexts texts) {
+        if (!EditPermission.canEdit(server, player)) {
+            return new RulesSchemaPayload(false, List.of());
+        }
+        String language = player.clientInformation().language();
+        List<ModSchema> mods = registry.registered().stream()
+            .filter(settings -> settings.hasSide(Side.RULES))
+            .map(settings -> SchemaBuilder.build(settings, Side.RULES, texts, language))
+            .toList();
+        return new RulesSchemaPayload(true, mods);
+    }
+
+    public static EditResultPayload handle(MinecraftServer server, ServerPlayer player, EditRulePayload edit,
+                                           ConfigRegistry registry) {
+        if (!EditPermission.canEdit(server, player)) {
+            String current = registry.find(edit.modId())
+                .flatMap(settings -> settings.find(edit.key()))
+                .map(Setting::currentText)
+                .orElse("");
+            Refusal refusal = Refusal.of(Refusal.Reason.NOT_ALLOWED);
+            return EditResultPayload.of(edit.modId(), edit.key(), EditOutcome.refused(current, refusal));
+        }
+        EditOutcome outcome = registry.edit(edit.modId(), edit.key(), edit.text(), Side.RULES);
+        if (outcome.isAccepted()) {
+            LOGGER.info("{} set {} {} to {}", player.nameAndId().name(), edit.modId(), edit.key(), outcome.currentText());
+        }
+        return EditResultPayload.of(edit.modId(), edit.key(), outcome);
+    }
+}

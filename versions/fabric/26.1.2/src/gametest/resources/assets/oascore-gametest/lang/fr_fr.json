@@ -1,0 +1,23 @@
+{
+  "oascore-gametest.category.general": "Général",
+  "oascore-gametest.category.limits": "Limites",
+  "oascore-gametest.category.display": "Affichage",
+  "oascore-gametest.config.enabled": "Les mobs s'endorment",
+  "oascore-gametest.config.enabled.tooltip": "Endort les mobs loin de tous les joueurs pour soulager le serveur.",
+  "oascore-gametest.config.sleepDistance": "Distance de sommeil",
+  "oascore-gametest.config.sleepDistance.tooltip": "À quelle distance, en blocs, un mob doit se trouver de tous les joueurs pour s'endormir.",
+  "oascore-gametest.config.wakeChance": "Chance de réveil",
+  "oascore-gametest.config.wakeChance.tooltip": "Chance qu'un mob endormi se réveille seul, chaque seconde.",
+  "oascore-gametest.config.sendMode": "Envoi",
+  "oascore-gametest.config.sendMode.tooltip": "Comment les mobs endormis sont envoyés aux joueurs.",
+  "oascore-gametest.config.sendMode.grouped": "Groupé",
+  "oascore-gametest.config.sendMode.one_by_one": "Un par un",
+  "oascore-gametest.config.maxSleepers": "Dormeurs au plus",
+  "oascore-gametest.config.maxSleepers.tooltip": "Combien de mobs peuvent dormir en même temps dans une dimension.",
+  "oascore-gametest.config.nameTag": "Étiquette",
+  "oascore-gametest.config.nameTag.tooltip": "Texte affiché au-dessus d'un mob endormi.",
+  "oascore-gametest.config.showParticles": "Particules de sommeil",
+  "oascore-gametest.config.showParticles.tooltip": "Affiche de petits Z au-dessus des mobs endormis.",
+  "oascore-gametest.config.particleDensity": "Densité des particules",
+  "oascore-gametest.config.particleDensity.tooltip": "Part des mobs endormis qui montrent des particules, en pour cent."
+}
