@@ -5,6 +5,7 @@ import net.minecraft.resources.Identifier;
 
 public final class Payloads {
     public static final int PROTOCOL = 1;
+    static final int MAX_ENTRIES = 100_000;
 
     private Payloads() {
     }

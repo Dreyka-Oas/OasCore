@@ -10,7 +10,7 @@ public record RulesSchemaPayload(boolean canEdit, List<ModSchema> mods) implemen
     public static final Type<RulesSchemaPayload> TYPE = new Type<>(Payloads.id("rules_schema"));
     public static final StreamCodec<FriendlyByteBuf, RulesSchemaPayload> CODEC = StreamCodec.composite(
         ByteBufCodecs.BOOL, RulesSchemaPayload::canEdit,
-        ModSchema.CODEC.apply(ByteBufCodecs.list()), RulesSchemaPayload::mods,
+        ModSchema.CODEC.apply(ByteBufCodecs.list(Payloads.MAX_ENTRIES)), RulesSchemaPayload::mods,
         RulesSchemaPayload::new);
 
     public RulesSchemaPayload {

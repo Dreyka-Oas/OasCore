@@ -1,10 +1,12 @@
 package oas.dreyka.oascore.config.sync.payload;
 
+import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 public record OptionSchema(String key, String category, String categoryTitle, boolean display, Kind kind,
@@ -12,6 +14,8 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
                            String max, int maxLength, List<String> choices, List<String> choiceNames) {
     public static final StreamCodec<FriendlyByteBuf, List<OptionSchema>> KNOWN_LIST_CODEC =
         StreamCodec.of(OptionSchema::writeAll, OptionSchema::readKnown);
+    private static final StreamCodec<ByteBuf, List<String>> TEXTS =
+        ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(Payloads.MAX_ENTRIES));
 
     public OptionSchema {
         choices = List.copyOf(choices);
@@ -40,17 +44,17 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         buffer.writeUtf(min);
         buffer.writeUtf(max);
         buffer.writeVarInt(maxLength);
-        buffer.writeCollection(choices, FriendlyByteBuf::writeUtf);
-        buffer.writeCollection(choiceNames, FriendlyByteBuf::writeUtf);
+        TEXTS.encode(buffer, choices);
+        TEXTS.encode(buffer, choiceNames);
     }
 
     private static void writeAll(FriendlyByteBuf buffer, List<OptionSchema> options) {
-        buffer.writeVarInt(options.size());
+        ByteBufCodecs.writeCount(buffer, options.size(), Payloads.MAX_ENTRIES);
         options.forEach(option -> option.write(buffer));
     }
 
     private static List<OptionSchema> readKnown(FriendlyByteBuf buffer) {
-        int count = buffer.readVarInt();
+        int count = ByteBufCodecs.readCount(buffer, Payloads.MAX_ENTRIES);
         List<OptionSchema> known = new ArrayList<>();
         for (int index = 0; index < count; index++) {
             read(buffer).ifPresent(known::add);
@@ -71,8 +75,8 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         String min = buffer.readUtf();
         String max = buffer.readUtf();
         int maxLength = buffer.readVarInt();
-        List<String> choices = buffer.readList(FriendlyByteBuf::readUtf);
-        List<String> choiceNames = buffer.readList(FriendlyByteBuf::readUtf);
+        List<String> choices = TEXTS.decode(buffer);
+        List<String> choiceNames = TEXTS.decode(buffer);
         return kind.map(known -> new OptionSchema(key, category, categoryTitle, display, known, name, tooltip,
             defaultText, currentText, min, max, maxLength, choices, choiceNames));
     }
