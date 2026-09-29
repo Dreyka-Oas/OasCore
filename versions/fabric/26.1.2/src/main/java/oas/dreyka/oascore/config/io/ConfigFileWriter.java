@@ -7,17 +7,22 @@ import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.channels.WritableByteChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.FileSystemLoopException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.UUID;
+import java.util.function.Function;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
 
 public final class ConfigFileWriter {
+    private static final int MAX_LINKS = 40;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     private ConfigFileWriter() {
@@ -36,14 +41,19 @@ public final class ConfigFileWriter {
     }
 
     public static void write(Path file, String content) throws IOException {
-        Files.createDirectories(file.getParent());
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        write(file, content, channel -> channel);
+    }
+
+    static void write(Path file, String content, Function<FileChannel, WritableByteChannel> view) throws IOException {
+        Path destination = followLinks(file);
+        Files.createDirectories(destination.getParent());
+        Path temporary = destination.resolveSibling(destination.getFileName() + "." + UUID.randomUUID() + ".tmp");
         try {
-            writeDurably(temporary, content);
+            writeDurably(temporary, content, view);
             try {
-                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException e) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
             Files.deleteIfExists(temporary);
@@ -51,13 +61,28 @@ public final class ConfigFileWriter {
         }
     }
 
-    private static void writeDurably(Path temporary, String content) throws IOException {
+    private static void writeDurably(Path temporary, String content, Function<FileChannel, WritableByteChannel> view)
+            throws IOException {
         byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
-        try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
-                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
-            channel.write(ByteBuffer.wrap(bytes));
+        try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+            WritableByteChannel target = view.apply(channel);
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
+            while (buffer.hasRemaining()) {
+                target.write(buffer);
+            }
             channel.force(true);
         }
+    }
+
+    private static Path followLinks(Path file) throws IOException {
+        Path destination = file;
+        for (int hops = 0; Files.isSymbolicLink(destination); hops++) {
+            if (hops == MAX_LINKS) {
+                throw new FileSystemLoopException(file.toString());
+            }
+            destination = destination.resolveSibling(Files.readSymbolicLink(destination));
+        }
+        return destination;
     }
 
     private static <T> JsonElement localJson(Setting<T> setting) {
