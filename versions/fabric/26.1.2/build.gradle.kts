@@ -133,6 +133,12 @@ fabricApi {
     }
 }
 
+dependencies {
+    "gametestCompileOnly"("com.terraformersmc:modmenu:${project.property("modmenu_version")}") {
+        isTransitive = false
+    }
+}
+
 tasks.check {
     dependsOn(tasks.named("compileGametestJava"))
 }

@@ -14,7 +14,8 @@
   "entrypoints": {
     "preLaunch": ["oas.dreyka.oascore.boot.OasCorePreLaunch"],
     "main": [{ "adapter": "oas", "value": "oas.dreyka.oascore.OasCoreMod" }],
-    "client": [{ "adapter": "oas", "value": "oas.dreyka.oascore.client.OasCoreClient" }]
+    "client": [{ "adapter": "oas", "value": "oas.dreyka.oascore.client.OasCoreClient" }],
+    "modmenu": [{ "adapter": "oas", "value": "oas.dreyka.oascore.client.entry.ModMenuEntry" }]
   },
   "mixins": ["oascore.boot.mixins.json"],
   "depends": {

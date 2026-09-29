@@ -51,5 +51,8 @@
   "oascore.refusal.unknown_choice": "is not one of the choices",
   "oascore.refusal.unknown_option": "is not a setting of this mod here",
   "oascore.refusal.not_allowed": "only the server operators can change it",
-  "oascore.refusal.not_saved": "Applied until the game closes: the settings file could not be written."
+  "oascore.refusal.not_saved": "Applied until the game closes: the settings file could not be written.",
+  "oascore.command.unknown_mod": "No OAS mod is called %s.",
+  "oascore.command.reserved": "This screen is for server operators only.",
+  "oascore.pause.button": "OAS mod settings"
 }
