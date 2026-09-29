@@ -10,6 +10,7 @@ public final class NumberSlider extends AbstractSliderButton {
     private final SliderScale scale;
     private final Consumer<String> preview;
     private final Consumer<String> commit;
+    private final SentValue sent = new SentValue();
 
     public NumberSlider(SliderScale scale, int width, Consumer<String> preview, Consumer<String> commit) {
         super(0, 0, width, 20, Component.empty(), 0);
@@ -20,6 +21,7 @@ public final class NumberSlider extends AbstractSliderButton {
 
     public void showText(String text) {
         value = scale.fraction(text);
+        sent.show(text);
     }
 
     @Override
@@ -34,15 +36,22 @@ public final class NumberSlider extends AbstractSliderButton {
     @Override
     public void onRelease(MouseButtonEvent event) {
         super.onRelease(event);
-        commit.accept(scale.text(value));
+        release();
+    }
+
+    void release() {
+        String text = scale.text(value);
+        if (sent.send(text)) {
+            commit.accept(text);
+        }
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        boolean handled = super.keyPressed(event);
-        if (handled && (event.isLeft() || event.isRight())) {
-            commit.accept(scale.text(value));
+    public boolean keyReleased(KeyEvent event) {
+        if (event.isLeft() || event.isRight()) {
+            release();
+            return true;
         }
-        return handled;
+        return super.keyReleased(event);
     }
 }

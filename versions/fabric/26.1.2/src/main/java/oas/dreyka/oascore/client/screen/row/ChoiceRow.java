@@ -27,7 +27,13 @@ public final class ChoiceRow extends OptionRow {
             .mapToObj(index -> ScreenTexts.choiceName(modId, option, index))
             .toList();
         int selected = option.choices().indexOf(option.currentText());
-        host.openPopup(new ChoicePopup(button, names, selected, index -> submit(option.choices().get(index))));
+        host.openPopup(new ChoicePopup(button, names, selected, index -> pick(option.choices().get(index))));
+    }
+
+    private void pick(String choice) {
+        if (!choice.equals(option().currentText())) {
+            submit(choice);
+        }
     }
 
     @Override

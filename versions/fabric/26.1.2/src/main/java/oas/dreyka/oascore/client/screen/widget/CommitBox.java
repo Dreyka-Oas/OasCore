@@ -11,7 +11,7 @@ public final class CommitBox extends EditBox {
     private static final int REFUSED_COLOR = 0xFFFF5555;
 
     private final Consumer<String> commit;
-    private String shown = "";
+    private final SentValue sent = new SentValue();
 
     public CommitBox(Component name, int width, int maxLength, Consumer<String> commit) {
         super(Minecraft.getInstance().font, width, 20, name);
@@ -21,7 +21,7 @@ public final class CommitBox extends EditBox {
     }
 
     public void show(String text) {
-        shown = text;
+        sent.show(text);
         setValue(text);
         moveCursorToStart(false);
     }
@@ -48,7 +48,7 @@ public final class CommitBox extends EditBox {
     }
 
     private void commitChange() {
-        if (!getValue().equals(shown)) {
+        if (sent.send(getValue())) {
             commit.accept(getValue());
         }
     }
