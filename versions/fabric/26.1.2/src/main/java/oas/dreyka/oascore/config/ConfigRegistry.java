@@ -18,6 +18,7 @@ import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.storage.ConfigHome;
 import oas.dreyka.oascore.config.storage.ConfigLoad;
+import oas.dreyka.oascore.config.storage.ConfigSave;
 import oas.dreyka.oascore.config.watch.BrokenFile;
 import oas.dreyka.oascore.config.watch.HandEdits;
 import oas.dreyka.oascore.config.watch.OwnWrites;
@@ -29,6 +30,7 @@ public final class ConfigRegistry implements AutoCloseable {
     private final OwnWrites ownWrites = new OwnWrites();
     private final HandEdits handEdits = new HandEdits(ownWrites);
     private final ConfigEvents events = new ConfigEvents();
+    private final ConfigSave save;
     private final ConfigLoad load;
     private final Map<String, ModSettings> defined = new ConcurrentHashMap<>();
     private final Map<String, LoadReport> rulesReports = new ConcurrentHashMap<>();
@@ -41,7 +43,8 @@ public final class ConfigRegistry implements AutoCloseable {
 
     private ConfigRegistry(Supplier<ConfigHome> homeLookup, Clock clock, ModTexts texts) {
         this.homeLookup = homeLookup;
-        this.load = new ConfigLoad(clock, ownWrites, texts);
+        this.save = new ConfigSave(clock, ownWrites);
+        this.load = new ConfigLoad(clock, save, texts);
     }
 
     public static ConfigRegistry global() {
@@ -108,7 +111,7 @@ public final class ConfigRegistry implements AutoCloseable {
         }
         EditOutcome outcome = setting.get().submit(text);
         if (outcome.isAccepted()) {
-            load.save(ConfigPaths.of(home.oasRoot(), modId), settings.get(), side);
+            save.save(ConfigPaths.of(home.oasRoot(), modId), settings.get(), side);
             if (side == Side.RULES) {
                 events.rulesChanged(settings.get());
             }

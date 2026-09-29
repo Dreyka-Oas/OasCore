@@ -1,0 +1,83 @@
+package oas.dreyka.oascore.config.storage;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.config.ModSettings;
+import oas.dreyka.oascore.config.io.ConfigBackup;
+import oas.dreyka.oascore.config.io.ConfigFileWriter;
+import oas.dreyka.oascore.config.io.ConfigPaths;
+import oas.dreyka.oascore.config.watch.OwnWrites;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class ConfigSave {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+
+    private final Clock clock;
+    private final OwnWrites ownWrites;
+    private final Set<Path> held = ConcurrentHashMap.newKeySet();
+    private final Set<Path> heldAndWarned = ConcurrentHashMap.newKeySet();
+    private final Set<Path> broken = ConcurrentHashMap.newKeySet();
+
+    public ConfigSave(Clock clock, OwnWrites ownWrites) {
+        this.clock = clock;
+        this.ownWrites = ownWrites;
+    }
+
+    public void hold(Path file) {
+        held.add(file);
+    }
+
+    public void rememberBroken(Path file) {
+        broken.add(file);
+    }
+
+    public void rememberRead(Path file) {
+        held.remove(file);
+        heldAndWarned.remove(file);
+        broken.remove(file);
+    }
+
+    public void save(ConfigPaths paths, ModSettings settings, Side side) {
+        Path file = paths.file(side);
+        if (broken.contains(file) && !held.contains(file)) {
+            moveBrokenAside(paths, file);
+        }
+        if (held.contains(file)) {
+            if (heldAndWarned.add(file)) {
+                LOGGER.warn("OasCore leaves {} as it is, changes apply until the game closes", file);
+            }
+            return;
+        }
+        String content = ConfigFileWriter.render(settings, side);
+        try {
+            ownWrites.remember(file, content);
+            byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+            if (!Files.isRegularFile(file) || !Arrays.equals(Files.readAllBytes(file), bytes)) {
+                ConfigFileWriter.write(file, content);
+            }
+        } catch (IOException e) {
+            LOGGER.error("OasCore could not write {}", file, e);
+        }
+    }
+
+    private void moveBrokenAside(ConfigPaths paths, Path file) {
+        try {
+            if (Files.exists(file)) {
+                Path backup = ConfigBackup.moveAside(file, paths.backups(), clock);
+                LOGGER.warn("OasCore moved the unreadable {} to {} before saving over it", file.getFileName(), backup);
+            }
+            broken.remove(file);
+        } catch (IOException e) {
+            LOGGER.error("OasCore could not back up {}", file, e);
+            held.add(file);
+        }
+    }
+}

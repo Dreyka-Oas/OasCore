@@ -1,15 +1,10 @@
 package oas.dreyka.oascore.config.storage;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.boot.text.LangFile;
 import oas.dreyka.oascore.config.ModSettings;
@@ -21,7 +16,6 @@ import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.config.io.ExplanationWriter;
 import oas.dreyka.oascore.config.io.LegacyConfig;
 import oas.dreyka.oascore.config.io.LoadReport;
-import oas.dreyka.oascore.config.watch.OwnWrites;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,14 +23,12 @@ public final class ConfigLoad {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
 
     private final Clock clock;
-    private final OwnWrites ownWrites;
+    private final ConfigSave save;
     private final ModTexts texts;
-    private final Set<Path> held = ConcurrentHashMap.newKeySet();
-    private final Set<Path> heldAndWarned = ConcurrentHashMap.newKeySet();
 
-    public ConfigLoad(Clock clock, OwnWrites ownWrites, ModTexts texts) {
+    public ConfigLoad(Clock clock, ConfigSave save, ModTexts texts) {
         this.clock = clock;
-        this.ownWrites = ownWrites;
+        this.save = save;
         this.texts = texts;
     }
 
@@ -68,9 +60,9 @@ public final class ConfigLoad {
         }
         outcome.found().forEach(ConfigFileReader.Found::store);
         if (hold) {
-            held.add(file);
+            save.hold(file);
         } else {
-            save(paths, settings, side);
+            save.save(paths, settings, side);
         }
         problems.forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
         return new LoadReport(file, problems);
@@ -81,11 +73,11 @@ public final class ConfigLoad {
         ConfigFileReader.Outcome outcome = ConfigFileReader.read(file, settings, side);
         if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {
             outcome.report().problems().forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
+            save.rememberBroken(file);
             return Reload.BROKEN;
         }
         if (outcome.status() == ConfigFileReader.Status.READ) {
-            held.remove(file);
-            heldAndWarned.remove(file);
+            save.rememberRead(file);
         }
         boolean changed = false;
         for (ConfigFileReader.Found<?> found : outcome.found()) {
@@ -93,29 +85,9 @@ public final class ConfigLoad {
         }
         outcome.report().problems().forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
         if (outcome.report().hasProblems() || outcome.found().size() < settings.settings(side).size()) {
-            save(paths, settings, side);
+            save.save(paths, settings, side);
         }
         return changed ? Reload.CHANGED : Reload.UNCHANGED;
-    }
-
-    public void save(ConfigPaths paths, ModSettings settings, Side side) {
-        Path file = paths.file(side);
-        if (held.contains(file)) {
-            if (heldAndWarned.add(file)) {
-                LOGGER.warn("OasCore leaves {} as it is, changes apply until the game closes", file);
-            }
-            return;
-        }
-        String content = ConfigFileWriter.render(settings, side);
-        try {
-            ownWrites.remember(file, content);
-            byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
-            if (!Files.isRegularFile(file) || !Arrays.equals(Files.readAllBytes(file), bytes)) {
-                ConfigFileWriter.write(file, content);
-            }
-        } catch (IOException e) {
-            LOGGER.error("OasCore could not write {}", file, e);
-        }
     }
 
     public void explain(ConfigPaths paths, ModSettings settings) {

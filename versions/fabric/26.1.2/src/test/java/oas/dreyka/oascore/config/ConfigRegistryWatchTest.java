@@ -91,6 +91,18 @@ class ConfigRegistryWatchTest {
         assertEquals("{ broken", Files.readString(rulesPath()));
     }
 
+    @Test
+    void aBrokenHandEditIsBackedUpBeforeAnEditRewritesTheFile() throws Exception {
+        BlockingQueue<BrokenFile> broken = new LinkedBlockingQueue<>();
+        registry.events().onBrokenFile(broken::add);
+        Files.writeString(rulesPath(), "{ broken by hand");
+        assertEquals(new BrokenFile("demo", rulesPath()), broken.poll(5, TimeUnit.SECONDS));
+        assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
+        Path backup = oasRoot.resolve("demo/backup/demo-20260928-100000-000.json");
+        assertEquals("{ broken by hand", Files.readString(backup));
+        assertTrue(Files.readString(rulesPath()).contains("\"sleepDistance\": 64"));
+    }
+
     private Path rulesPath() {
         return oasRoot.resolve("demo").resolve("demo.json");
     }
