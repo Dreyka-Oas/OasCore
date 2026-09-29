@@ -25,6 +25,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class RemoteRulesConnectionTest {
+    private static final Object SERVER = new Object();
+
     @TempDir
     Path folder;
 
@@ -44,7 +46,7 @@ class RemoteRulesConnectionTest {
         demo = new DemoSettings(registry.define("demo"));
         registry.register("demo");
         rules = new RemoteRules(registry, Runnable::run);
-        rules.connect();
+        rules.connect(SERVER);
     }
 
     @AfterEach
@@ -57,11 +59,11 @@ class RemoteRulesConnectionTest {
         AtomicInteger heard = new AtomicInteger();
         demo.sleepDistance.onChange(heard::incrementAndGet);
 
-        rules.apply(new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
+        rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
         assertEquals(100, demo.sleepDistance.get());
         assertEquals(1, heard.get());
 
-        rules.disconnect();
+        rules.disconnect(SERVER);
         assertEquals(48, demo.sleepDistance.get());
         assertEquals(2, heard.get());
     }
@@ -74,11 +76,11 @@ class RemoteRulesConnectionTest {
         demo.sleepDistance.onChange(() -> heardOn.add(Thread.currentThread()));
         demo.maxSleepers.onChange(untouchedHeard::incrementAndGet);
         RemoteRules throughAQueue = new RemoteRules(registry, handedOver::add);
-        throughAQueue.connect();
-        throughAQueue.apply(new RuleValuesPayload("demo", Map.of("sleepDistance", "100", "maxSleepers", "64")));
+        throughAQueue.connect(SERVER);
+        throughAQueue.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "100", "maxSleepers", "64")));
         heardOn.clear();
 
-        Thread network = new Thread(throughAQueue::disconnect);
+        Thread network = new Thread(() -> throughAQueue.disconnect(SERVER));
         network.start();
         network.join();
 
@@ -93,24 +95,24 @@ class RemoteRulesConnectionTest {
     void aLocalEditUnderAServerValueStaysQuietUntilTheServerLeaves() {
         List<Integer> heard = new ArrayList<>();
         demo.sleepDistance.onChange(() -> heard.add(demo.sleepDistance.get()));
-        rules.apply(new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
+        rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
 
         registry.edit("demo", "sleepDistance", "64", Side.RULES);
         assertEquals(100, demo.sleepDistance.get());
         assertEquals(List.of(100), heard);
 
-        rules.disconnect();
+        rules.disconnect(SERVER);
         assertEquals(List.of(100, 64), heard);
     }
 
     @Test
     void aPayloadThatArrivesAfterItsConnectionEndedIsIgnored() {
-        rules.disconnect();
-        rules.apply(new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
+        rules.disconnect(SERVER);
+        rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
         assertEquals(48, demo.sleepDistance.get());
 
-        rules.connect();
-        rules.apply(new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
+        rules.connect(SERVER);
+        rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
         assertEquals(100, demo.sleepDistance.get());
     }
 }

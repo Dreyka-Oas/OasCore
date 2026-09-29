@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class RemoteRulesTest {
+    private static final Object SERVER = new Object();
+
     @TempDir
     Path folder;
 
@@ -40,7 +42,7 @@ class RemoteRulesTest {
         demo = new DemoSettings(registry.define("demo"));
         registry.register("demo");
         rules = new RemoteRules(registry, Runnable::run);
-        rules.connect();
+        rules.connect(SERVER);
     }
 
     @AfterEach
@@ -50,14 +52,14 @@ class RemoteRulesTest {
 
     @Test
     void serverValuesNeverReachTheLocalFile() throws IOException {
-        rules.apply(new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
+        rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
 
         assertTrue(Files.readString(folder.resolve("demo/demo.json")).contains("\"sleepDistance\": 48"));
     }
 
     @Test
     void unknownKeysDisplaySettingsAndUnreadableValuesAreLeftAlone() {
-        rules.apply(new RuleValuesPayload("demo",
+        rules.apply(SERVER, new RuleValuesPayload("demo",
             Map.of("farAway", "3", "showParticles", "false", "wakeChance", "often")));
 
         assertTrue(demo.showParticles.get());
@@ -66,21 +68,21 @@ class RemoteRulesTest {
 
     @Test
     void aModThisClientDoesNotHaveIsIgnored() {
-        rules.apply(new RuleValuesPayload("other", Map.of("sleepDistance", "100")));
+        rules.apply(SERVER, new RuleValuesPayload("other", Map.of("sleepDistance", "100")));
 
         assertEquals(48, demo.sleepDistance.get());
     }
 
     @Test
     void aServerValueOutsideTheLocalBoundsIsBroughtBackInside() {
-        rules.apply(new RuleValuesPayload("demo", Map.of("sleepDistance", "400")));
+        rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "400")));
 
         assertEquals(256, demo.sleepDistance.get());
     }
 
     @Test
     void aServerTextLongerThanTheLocalLimitIsCut() {
-        rules.apply(new RuleValuesPayload("demo", Map.of("nameTag", "x".repeat(40))));
+        rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("nameTag", "x".repeat(40))));
 
         assertEquals("x".repeat(16), demo.nameTag.get());
     }

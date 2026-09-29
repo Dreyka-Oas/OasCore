@@ -19,7 +19,7 @@ public final class ClientSync {
         RemoteRules rules = new RemoteRules(registry, NOTICES);
         ClientPlayNetworking.registerGlobalReceiver(RuleValuesPayload.TYPE, (payload, context) -> {
             if (!context.client().hasSingleplayerServer()) {
-                rules.apply(payload);
+                rules.apply(context.player().connection, payload);
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(RulesSchemaPayload.TYPE, (payload, context) -> {
@@ -30,11 +30,11 @@ public final class ClientSync {
         ClientPlayNetworking.registerGlobalReceiver(EditResultPayload.TYPE, (payload, context) -> EDITOR.complete(payload));
         ClientPlayConnectionEvents.INIT.register((handler, client) -> {
             EDITOR.clear();
-            rules.connect();
+            rules.connect(handler);
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             EDITOR.clear();
-            rules.disconnect();
+            rules.disconnect(handler);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> NOTICES.drain());
     }
