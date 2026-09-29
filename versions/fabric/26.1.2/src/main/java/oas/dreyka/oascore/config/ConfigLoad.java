@@ -8,6 +8,8 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.boot.text.LangFile;
 import oas.dreyka.oascore.config.io.ConfigBackup;
@@ -27,6 +29,8 @@ public final class ConfigLoad {
     private final Clock clock;
     private final OwnWrites ownWrites;
     private final ModTexts texts;
+    private final Set<Path> held = ConcurrentHashMap.newKeySet();
+    private final Set<Path> heldAndWarned = ConcurrentHashMap.newKeySet();
 
     public ConfigLoad(Clock clock, OwnWrites ownWrites, ModTexts texts) {
         this.clock = clock;
@@ -37,13 +41,13 @@ public final class ConfigLoad {
     public LoadReport load(ConfigPaths paths, ModSettings settings, Side side) {
         Path file = paths.file(side);
         List<LoadReport.Problem> problems = new ArrayList<>();
-        boolean skipSave = false;
+        boolean hold = false;
         if (side == Side.RULES) {
             try {
                 LegacyConfig.moveIntoFolder(paths, clock).ifPresent(problems::add);
             } catch (IOException e) {
                 LOGGER.error("OasCore could not move the old settings file of {} into its folder", settings.modId(), e);
-                skipSave = true;
+                hold = true;
             }
         }
         ConfigFileReader.Outcome outcome = ConfigFileReader.read(file, settings, side);
@@ -57,11 +61,13 @@ public final class ConfigLoad {
                 problems.add(new LoadReport.Problem(LoadReport.Kind.MOVED_TO_BACKUP, "", backup.getFileName().toString()));
             } catch (IOException e) {
                 LOGGER.error("OasCore could not back up {}", file, e);
-                skipSave = true;
+                hold = true;
             }
         }
         outcome.found().forEach(ConfigFileReader.Found::store);
-        if (!skipSave) {
+        if (hold) {
+            held.add(file);
+        } else {
             save(paths, settings, side);
         }
         problems.forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
@@ -74,6 +80,10 @@ public final class ConfigLoad {
         if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {
             outcome.report().problems().forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
             return Reload.BROKEN;
+        }
+        if (outcome.status() == ConfigFileReader.Status.READ) {
+            held.remove(file);
+            heldAndWarned.remove(file);
         }
         boolean changed = false;
         for (ConfigFileReader.Found<?> found : outcome.found()) {
@@ -88,6 +98,12 @@ public final class ConfigLoad {
 
     public void save(ConfigPaths paths, ModSettings settings, Side side) {
         Path file = paths.file(side);
+        if (held.contains(file)) {
+            if (heldAndWarned.add(file)) {
+                LOGGER.warn("OasCore leaves {} as it is, changes apply until the game closes", file);
+            }
+            return;
+        }
         String content = ConfigFileWriter.render(settings, side);
         try {
             ownWrites.remember(file, content);
