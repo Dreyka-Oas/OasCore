@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.io.LoadReport;
@@ -90,5 +91,20 @@ class ConfigRegistryLoadTest {
         registry.register("demo");
         assertEquals(48, demo.sleepDistance.get());
         assertEquals("{ broken", Files.readString(oasRoot.resolve("demo/demo.json")));
+    }
+
+    @Test
+    void aBackupWhoseOldCopiesCannotBeRemovedStillCountsAsMoved() throws IOException {
+        Path backups = Files.createDirectories(oasRoot.resolve("demo/backup"));
+        Files.createDirectories(backups.resolve("demo-20200101-000000-000.json/stuck"));
+        for (int day = 2; day <= 5; day++) {
+            Files.writeString(backups.resolve("demo-2020010" + day + "-000000-000.json"), "{}");
+        }
+        Files.writeString(oasRoot.resolve("demo/demo.json"), "{ broken");
+        registry.register("demo");
+        assertEquals("{ broken", Files.readString(backups.resolve("demo-20260928-100000-000.json")));
+        assertEquals(List.of(LoadReport.Kind.UNREADABLE, LoadReport.Kind.MOVED_TO_BACKUP),
+            registry.lastRulesReport("demo").orElseThrow().problems().stream().map(LoadReport.Problem::kind).toList());
+        assertTrue(Files.readString(oasRoot.resolve("demo/demo.json")).contains("\"sleepDistance\": 48"));
     }
 }

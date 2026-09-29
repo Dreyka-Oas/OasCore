@@ -10,8 +10,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class ConfigBackup {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     public static final int KEPT = 5;
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
 
@@ -37,16 +40,17 @@ public final class ConfigBackup {
         return candidate;
     }
 
-    private static void trim(Path backupDirectory, String stem) throws IOException {
+    private static void trim(Path backupDirectory, String stem) {
         Pattern own = Pattern.compile(Pattern.quote(stem) + "-\\d{8}-\\d{6}-\\d{3}(-\\d+)?\\.json");
-        List<Path> backups;
         try (Stream<Path> files = Files.list(backupDirectory)) {
-            backups = files.filter(file -> own.matcher(file.getFileName().toString()).matches())
+            List<Path> backups = files.filter(file -> own.matcher(file.getFileName().toString()).matches())
                 .sorted(Comparator.comparing((Path file) -> file.getFileName().toString()).reversed())
                 .toList();
-        }
-        for (Path old : backups.subList(Math.min(KEPT, backups.size()), backups.size())) {
-            Files.deleteIfExists(old);
+            for (Path old : backups.subList(Math.min(KEPT, backups.size()), backups.size())) {
+                Files.deleteIfExists(old);
+            }
+        } catch (IOException e) {
+            LOGGER.warn("OasCore could not remove the old backups of {} in {}", stem, backupDirectory, e);
         }
     }
 }
