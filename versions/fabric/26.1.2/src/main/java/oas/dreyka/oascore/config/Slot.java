@@ -3,6 +3,7 @@ package oas.dreyka.oascore.config;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import oas.dreyka.oascore.config.watch.ListenerFailure;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,7 +54,10 @@ public final class Slot<T> {
         for (Runnable listener : listeners) {
             try {
                 listener.run();
-            } catch (RuntimeException e) {
+            } catch (Throwable e) {
+                if (ListenerFailure.endsTheProgram(e)) {
+                    throw e;
+                }
                 LOGGER.error("Listener for {} option {} failed", modId, key, e);
             }
         }

@@ -78,9 +78,10 @@ public final class ConfigWatcher implements AutoCloseable {
     private void report(Path file) {
         try {
             onChange.accept(file);
-        } catch (VirtualMachineError e) {
-            throw e;
         } catch (Throwable e) {
+            if (ListenerFailure.endsTheProgram(e)) {
+                throw e;
+            }
             LOGGER.error("OasCore could not apply the change made to {}", file, e);
         }
     }

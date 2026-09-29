@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import oas.dreyka.oascore.config.watch.BrokenFile;
+import oas.dreyka.oascore.config.watch.ListenerFailure;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,7 +26,10 @@ public final class ConfigEvents {
         for (Consumer<ModSettings> listener : rulesChanged) {
             try {
                 listener.accept(settings);
-            } catch (RuntimeException e) {
+            } catch (Throwable e) {
+                if (ListenerFailure.endsTheProgram(e)) {
+                    throw e;
+                }
                 LOGGER.error("Listener for {} rules changed failed", settings.modId(), e);
             }
         }
@@ -35,7 +39,10 @@ public final class ConfigEvents {
         for (Consumer<BrokenFile> listener : brokenFiles) {
             try {
                 listener.accept(file);
-            } catch (RuntimeException e) {
+            } catch (Throwable e) {
+                if (ListenerFailure.endsTheProgram(e)) {
+                    throw e;
+                }
                 LOGGER.error("Listener for {} broken file failed", file.modId(), e);
             }
         }

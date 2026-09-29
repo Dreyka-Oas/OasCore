@@ -31,11 +31,20 @@ class ConfigWatcherTest {
 
     @Test
     void aListenersErrorDoesNotStopTheWatcher() throws Exception {
+        assertTheWatcherOutlives(new AssertionError("listener boom"));
+    }
+
+    @Test
+    void aListenerRecursingTooDeepDoesNotStopTheWatcher() throws Exception {
+        assertTheWatcherOutlives(new StackOverflowError());
+    }
+
+    private void assertTheWatcherOutlives(Error failure) throws Exception {
         AtomicInteger calls = new AtomicInteger();
         BlockingQueue<Path> afterError = new LinkedBlockingQueue<>();
         try (ConfigWatcher watcher = new ConfigWatcher(path -> {
             if (calls.incrementAndGet() == 1) {
-                throw new AssertionError("listener boom");
+                throw failure;
             }
             afterError.add(path);
         })) {

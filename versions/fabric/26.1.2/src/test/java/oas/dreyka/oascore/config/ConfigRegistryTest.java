@@ -122,7 +122,7 @@ class ConfigRegistryTest {
     void aThrowingListenerDoesNotStopTheOthersOrTheEdit() {
         List<String> announced = new ArrayList<>();
         registry.events().onRulesChanged(settings -> {
-            throw new RuntimeException("boom");
+            throw new NoClassDefFoundError("net/minecraft/client/Minecraft");
         });
         registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
         registry.register("demo");

@@ -57,4 +57,15 @@ class SettingTest {
         assertEquals(1, heard.get());
         assertEquals(1, secondListener.get());
     }
+
+    @Test
+    void aListenerErrorDoesNotStopTheOthers() {
+        AtomicInteger secondListener = new AtomicInteger();
+        option.onChange(() -> {
+            throw new NoClassDefFoundError("net/minecraft/client/Minecraft");
+        });
+        option.onChange(secondListener::incrementAndGet);
+        assertTrue(setting.submit("100").isAccepted());
+        assertEquals(1, secondListener.get());
+    }
 }
