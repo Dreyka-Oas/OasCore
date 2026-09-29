@@ -45,7 +45,7 @@ public final class ConfigSave {
         broken.remove(file);
     }
 
-    public void save(ConfigPaths paths, ModSettings settings, Side side) {
+    public boolean save(ConfigPaths paths, ModSettings settings, Side side) {
         Path file = paths.file(side);
         if (broken.contains(file) && !held.contains(file)) {
             moveBrokenAside(paths, file);
@@ -54,7 +54,7 @@ public final class ConfigSave {
             if (heldAndWarned.add(file)) {
                 LOGGER.warn("OasCore leaves {} as it is, changes apply until the game closes", file);
             }
-            return;
+            return false;
         }
         String content = ConfigFileWriter.render(settings, side);
         try {
@@ -63,8 +63,10 @@ public final class ConfigSave {
             if (!Files.isRegularFile(file) || !Arrays.equals(Files.readAllBytes(file), bytes)) {
                 ConfigFileWriter.write(file, content);
             }
+            return true;
         } catch (IOException e) {
             LOGGER.error("OasCore could not write {}", file, e);
+            return false;
         }
     }
 

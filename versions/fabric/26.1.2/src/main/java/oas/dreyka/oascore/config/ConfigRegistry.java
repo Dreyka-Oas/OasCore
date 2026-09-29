@@ -109,14 +109,8 @@ public final class ConfigRegistry implements AutoCloseable {
         if (setting.isEmpty()) {
             return EditOutcome.refused("", Refusal.of(Refusal.Reason.UNKNOWN_OPTION));
         }
-        EditOutcome outcome = setting.get().submit(text);
-        if (outcome.isAccepted()) {
-            save.save(ConfigPaths.of(home.oasRoot(), modId), settings.get(), side);
-            if (side == Side.RULES) {
-                events.rulesChanged(settings.get());
-            }
-        }
-        return outcome;
+        ModSettings owner = settings.get();
+        return setting.get().submit(text, () -> saveEdit(owner, side));
     }
 
     public ConfigEvents events() {
@@ -130,6 +124,14 @@ public final class ConfigRegistry implements AutoCloseable {
     @Override
     public void close() throws IOException {
         handEdits.close();
+    }
+
+    private boolean saveEdit(ModSettings settings, Side side) {
+        boolean saved = save.save(ConfigPaths.of(home.oasRoot(), settings.modId()), settings, side);
+        if (side == Side.RULES) {
+            events.rulesChanged(settings);
+        }
+        return saved;
     }
 
     private void reload(ModSettings settings, ConfigPaths paths, Side side) {

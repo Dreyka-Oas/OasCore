@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.option.Refusal;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,7 @@ class ConfigRegistryHoldTest {
             return Map.of();
         }
     };
+    private static final EditOutcome NOT_SAVED = EditOutcome.refused("64", Refusal.of(Refusal.Reason.NOT_SAVED));
     private static final String LEGACY = "{\"general\": {\"sleepDistance\": 70}}";
 
     @TempDir
@@ -57,7 +59,7 @@ class ConfigRegistryHoldTest {
     @Test
     void aFileThatCouldNotBeBackedUpIsNeverOverwrittenByAnEdit() throws IOException {
         registerWithBlockedBackup();
-        assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
+        assertEquals(NOT_SAVED, registry.edit("demo", "sleepDistance", "64", Side.RULES));
         assertEquals(64, demo.sleepDistance.get());
         assertEquals("{ broken", Files.readString(rulesPath()));
     }
@@ -81,7 +83,7 @@ class ConfigRegistryHoldTest {
         Files.setPosixFilePermissions(oasRoot, PosixFilePermissions.fromString("r-xr-xr-x"));
         try {
             registry.register("demo");
-            assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
+            assertEquals(NOT_SAVED, registry.edit("demo", "sleepDistance", "64", Side.RULES));
         } finally {
             Files.setPosixFilePermissions(oasRoot, open);
         }

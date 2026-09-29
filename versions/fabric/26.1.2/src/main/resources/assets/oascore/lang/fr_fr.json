@@ -50,5 +50,6 @@
   "oascore.refusal.too_long": "doit faire %s caractères au plus",
   "oascore.refusal.unknown_choice": "ne fait pas partie des choix",
   "oascore.refusal.unknown_option": "n'est pas un réglage de ce mod ici",
-  "oascore.refusal.not_allowed": "seuls les opérateurs du serveur peuvent le changer"
+  "oascore.refusal.not_allowed": "seuls les opérateurs du serveur peuvent le changer",
+  "oascore.refusal.not_saved": "Appliqué jusqu'à la fermeture du jeu : le fichier de réglages n'a pas pu être écrit."
 }

@@ -1,8 +1,10 @@
 package oas.dreyka.oascore.config;
 
+import java.util.function.BooleanSupplier;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.Parsed;
+import oas.dreyka.oascore.api.option.Refusal;
 
 public record Setting<T>(String category, Side side, Option<T> option, Slot<T> slot) {
     public String key() {
@@ -13,12 +15,15 @@ public record Setting<T>(String category, Side side, Option<T> option, Slot<T> s
         return option.format(slot.current());
     }
 
-    public EditOutcome submit(String text) {
+    public EditOutcome submit(String text, BooleanSupplier saveChange) {
         Parsed<T> parsed = option.accept(text);
         if (!parsed.isAccepted()) {
             return EditOutcome.refused(currentText(), parsed.refusal());
         }
         store(parsed.value());
+        if (!saveChange.getAsBoolean()) {
+            return EditOutcome.refused(currentText(), Refusal.of(Refusal.Reason.NOT_SAVED));
+        }
         return EditOutcome.accepted(currentText());
     }
 
