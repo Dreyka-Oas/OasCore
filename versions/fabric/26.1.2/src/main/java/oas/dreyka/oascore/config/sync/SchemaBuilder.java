@@ -1,7 +1,11 @@
 package oas.dreyka.oascore.config.sync;
 
+import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.network.FriendlyByteBuf;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
@@ -16,6 +20,9 @@ import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class SchemaBuilder {
+    static final int MAX_TEXT = 500;
+    static final int SCHEMA_BUDGET = 1_000_000;
+
     private SchemaBuilder() {
     }
 
@@ -25,7 +32,38 @@ public final class SchemaBuilder {
         List<OptionSchema> options = settings.settings(side).stream()
             .map(setting -> option(modId, setting, lang))
             .toList();
-        return new ModSchema(modId, texts.name(modId), options);
+        return new ModSchema(modId, cut(texts.name(modId)), options);
+    }
+
+    public static List<ModSchema> fit(List<ModSchema> mods, Consumer<String> leftOut) {
+        List<ModSchema> kept = new ArrayList<>();
+        int used = 0;
+        for (ModSchema mod : mods) {
+            int size = wireSize(mod);
+            if (used + size > SCHEMA_BUDGET) {
+                leftOut.accept(mod.modId());
+            } else {
+                kept.add(mod);
+                used += size;
+            }
+        }
+        return kept;
+    }
+
+    private static int wireSize(ModSchema mod) {
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            ModSchema.CODEC.encode(buffer, mod);
+            return buffer.readableBytes();
+        } finally {
+            buffer.release();
+        }
+    }
+
+    private static String cut(String text) {
+        return text.codePointCount(0, text.length()) > MAX_TEXT
+            ? text.substring(0, text.offsetByCodePoints(0, MAX_TEXT))
+            : text;
     }
 
     private static OptionSchema option(String modId, Setting<?> setting, Map<String, String> lang) {
@@ -33,11 +71,13 @@ public final class SchemaBuilder {
         String key = option.key();
         String prefix = modId + ".config." + key;
         List<String> choices = option instanceof ChoiceOption<?> choice ? choice.names() : List.of();
-        List<String> choiceNames = choices.stream().map(name -> lang.getOrDefault(prefix + "." + name, name)).toList();
+        List<String> choiceNames = choices.stream()
+            .map(name -> cut(lang.getOrDefault(prefix + "." + name, name)))
+            .toList();
         return new OptionSchema(key, setting.category(),
-            lang.getOrDefault(modId + ".category." + setting.category(), setting.category()),
-            setting.side() == Side.DISPLAY, kind(option), lang.getOrDefault(prefix, key),
-            lang.getOrDefault(prefix + ".tooltip", ""), option.defaultText(), setting.currentText(),
+            cut(lang.getOrDefault(modId + ".category." + setting.category(), setting.category())),
+            setting.side() == Side.DISPLAY, kind(option), cut(lang.getOrDefault(prefix, key)),
+            cut(lang.getOrDefault(prefix + ".tooltip", "")), option.defaultText(), setting.currentText(),
             option.range().map(Option.Range::min).orElse(""), option.range().map(Option.Range::max).orElse(""),
             option instanceof TextOption text ? text.maxLength() : 0, choices, choiceNames);
     }

@@ -32,7 +32,9 @@ public final class RuleEdits {
             .filter(settings -> settings.hasSide(Side.RULES))
             .map(settings -> SchemaBuilder.build(settings, Side.RULES, texts, language))
             .toList();
-        return new RulesSchemaPayload(true, mods);
+        return new RulesSchemaPayload(true, SchemaBuilder.fit(mods, modId ->
+            LOGGER.warn("OasCore leaves {} out of the rules sent to {}: its settings do not fit in one packet", modId,
+                player.nameAndId().name())));
     }
 
     public static EditResultPayload handle(MinecraftServer server, ServerPlayer player, EditRulePayload edit,
