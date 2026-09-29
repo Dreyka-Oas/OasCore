@@ -38,6 +38,7 @@
   "oascore.screen.loading": "Asking the server for its rules...",
   "oascore.screen.no_answer": "The server sent no rules: only display settings change here.",
   "oascore.screen.display_only": "Server rules belong to its operators: only display settings change here.",
+  "oascore.screen.no_oascore": "This server does not use OasCore, or not this version: only display settings change here.",
   "oascore.screen.no_results": "No setting matches this search.",
   "oascore.screen.no_mods": "No OAS mod has settings yet.",
   "oascore.screen.not_sent": "not sent, the server connection is closed",

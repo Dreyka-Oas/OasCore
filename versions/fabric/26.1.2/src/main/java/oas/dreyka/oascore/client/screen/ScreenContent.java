@@ -36,7 +36,7 @@ final class ScreenContent {
         return switch (status) {
             case NONE -> Component.empty();
             case REFUSAL -> refusal.orElseThrow();
-            case LOADING, NO_ANSWER, NO_MODS, NO_RESULTS, DISPLAY_ONLY ->
+            case LOADING, NO_ANSWER, NO_MODS, NO_RESULTS, DISPLAY_ONLY, NO_OASCORE ->
                 Component.translatable(status.translationKey());
         };
     }

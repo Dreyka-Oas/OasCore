@@ -38,6 +38,7 @@
   "oascore.screen.loading": "Demande des règles au serveur...",
   "oascore.screen.no_answer": "Le serveur n'a envoyé aucune règle : seul l'affichage se change ici.",
   "oascore.screen.display_only": "Les règles du serveur sont à ses opérateurs : seul l'affichage se change ici.",
+  "oascore.screen.no_oascore": "Ce serveur n'utilise pas OasCore, ou pas cette version : seuls les réglages d'affichage changent ici.",
   "oascore.screen.no_results": "Aucun réglage ne correspond à cette recherche.",
   "oascore.screen.no_mods": "Aucun mod OAS n'a encore de réglages.",
   "oascore.screen.not_sent": "pas envoyé, la connexion au serveur est fermée",

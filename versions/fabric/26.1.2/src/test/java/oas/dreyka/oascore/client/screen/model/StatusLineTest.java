@@ -2,6 +2,7 @@ package oas.dreyka.oascore.client.screen.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import oas.dreyka.oascore.client.screen.model.ScreenModel.State;
 import org.junit.jupiter.api.Test;
 
@@ -39,5 +40,13 @@ class StatusLineTest {
         assertEquals(StatusLine.LOADING, StatusLine.LOADING.after(StatusLine.ANSWER_TICKS - 1));
         assertEquals(StatusLine.NO_ANSWER, StatusLine.LOADING.after(StatusLine.ANSWER_TICKS));
         assertEquals(StatusLine.NONE, StatusLine.NONE.after(StatusLine.ANSWER_TICKS));
+    }
+
+    @Test
+    void aServerWithoutOasCoreIsNamedAsSuch() {
+        ScreenModel model = ScreenModel.withoutOasCore(List.of(), (modId, key, text, done) -> {
+        });
+
+        assertEquals(StatusLine.NO_OASCORE, StatusLine.pick(false, model.state(), false, false));
     }
 }

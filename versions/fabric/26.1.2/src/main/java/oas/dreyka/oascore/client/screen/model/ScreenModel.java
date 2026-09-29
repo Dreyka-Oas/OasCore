@@ -45,8 +45,8 @@ public final class ScreenModel {
         return new ScreenModel(State.WAITING, List.of(), display, serverEditor, displayEditor);
     }
 
-    public static ScreenModel displayOnly(List<ModSchema> display, SettingEditor displayEditor) {
-        return new ScreenModel(State.DISPLAY_ONLY, List.of(), display, NO_RULES, displayEditor);
+    public static ScreenModel withoutOasCore(List<ModSchema> display, SettingEditor displayEditor) {
+        return new ScreenModel(State.NO_OASCORE, List.of(), display, NO_RULES, displayEditor);
     }
 
     public void acceptServer(RulesSchemaPayload payload) {
@@ -95,6 +95,7 @@ public final class ScreenModel {
         LOCAL,
         WAITING,
         SERVER,
-        DISPLAY_ONLY
+        DISPLAY_ONLY,
+        NO_OASCORE
     }
 }

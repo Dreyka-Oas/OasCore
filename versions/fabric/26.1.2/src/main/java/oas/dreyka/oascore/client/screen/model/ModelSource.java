@@ -27,7 +27,7 @@ public final class ModelSource {
             return ScreenModel.local(rules, display, new LocalEditor(registry, Side.RULES), displayEditor);
         }
         if (!ClientPlayNetworking.canSend(OpenScreenRequestPayload.TYPE)) {
-            return ScreenModel.displayOnly(display, displayEditor);
+            return ScreenModel.withoutOasCore(display, displayEditor);
         }
         ClientPlayNetworking.send(OpenScreenRequestPayload.INSTANCE);
         return ScreenModel.awaitingServer(display, ClientSync.editor(), displayEditor);

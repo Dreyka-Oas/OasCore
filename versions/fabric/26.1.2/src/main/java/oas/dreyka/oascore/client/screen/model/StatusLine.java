@@ -7,7 +7,8 @@ public enum StatusLine {
     NO_ANSWER("oascore.screen.no_answer"),
     NO_MODS("oascore.screen.no_mods"),
     NO_RESULTS("oascore.screen.no_results"),
-    DISPLAY_ONLY("oascore.screen.display_only");
+    DISPLAY_ONLY("oascore.screen.display_only"),
+    NO_OASCORE("oascore.screen.no_oascore");
 
     public static final int ANSWER_TICKS = 200;
 
@@ -37,6 +38,9 @@ public enum StatusLine {
         }
         if (state == ScreenModel.State.DISPLAY_ONLY) {
             return DISPLAY_ONLY;
+        }
+        if (state == ScreenModel.State.NO_OASCORE) {
+            return NO_OASCORE;
         }
         return nothingShown ? NO_MODS : NONE;
     }
