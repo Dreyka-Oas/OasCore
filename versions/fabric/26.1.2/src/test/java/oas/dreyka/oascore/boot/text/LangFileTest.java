@@ -35,6 +35,12 @@ class LangFileTest {
         assertEquals(Map.of("b", "t"), read("{\"a\":[\"x\"],\"b\":\"t\"}"));
     }
 
+    @Test
+    void numbersAndBooleansAreKeptAsTheirText() throws IOException {
+        assertEquals(Map.of("a", "5", "b", "true", "e", "t"),
+            read("{\"a\": 5, \"b\": true, \"c\": {\"x\": 1}, \"d\": [\"x\"], \"e\": \"t\"}"));
+    }
+
     private Map<String, String> read(String json) throws IOException {
         Path file = folder.resolve("en_us.json");
         Files.writeString(file, json);

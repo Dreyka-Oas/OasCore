@@ -47,6 +47,6 @@ public final class LangFile {
     }
 
     private static boolean isText(JsonElement value) {
-        return value.isJsonPrimitive() && value.getAsJsonPrimitive().isString();
+        return value.isJsonPrimitive();
     }
 }
