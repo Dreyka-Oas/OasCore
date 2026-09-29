@@ -27,6 +27,7 @@ public final class ConfigWatcher implements AutoCloseable {
     private final WatchService service;
     private final Consumer<Path> onChange;
     private final Map<WatchKey, Path> directories = new ConcurrentHashMap<>();
+    private volatile boolean closing;
 
     public ConfigWatcher(Consumer<Path> onChange) throws IOException {
         this.service = FileSystems.getDefault().newWatchService();
@@ -41,6 +42,7 @@ public final class ConfigWatcher implements AutoCloseable {
 
     @Override
     public void close() throws IOException {
+        closing = true;
         service.close();
     }
 
@@ -70,7 +72,7 @@ public final class ConfigWatcher implements AutoCloseable {
                 changed.add(directory.resolve(name));
             }
         }
-        if (!key.reset() && directory != null) {
+        if (!key.reset() && directory != null && !closing) {
             LOGGER.warn("OasCore stopped watching {}, hand edits there apply at the next start", directory);
         }
     }
