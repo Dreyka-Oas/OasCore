@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen;
+package oas.dreyka.oascore.client.screen.column;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;

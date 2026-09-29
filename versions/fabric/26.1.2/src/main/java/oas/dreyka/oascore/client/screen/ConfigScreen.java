@@ -10,6 +10,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ModelSource;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
@@ -23,15 +24,13 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     private static final int TOP = 48;
     private static final int BOTTOM = 52;
     private static final int TITLE_COLOR = 0xFFFFFFFF;
-    private static final int STATUS_COLOR = 0xFFA0A0A0;
-    private static final int REFUSAL_COLOR = 0xFFFF5555;
     private static final Component SEARCH_HINT = Component.translatable("oascore.screen.search");
 
     private final Screen parent;
     private final ScreenModel model;
     private final ScreenContent content;
     private final PopupLayer popups = new PopupLayer();
-    private Optional<Component> refusal = Optional.empty();
+    private final StatusBar status;
     private EditBox search;
     private OptionList list;
     private ModColumn column;
@@ -41,6 +40,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
         this.parent = parent;
         this.model = ModelSource.open(Minecraft.getInstance(), ConfigRegistry.global());
         this.content = new ScreenContent(model, modId);
+        this.status = new StatusBar(content);
     }
 
     @Override
@@ -74,9 +74,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractRenderState(graphics, popups.isOpen() ? -1 : mouseX, mouseY, a);
         graphics.centeredText(font, title, width / 2, 8, TITLE_COLOR);
-        int statusColor = refusal.isPresent() ? REFUSAL_COLOR : STATUS_COLOR;
-        Component status = content.statusText(refusal, list.children().isEmpty());
-        graphics.centeredText(font, status, width / 2, height - 42, statusColor);
+        status.extract(graphics, font, width, height - 42, list.children().isEmpty());
         popups.extract(graphics, font, mouseX, mouseY);
     }
 
@@ -86,8 +84,13 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        return popups.close() || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
-        return (event.isEscape() && popups.close()) || super.keyPressed(event);
+        return popups.keyPressed(event) || super.keyPressed(event);
     }
 
     @Override
@@ -102,12 +105,12 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     @Override
     public void showRefusal(Component text) {
-        refusal = Optional.of(text);
+        status.show(text);
     }
 
     @Override
     public void clearRefusal() {
-        refusal = Optional.empty();
+        status.clear();
     }
 
     @Override
@@ -122,7 +125,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     }
 
     public boolean showsRefusal() {
-        return refusal.isPresent();
+        return status.showsRefusal();
     }
 
     public Optional<OptionRow> row(String modId, String key) {
@@ -130,7 +133,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     }
 
     private void refresh() {
-        refusal = Optional.empty();
+        status.clear();
         popups.close();
         search.setSuggestion(search.getValue().isEmpty() ? SEARCH_HINT.getString() : null);
         content.show(search.getValue(), column, list);

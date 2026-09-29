@@ -20,12 +20,22 @@ public final class ChoicePopup {
     private final List<Component> names;
     private final int selected;
     private final IntConsumer onPick;
+    private int highlighted;
 
     public ChoicePopup(AbstractWidget anchor, List<Component> names, int selected, IntConsumer onPick) {
         this.anchor = anchor;
         this.names = List.copyOf(names);
         this.selected = selected;
         this.onPick = onPick;
+        this.highlighted = Math.max(selected, 0);
+    }
+
+    public void move(int step) {
+        highlighted = Math.clamp(highlighted + step, 0, names.size() - 1);
+    }
+
+    public void pickHighlighted() {
+        onPick.accept(highlighted);
     }
 
     public void extract(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
@@ -35,9 +45,10 @@ public final class ChoicePopup {
         graphics.fill(anchor.getX(), top, anchor.getRight(), bottom, BACKGROUND);
         graphics.outline(anchor.getX(), top, anchor.getWidth(), bottom - top, BORDER);
         int hovered = indexAt(mouseX, mouseY);
+        int lit = hovered >= 0 ? hovered : highlighted;
         for (int index = 0; index < names.size(); index++) {
             int itemTop = top + index * ITEM_HEIGHT;
-            if (index == hovered) {
+            if (index == lit) {
                 graphics.fill(anchor.getX() + 1, itemTop, anchor.getRight() - 1, itemTop + ITEM_HEIGHT, HOVER);
             }
             int color = index == selected ? SELECTED_TEXT : TEXT;

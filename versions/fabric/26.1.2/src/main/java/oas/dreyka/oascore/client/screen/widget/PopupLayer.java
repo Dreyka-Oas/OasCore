@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.screen.widget;
 import java.util.Optional;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 
 public final class PopupLayer {
     private Optional<ChoicePopup> open = Optional.empty();
@@ -26,6 +27,22 @@ public final class PopupLayer {
         close();
         clicked.ifPresent(popup -> popup.click(mouseX, mouseY));
         return clicked.isPresent();
+    }
+
+    public boolean keyPressed(KeyEvent event) {
+        if (open.isEmpty()) {
+            return false;
+        }
+        ChoicePopup popup = open.get();
+        if (event.isEscape() || event.isCycleFocus()) {
+            close();
+        } else if (event.isSelection()) {
+            close();
+            popup.pickHighlighted();
+        } else if (event.isUp() || event.isDown()) {
+            popup.move(event.isDown() ? 1 : -1);
+        }
+        return true;
     }
 
     public void extract(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
