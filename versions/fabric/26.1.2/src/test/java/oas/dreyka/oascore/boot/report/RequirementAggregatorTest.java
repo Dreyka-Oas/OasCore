@@ -15,7 +15,7 @@ import oas.dreyka.oascore.boot.report.InstallProblem.Kind;
 import org.junit.jupiter.api.Test;
 
 class RequirementAggregatorTest {
-    private static final DownloadLinks LINKS = new DownloadLinks(Map.of(
+    static final DownloadLinks LINKS = new DownloadLinks(Map.of(
         "fabric-api", new DownloadLinks.KnownTarget("Fabric API", "https://modrinth.com/mod/fabric-api"),
         "java", new DownloadLinks.KnownTarget("Java", "https://adoptium.net/")));
     private final RequirementAggregator aggregator = new RequirementAggregator(LINKS);
@@ -34,13 +34,6 @@ class RequirementAggregatorTest {
         assertEquals(Kind.TOO_OLD, problem.kind());
         assertEquals("2.0.0", problem.minimum().orElseThrow().version().getFriendlyString());
         assertEquals(List.of("Alpha", "Bravo"), problem.requesters());
-    }
-
-    @Test
-    void requestersReadInNameOrderWhateverTheDiscoveryOrder() {
-        InstallReport report = aggregator.aggregate(List.of(need("api", "OasCore Test B", ">=2.0.0"),
-            need("api", "oasCore Test A", ">=2.0.0"), need("api", "Bravo", ">=1.0.0")), installed("api", "1.0.0"));
-        assertEquals(List.of("Bravo", "oasCore Test A", "OasCore Test B"), only(report).requesters());
     }
 
     @Test
@@ -101,21 +94,6 @@ class RequirementAggregatorTest {
         assertEquals("Bravo", problem.violations().getFirst().requesterName());
     }
 
-    @Test
-    void javaRowComesFirstThenNamesInOrder() {
-        Function<String, Optional<ModFacts>> world = id -> switch (id) {
-            case "java" -> facts("java", "Java", "25");
-            case "zulu" -> facts("zulu", "Zulu", "1.0.0");
-            case "alpha" -> facts("alpha", "alpha tools", "1.0.0");
-            default -> Optional.empty();
-        };
-        InstallReport report = aggregator.aggregate(List.of(
-            need("zulu", "Mod", ">=2.0.0"), need("alpha", "Mod", ">=2.0.0"), need("java", "Mod", ">=26")), world);
-        assertEquals(List.of("java", "alpha", "zulu"), report.problems().stream().map(InstallProblem::targetId).toList());
-        assertEquals(Kind.TOO_OLD, report.problems().getFirst().kind());
-        assertEquals("https://adoptium.net/", report.problems().getFirst().link());
-    }
-
     private static InstallProblem only(InstallReport report) {
         assertEquals(1, report.problems().size(), report.problems().toString());
         return report.problems().getFirst();
@@ -133,11 +111,11 @@ class RequirementAggregatorTest {
         }
     }
 
-    private static Function<String, Optional<ModFacts>> installed(String id, String version) {
+    static Function<String, Optional<ModFacts>> installed(String id, String version) {
         return target -> target.equals(id) ? facts(id, id, version) : Optional.empty();
     }
 
-    private static Optional<ModFacts> facts(String id, String name, String version) {
+    static Optional<ModFacts> facts(String id, String name, String version) {
         try {
             return Optional.of(new ModFacts(id, name, Version.parse(version), Optional.empty()));
         } catch (VersionParsingException e) {

@@ -19,6 +19,9 @@ public final class RequirementAggregator {
     private static final Comparator<InstallProblem> ROW_ORDER = Comparator
         .comparing((InstallProblem problem) -> !problem.targetId().equals(JAVA_ID))
         .thenComparing(InstallProblem::targetName, NAME_ORDER);
+    private static final Comparator<Violation> VIOLATION_ORDER = Comparator
+        .comparing(Violation::requesterName, NAME_ORDER)
+        .thenComparing(Violation::constraint);
 
     private final DownloadLinks links;
 
@@ -47,6 +50,7 @@ public final class RequirementAggregator {
         List<Violation> violations = group.stream()
             .filter(requirement -> !requirement.isSimple() && !requirement.acceptsAny(version))
             .map(requirement -> new Violation(requirement.requesterName(), requirement.describe()))
+            .sorted(VIOLATION_ORDER)
             .toList();
         boolean tooOld = minimum.filter(retained -> !retained.accepts(version)).isPresent();
         if (!tooOld && violations.isEmpty()) {
