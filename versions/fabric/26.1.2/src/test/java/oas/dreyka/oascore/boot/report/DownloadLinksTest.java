@@ -3,6 +3,7 @@ package oas.dreyka.oascore.boot.report;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.StringReader;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,6 +18,7 @@ import org.slf4j.event.SubstituteLoggingEvent;
 import org.slf4j.helpers.SubstituteLogger;
 
 class DownloadLinksTest {
+    private static final String TABLE = "/oascore/links.json";
     private final DownloadLinks links = new DownloadLinks(Map.of(
         "fabric-api", new DownloadLinks.KnownTarget("Fabric API", "https://modrinth.com/mod/fabric-api")));
 
@@ -60,5 +62,31 @@ class DownloadLinksTest {
         assertEquals(Level.WARN, events.peek().getLevel());
         assertArrayEquals(new Object[] {resource}, events.peek().getArgumentArray());
         assertEquals("https://modrinth.com/mods?q=java", read.linkFor("java", Optional.empty()));
+    }
+
+    @Test
+    void anEntryWithoutANameAndALinkIsSkippedWithOneWarningNamingIt() {
+        Queue<SubstituteLoggingEvent> events = new ArrayDeque<>();
+        DownloadLinks read = parse("{\"a\": {\"name\": \"A\"}, \"b\": {\"name\": \"B\", \"link\": \"https://b\"}}", events);
+        assertEquals(Optional.empty(), read.knownName("a"));
+        assertEquals("https://modrinth.com/mods?q=a", read.linkFor("a", Optional.empty()));
+        assertEquals("https://b", read.linkFor("b", Optional.empty()));
+        assertEquals(1, events.size());
+        assertEquals(Level.WARN, events.peek().getLevel());
+        assertArrayEquals(new Object[] {"a", TABLE}, events.peek().getArgumentArray());
+    }
+
+    @Test
+    void aDuplicateKeyKeepsTheLastValueAndTheOtherEntries() {
+        Queue<SubstituteLoggingEvent> events = new ArrayDeque<>();
+        DownloadLinks read = parse("{\"a\": {\"name\": \"A\", \"link\": \"https://a1\"}, \"b\": {\"name\": \"B\", \"link\": \"https://b\"},"
+            + " \"a\": {\"name\": \"A\", \"link\": \"https://a2\"}}", events);
+        assertEquals("https://a2", read.linkFor("a", Optional.empty()));
+        assertEquals("https://b", read.linkFor("b", Optional.empty()));
+        assertEquals(0, events.size());
+    }
+
+    private static DownloadLinks parse(String json, Queue<SubstituteLoggingEvent> events) {
+        return DownloadLinks.parse(TABLE, new StringReader(json), new EventRecordingLogger(new SubstituteLogger("OasCore", events, false), events));
     }
 }

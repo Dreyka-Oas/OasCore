@@ -1,12 +1,13 @@
 package oas.dreyka.oascore.boot.report;
 
-import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.reflect.TypeToken;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.lang.reflect.Type;
+import java.io.Reader;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -20,7 +21,6 @@ public final class DownloadLinks {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final String TABLE = "/oascore/links.json";
     private static final String SEARCH = "https://modrinth.com/mods?q=";
-    private static final Type TABLE_TYPE = new TypeToken<Map<String, KnownTarget>>() { }.getType();
 
     private final Map<String, KnownTarget> table;
 
@@ -35,22 +35,46 @@ public final class DownloadLinks {
     }
 
     static DownloadLinks read(String resource, Logger logger) {
-        Optional<Map<String, KnownTarget>> parsed = parse(resource);
-        if (parsed.isEmpty()) {
-            logger.warn("OasCore cannot read its download links in {}, the report points to homepages and Modrinth searches", resource);
+        try (InputStream in = DownloadLinks.class.getResourceAsStream(resource)) {
+            return in == null ? unreadable(resource, logger) : parse(resource, new InputStreamReader(in, StandardCharsets.UTF_8), logger);
+        } catch (IOException e) {
+            return unreadable(resource, logger);
         }
-        return new DownloadLinks(parsed.orElse(Map.of()));
     }
 
-    private static Optional<Map<String, KnownTarget>> parse(String resource) {
-        try (InputStream in = DownloadLinks.class.getResourceAsStream(resource)) {
-            if (in == null) {
-                return Optional.empty();
+    static DownloadLinks parse(String resource, Reader reader, Logger logger) {
+        try {
+            JsonElement root = JsonParser.parseReader(reader);
+            if (!root.isJsonObject()) {
+                return unreadable(resource, logger);
             }
-            return Optional.ofNullable(new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), TABLE_TYPE));
-        } catch (IOException | JsonParseException e) {
+            Map<String, KnownTarget> table = new HashMap<>();
+            root.getAsJsonObject().entrySet().forEach(entry -> known(entry.getValue()).ifPresentOrElse(
+                target -> table.put(entry.getKey(), target),
+                () -> logger.warn("OasCore skips the download link {} in {}, it needs a name and a link", entry.getKey(), resource)));
+            return new DownloadLinks(table);
+        } catch (JsonParseException e) {
+            return unreadable(resource, logger);
+        }
+    }
+
+    private static Optional<KnownTarget> known(JsonElement entry) {
+        if (!entry.isJsonObject()) {
             return Optional.empty();
         }
+        JsonObject fields = entry.getAsJsonObject();
+        return text(fields, "name").flatMap(name -> text(fields, "link").map(link -> new KnownTarget(name, link)));
+    }
+
+    private static Optional<String> text(JsonObject fields, String field) {
+        JsonElement value = fields.get(field);
+        boolean isText = value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString();
+        return isText ? Optional.of(value.getAsString()) : Optional.empty();
+    }
+
+    private static DownloadLinks unreadable(String resource, Logger logger) {
+        logger.warn("OasCore cannot read its download links in {}, the report points to homepages and Modrinth searches", resource);
+        return new DownloadLinks(Map.of());
     }
 
     public Optional<String> knownName(String targetId) {
