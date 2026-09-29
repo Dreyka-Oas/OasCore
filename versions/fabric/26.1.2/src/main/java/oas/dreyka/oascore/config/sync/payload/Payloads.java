@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.resources.Identifier;
 
 public final class Payloads {
+    public static final int PROTOCOL = 1;
+
     private Payloads() {
     }
 
@@ -16,6 +18,6 @@ public final class Payloads {
     }
 
     static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath("oascore", path);
+        return Identifier.fromNamespaceAndPath("oascore", path + "_v" + PROTOCOL);
     }
 }
