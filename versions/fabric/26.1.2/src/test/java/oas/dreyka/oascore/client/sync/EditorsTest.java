@@ -107,4 +107,33 @@ class EditorsTest {
 
         assertTrue(outcomes.isEmpty());
     }
+
+    @Test
+    void aThrowingCallbackLeavesTheNextAnswerItsOwnCallback() {
+        List<String> outcomes = new ArrayList<>();
+        RemoteEditor editor = new RemoteEditor(payload -> {
+        });
+
+        editor.submit("demo", "sleepDistance", "100", outcome -> {
+            throw new RuntimeException("boom");
+        });
+        editor.submit("demo", "sleepDistance", "120", outcome -> outcomes.add(outcome.currentText()));
+        editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100")));
+        editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("120")));
+
+        assertEquals(List.of("120"), outcomes);
+    }
+
+    @Test
+    void aMachineErrorInACallbackStillEndsTheProgram() {
+        RemoteEditor editor = new RemoteEditor(payload -> {
+        });
+
+        editor.submit("demo", "sleepDistance", "100", outcome -> {
+            throw new OutOfMemoryError("test");
+        });
+
+        assertThrows(OutOfMemoryError.class,
+            () -> editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100"))));
+    }
 }

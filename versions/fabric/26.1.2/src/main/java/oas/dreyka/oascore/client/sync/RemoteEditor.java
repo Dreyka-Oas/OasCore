@@ -9,8 +9,13 @@ import java.util.function.Consumer;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
+import oas.dreyka.oascore.config.watch.ListenerFailure;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class RemoteEditor implements SettingEditor {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+
     private final Consumer<EditRulePayload> sender;
     private final Map<String, Queue<Consumer<EditOutcome>>> waiting = new ConcurrentHashMap<>();
 
@@ -35,7 +40,18 @@ public final class RemoteEditor implements SettingEditor {
             return queue.isEmpty() ? null : queue;
         });
         if (oldest.get() != null) {
-            oldest.get().accept(result.outcome());
+            answer(oldest.get(), result);
+        }
+    }
+
+    private static void answer(Consumer<EditOutcome> callback, EditResultPayload result) {
+        try {
+            callback.accept(result.outcome());
+        } catch (Throwable e) {
+            if (ListenerFailure.endsTheProgram(e)) {
+                throw e;
+            }
+            LOGGER.error("Edit callback for {} option {} failed", result.modId(), result.key(), e);
         }
     }
 
