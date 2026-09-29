@@ -107,6 +107,13 @@ tasks.matching { it.name == "runClient" }.configureEach {
     }
 }
 
+val extraMods = providers.gradleProperty("oascoreExtraMods")
+loom.runs.matching { it.name == "clientGameTest" }.configureEach {
+    vmArgs("-Xms1G", "-Xmx3G")
+    val runMods = fileTree("run/mods") { include("*.jar") }.files.map { it.absolutePath }
+    vmArg("-Dfabric.addMods=" + (runMods + listOfNotNull(extraMods.orNull)).joinToString(File.pathSeparator))
+}
+
 fabricApi {
     configureTests {
         createSourceSet = true

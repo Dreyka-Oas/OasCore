@@ -6,7 +6,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["oas.dreyka.oascore.gametest.DemoMod"],
-    "fabric-gametest": ["oas.dreyka.oascore.gametest.RuleEditGameTest"]
+    "fabric-gametest": ["oas.dreyka.oascore.gametest.RuleEditGameTest"],
+    "fabric-client-gametest": ["oas.dreyka.oascore.gametest.ConfigScreenClientGameTest"]
   },
   "depends": {
     "oascore": "*"

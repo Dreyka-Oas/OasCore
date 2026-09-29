@@ -1,0 +1,47 @@
+package oas.dreyka.oascore.client.screen.row;
+
+import java.util.List;
+import java.util.stream.IntStream;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.RowHost;
+import oas.dreyka.oascore.client.screen.ScreenTexts;
+import oas.dreyka.oascore.client.screen.widget.ChoicePopup;
+import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+
+public final class ChoiceRow extends OptionRow {
+    private static final String ARROW = " ▼";
+
+    private final Button button;
+
+    public ChoiceRow(RowHost host, String modId, OptionSchema option) {
+        super(host, modId, option);
+        this.button = Button.builder(Component.empty(), pressed -> openChoices()).size(CONTROL_WIDTH, 20).build();
+        showValue(option.currentText());
+    }
+
+    private void openChoices() {
+        OptionSchema option = option();
+        List<Component> names = IntStream.range(0, option.choices().size())
+            .mapToObj(index -> ScreenTexts.choiceName(modId, option, index))
+            .toList();
+        int selected = option.choices().indexOf(option.currentText());
+        host.openPopup(new ChoicePopup(button, names, selected, index -> submit(option.choices().get(index))));
+    }
+
+    @Override
+    protected List<AbstractWidget> controls() {
+        return List.of(button);
+    }
+
+    @Override
+    protected void placeControls(int x, int y) {
+        button.setPosition(x, y);
+    }
+
+    @Override
+    protected void showValue(String text) {
+        button.setMessage(ScreenTexts.value(modId, option(), text).copy().append(ARROW));
+    }
+}

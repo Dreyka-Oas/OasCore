@@ -1,0 +1,54 @@
+package oas.dreyka.oascore.client.screen.row;
+
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.client.gui.components.AbstractWidget;
+import oas.dreyka.oascore.client.screen.RowHost;
+import oas.dreyka.oascore.client.screen.ScreenTexts;
+import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import oas.dreyka.oascore.client.screen.widget.NumberSlider;
+import oas.dreyka.oascore.client.screen.widget.SliderScale;
+import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+
+public final class SliderRow extends OptionRow {
+    private static final int SLIDER_WIDTH = 90;
+    private static final int GAP = 4;
+
+    private final NumberSlider slider;
+    private final CommitBox box;
+
+    public SliderRow(RowHost host, String modId, OptionSchema option) {
+        super(host, modId, option);
+        this.box = new CommitBox(ScreenTexts.optionName(modId, option), CONTROL_WIDTH - SLIDER_WIDTH - GAP,
+            NUMBER_LENGTH, this::submit);
+        this.slider = new NumberSlider(SliderScale.of(option), SLIDER_WIDTH, box::show, this::submit);
+        showValue(option.currentText());
+    }
+
+    @Override
+    protected List<AbstractWidget> controls() {
+        return List.of(slider, box);
+    }
+
+    @Override
+    protected void placeControls(int x, int y) {
+        slider.setPosition(x, y);
+        box.setPosition(x + SLIDER_WIDTH + GAP, y);
+    }
+
+    @Override
+    protected void showValue(String text) {
+        slider.showText(text);
+        box.show(text);
+    }
+
+    @Override
+    protected void markRefused(boolean refused) {
+        box.markRefused(refused);
+    }
+
+    @Override
+    public Optional<CommitBox> valueBox() {
+        return Optional.of(box);
+    }
+}

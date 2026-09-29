@@ -1,0 +1,86 @@
+package oas.dreyka.oascore.client.screen;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.row.ChoiceRow;
+import oas.dreyka.oascore.client.screen.row.FieldRow;
+import oas.dreyka.oascore.client.screen.row.HeadingRow;
+import oas.dreyka.oascore.client.screen.row.ListRow;
+import oas.dreyka.oascore.client.screen.row.OptionRow;
+import oas.dreyka.oascore.client.screen.row.SliderRow;
+import oas.dreyka.oascore.client.screen.row.ToggleRow;
+import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+
+public final class OptionList extends ContainerObjectSelectionList<ListRow> {
+    private static final int ROW_HEIGHT = 24;
+    private static final int MAX_ROW_WIDTH = 440;
+
+    private final RowHost host;
+
+    public OptionList(Minecraft minecraft, RowHost host) {
+        super(minecraft, 0, 0, 0, ROW_HEIGHT);
+        this.host = host;
+    }
+
+    @Override
+    public int getRowWidth() {
+        return Math.min(width - 16, MAX_ROW_WIDTH);
+    }
+
+    public void show(Map<String, List<OptionSchema>> options) {
+        List<ListRow> rows = new ArrayList<>();
+        options.forEach((modId, modOptions) -> {
+            if (options.size() > 1) {
+                rows.add(HeadingRow.mod(modId, Component.literal(host.model().modName(modId))));
+            }
+            addOptionRows(rows, modId, modOptions);
+        });
+        replaceEntries(rows);
+        setScrollAmount(0);
+    }
+
+    public void scrollTo(String modId, String category) {
+        List<ListRow> rows = children();
+        for (int index = 0; index < rows.size(); index++) {
+            if (rows.get(index).isHeading(modId, category)) {
+                setScrollAmount(index * ROW_HEIGHT);
+                return;
+            }
+        }
+    }
+
+    public Optional<OptionRow> row(String modId, String key) {
+        return children().stream()
+            .filter(OptionRow.class::isInstance)
+            .map(OptionRow.class::cast)
+            .filter(row -> row.modId().equals(modId) && row.key().equals(key))
+            .findFirst();
+    }
+
+    private void addOptionRows(List<ListRow> rows, String modId, List<OptionSchema> modOptions) {
+        String category = "";
+        for (OptionSchema option : modOptions) {
+            if (!option.category().equals(category)) {
+                category = option.category();
+                rows.add(HeadingRow.category(modId, category, ScreenTexts.categoryTitle(modId, option)));
+            }
+            rows.add(rowFor(modId, option));
+        }
+    }
+
+    private ListRow rowFor(String modId, OptionSchema option) {
+        return switch (option.kind()) {
+            case BOOL -> new ToggleRow(host, modId, option);
+            case CHOICE -> new ChoiceRow(host, modId, option);
+            case TEXT -> new FieldRow(host, modId, option);
+            case INTEGER, DECIMAL -> option.bounded()
+                ? new SliderRow(host, modId, option)
+                : new FieldRow(host, modId, option);
+        };
+    }
+}
