@@ -20,7 +20,8 @@ public record LoadReport(Path file, List<Problem> problems) {
         OUT_OF_BOUNDS,
         UNREADABLE,
         MOVED_TO_BACKUP,
-        LEGACY_MOVED
+        LEGACY_MOVED,
+        READ_AS_WINDOWS_1252
     }
 
     public record Problem(Kind kind, String key, String detail) {
@@ -36,6 +37,7 @@ public record LoadReport(Path file, List<Problem> problems) {
                 case UNREADABLE -> "the file cannot be read: " + detail;
                 case MOVED_TO_BACKUP -> "the file was moved to backup/" + detail + " and the defaults written";
                 case LEGACY_MOVED -> "the old file " + key + " was moved to " + detail;
+                case READ_AS_WINDOWS_1252 -> "the file was not UTF-8, it was read as Windows-1252 and is saved as UTF-8";
             };
         }
     }

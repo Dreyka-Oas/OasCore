@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +14,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Map;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.config.io.LoadReport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,6 +64,22 @@ class ConfigRegistryLoadTest {
         assertEquals(64, demo.sleepDistance.get());
         String saved = new String(Files.readAllBytes(oasRoot.resolve("demo/demo.json")), StandardCharsets.UTF_8);
         assertTrue(saved.contains("\"sleepDistance\": 64"));
+    }
+
+    @Test
+    void aFileSavedAsWindows1252KeepsItsAccents() throws IOException {
+        Files.createDirectories(oasRoot.resolve("demo"));
+        ByteArrayOutputStream raw = new ByteArrayOutputStream();
+        raw.write("{\"limits\": {\"nameTag\": \"caf".getBytes(StandardCharsets.US_ASCII));
+        raw.write(0xE9);
+        raw.write("\"}}".getBytes(StandardCharsets.US_ASCII));
+        Files.write(oasRoot.resolve("demo/demo.json"), raw.toByteArray());
+        registry.register("demo");
+        assertEquals("caf\u00e9", demo.nameTag.get());
+        String saved = StandardCharsets.UTF_8.newDecoder()
+            .decode(ByteBuffer.wrap(Files.readAllBytes(oasRoot.resolve("demo/demo.json")))).toString();
+        assertTrue(saved.contains("\"nameTag\": \"caf\u00e9\""));
+        assertEquals(LoadReport.Kind.READ_AS_WINDOWS_1252, registry.lastRulesReport("demo").orElseThrow().problems().getFirst().kind());
     }
 
     @Test

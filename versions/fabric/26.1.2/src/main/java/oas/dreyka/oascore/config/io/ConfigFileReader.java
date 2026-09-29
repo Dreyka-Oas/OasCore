@@ -5,6 +5,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,6 +30,8 @@ import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
 
 public final class ConfigFileReader {
+    private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
+
     private ConfigFileReader() {
     }
 
@@ -34,10 +39,10 @@ public final class ConfigFileReader {
         if (!Files.exists(file)) {
             return new Outcome(Status.ABSENT, List.of(), new LoadReport(file, List.of()));
         }
+        List<LoadReport.Problem> decoding = new ArrayList<>();
         Map<String, JsonElement> values;
         try {
-            String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
-            JsonElement root = JsonParser.parseString(text);
+            JsonElement root = JsonParser.parseString(decode(Files.readAllBytes(file), decoding));
             if (!root.isJsonObject()) {
                 return unreadable(file, "it does not hold a JSON object");
             }
@@ -45,10 +50,20 @@ public final class ConfigFileReader {
         } catch (IOException | JsonParseException e) {
             return unreadable(file, String.valueOf(e.getMessage()));
         }
-        return readValues(file, values, settings, side);
+        return readValues(file, values, settings, side, decoding);
     }
 
-    private static Outcome readValues(Path file, Map<String, JsonElement> values, ModSettings settings, Side side) {
+    private static String decode(byte[] bytes, List<LoadReport.Problem> decoding) {
+        try {
+            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+        } catch (CharacterCodingException e) {
+            decoding.add(new LoadReport.Problem(LoadReport.Kind.READ_AS_WINDOWS_1252, "", ""));
+            return new String(bytes, WINDOWS_1252);
+        }
+    }
+
+    private static Outcome readValues(Path file, Map<String, JsonElement> values, ModSettings settings, Side side,
+            List<LoadReport.Problem> decoding) {
         List<Setting<?>> sideSettings = settings.settings(side);
         Set<String> optionKeys = sideSettings.stream().map(Setting::key).collect(Collectors.toCollection(LinkedHashSet::new));
         Set<String> exact = values.keySet().stream().filter(optionKeys::contains).collect(Collectors.toSet());
@@ -60,7 +75,8 @@ public final class ConfigFileReader {
         Map<String, JsonElement> byOption = new LinkedHashMap<>();
         repair.repaired().forEach((written, key) -> byOption.put(key, values.get(written)));
         exact.forEach(key -> byOption.put(key, values.get(key)));
-        List<LoadReport.Problem> problems = new ArrayList<>(repair.problems());
+        List<LoadReport.Problem> problems = new ArrayList<>(decoding);
+        problems.addAll(repair.problems());
         List<Found<?>> found = new ArrayList<>();
         for (Setting<?> setting : sideSettings) {
             JsonElement element = byOption.get(setting.key());
