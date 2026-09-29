@@ -17,7 +17,7 @@ public final class OasCorePreLaunch implements PreLaunchEntrypoint {
             return;
         }
         EnvType environment = FabricLoader.getInstance().getEnvironmentType();
-        ServerReportLog.write(report, LOGGER, environment);
+        LaunchReportLog.write(report, LOGGER, environment);
         if (environment == EnvType.SERVER) {
             System.exit(1);
         }

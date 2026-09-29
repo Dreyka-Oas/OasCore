@@ -11,8 +11,8 @@ import oas.dreyka.oascore.boot.text.BootText;
 import oas.dreyka.oascore.boot.text.ProblemText;
 import org.slf4j.Logger;
 
-public final class ServerReportLog {
-    private ServerReportLog() {
+public final class LaunchReportLog {
+    private LaunchReportLog() {
     }
 
     public static void write(InstallReport report, Logger logger, EnvType environment) {
