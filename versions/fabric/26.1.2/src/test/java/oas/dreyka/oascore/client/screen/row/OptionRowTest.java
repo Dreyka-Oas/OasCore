@@ -5,13 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.server.Bootstrap;
+import oas.dreyka.oascore.client.screen.EnglishScreen;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
@@ -28,10 +27,13 @@ class OptionRowTest {
         throw new IllegalStateException("Cannot send packets when not in game!");
     };
 
+    private static final OptionSchema SEND_MODE = new OptionSchema("sendMode", "general", "General", false,
+        OptionSchema.Kind.CHOICE, "Send mode", "", "grouped", "grouped", "", "", 0, List.of("grouped", "one_by_one"),
+        List.of("Grouped", "One by one"));
+
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        EnglishScreen.load();
     }
 
     @Test
@@ -55,16 +57,23 @@ class OptionRowTest {
     void aChoicePickedEqualToTheCurrentOneSendsNothing() {
         List<String> sent = new ArrayList<>();
         SettingEditor editor = (modId, key, text, done) -> sent.add(text);
-        OptionSchema option = new OptionSchema("sendMode", "general", "General", false, OptionSchema.Kind.CHOICE,
-            "Send mode", "", "grouped", "grouped", "", "", 0, List.of("grouped", "one_by_one"),
-            List.of("Grouped", "One by one"));
         Host host = new Host(ScreenModel.awaitingServer(List.of(), editor, editor));
-        ChoiceRow row = new ChoiceRow(host, "demo", option);
+        ChoiceRow row = new ChoiceRow(host, "demo", SEND_MODE);
         ((Button) row.children().getFirst()).onPress(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
 
         host.popup.orElseThrow().pickHighlighted();
 
         assertEquals(List.of(), sent);
+    }
+
+    @Test
+    void theChoiceAndResetButtonsNameTheirSetting() {
+        Host host = new Host(ScreenModel.awaitingServer(List.of(), OFFLINE, OFFLINE));
+        ChoiceRow row = new ChoiceRow(host, "demo", SEND_MODE.withCurrent("one_by_one"));
+
+        assertEquals("Send mode: One by one button", EnglishScreen.title((Button) row.children().getFirst()));
+        assertEquals("Send mode: Back to the default value button",
+            EnglishScreen.title((Button) row.children().getLast()));
     }
 
     private static final class Host implements RowHost {

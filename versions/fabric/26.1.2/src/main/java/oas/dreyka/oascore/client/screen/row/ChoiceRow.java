@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
@@ -17,7 +18,11 @@ public final class ChoiceRow extends OptionRow {
 
     public ChoiceRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
-        this.button = Button.builder(Component.empty(), pressed -> openChoices()).size(CONTROL_WIDTH, 20).build();
+        this.button = Button.builder(Component.empty(), pressed -> openChoices())
+            .size(CONTROL_WIDTH, 20)
+            .createNarration(message -> AbstractWidget.wrapDefaultNarrationMessage(CommonComponents.optionNameValue(
+                ScreenTexts.optionName(modId, option()), ScreenTexts.value(modId, option(), option().currentText()))))
+            .build();
         showValue(option.currentText());
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
@@ -23,6 +24,7 @@ public abstract class OptionRow extends ListRow {
     protected static final int NUMBER_LENGTH = 32;
     private static final int NAME_COLOR = 0xFFFFFFFF;
     private static final String ELLIPSIS = "...";
+    private static final Component RESET = Component.translatable("oascore.screen.reset");
 
     protected final RowHost host;
     protected final String modId;
@@ -36,7 +38,9 @@ public abstract class OptionRow extends ListRow {
         this.option = option;
         this.reset = Button.builder(Component.literal("↺"), button -> submit(this.option.defaultText()))
             .size(20, 20)
-            .tooltip(Tooltip.create(Component.translatable("oascore.screen.reset")))
+            .tooltip(Tooltip.create(RESET))
+            .createNarration(message -> AbstractWidget.wrapDefaultNarrationMessage(
+                CommonComponents.optionNameValue(ScreenTexts.optionName(modId, this.option), RESET)))
             .build();
         updateReset();
     }

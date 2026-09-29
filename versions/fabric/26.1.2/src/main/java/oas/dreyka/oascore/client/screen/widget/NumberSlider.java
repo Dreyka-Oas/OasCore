@@ -4,16 +4,21 @@ import java.util.function.Consumer;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 public final class NumberSlider extends AbstractSliderButton {
+    private final Component name;
     private final SliderScale scale;
     private final Consumer<String> preview;
     private final Consumer<String> commit;
     private final SentValue sent = new SentValue();
 
-    public NumberSlider(SliderScale scale, int width, Consumer<String> preview, Consumer<String> commit) {
+    public NumberSlider(Component name, SliderScale scale, int width, Consumer<String> preview,
+                        Consumer<String> commit) {
         super(0, 0, width, 20, Component.empty(), 0);
+        this.name = name;
         this.scale = scale;
         this.preview = preview;
         this.commit = commit;
@@ -26,6 +31,12 @@ public final class NumberSlider extends AbstractSliderButton {
 
     @Override
     protected void updateMessage() {
+    }
+
+    @Override
+    protected MutableComponent createNarrationMessage() {
+        Component value = CommonComponents.optionNameValue(name, Component.literal(scale.text(this.value)));
+        return Component.translatable("gui.narrate.slider", value);
     }
 
     @Override

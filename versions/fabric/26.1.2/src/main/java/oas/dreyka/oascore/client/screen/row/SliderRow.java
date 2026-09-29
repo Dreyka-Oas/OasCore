@@ -21,7 +21,7 @@ public final class SliderRow extends OptionRow {
         super(host, modId, option);
         this.box = new CommitBox(ScreenTexts.optionName(modId, option), CONTROL_WIDTH - SLIDER_WIDTH - GAP,
             NUMBER_LENGTH, this::submit);
-        this.slider = new NumberSlider(SliderScale.of(option), SLIDER_WIDTH, box::show, this::submit);
+        this.slider = new NumberSlider(ScreenTexts.optionName(modId, option), SliderScale.of(option), SLIDER_WIDTH, box::show, this::submit);
         showValue(option.currentText());
     }
 
