@@ -24,8 +24,16 @@ public final class ShortText {
         return new ShortText(text, text);
     }
 
+    public static ShortText hidden(String text) {
+        return new ShortText("", text);
+    }
+
     public static ShortText of(Font font, String text, int width) {
         return of(font::width, text, "", width);
+    }
+
+    public static ShortText of(Font font, String text, String kept, int width) {
+        return of(font::width, text, kept, width);
     }
 
     static ShortText of(ToIntFunction<String> measure, String text, String kept, int width) {

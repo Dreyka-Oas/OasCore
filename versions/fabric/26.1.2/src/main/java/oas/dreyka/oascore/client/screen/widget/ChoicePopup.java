@@ -15,12 +15,14 @@ public final class ChoicePopup {
     private static final int HOVER = 0x40FFFFFF;
     private static final int TEXT = 0xFFFFFFFF;
     private static final int SELECTED_TEXT = 0xFFFFD36B;
+    private static final int TEXT_MARGIN = 6;
 
     private final AbstractWidget anchor;
     private final List<Component> names;
     private final int selected;
     private final IntConsumer onPick;
     private int highlighted;
+    private List<ShortText> labels = List.of();
 
     public ChoicePopup(AbstractWidget anchor, List<Component> names, int selected, IntConsumer onPick) {
         this.anchor = anchor;
@@ -46,14 +48,26 @@ public final class ChoicePopup {
         graphics.outline(anchor.getX(), top, anchor.getWidth(), bottom - top, BORDER);
         int hovered = indexAt(mouseX, mouseY);
         int lit = hovered >= 0 ? hovered : highlighted;
+        List<ShortText> shown = labels(font);
         for (int index = 0; index < names.size(); index++) {
             int itemTop = top + index * ITEM_HEIGHT;
             if (index == lit) {
                 graphics.fill(anchor.getX() + 1, itemTop, anchor.getRight() - 1, itemTop + ITEM_HEIGHT, HOVER);
             }
             int color = index == selected ? SELECTED_TEXT : TEXT;
-            graphics.text(font, names.get(index), anchor.getX() + 6, itemTop + 3, color);
+            graphics.text(font, shown.get(index).shown(), anchor.getX() + TEXT_MARGIN, itemTop + 3, color);
         }
+        if (hovered >= 0) {
+            shown.get(hovered).tooltip(graphics, font, mouseX, mouseY);
+        }
+    }
+
+    private List<ShortText> labels(Font font) {
+        if (labels.isEmpty()) {
+            int width = anchor.getWidth() - 2 * TEXT_MARGIN;
+            labels = names.stream().map(name -> ShortText.of(font, name.getString(), width)).toList();
+        }
+        return labels;
     }
 
     public void click(double mouseX, double mouseY) {
@@ -64,9 +78,13 @@ public final class ChoicePopup {
     }
 
     private int top() {
-        int height = names.size() * ITEM_HEIGHT;
         int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-        return anchor.getBottom() + height <= screenHeight ? anchor.getBottom() : anchor.getY() - height;
+        return top(anchor.getY(), anchor.getBottom(), names.size() * ITEM_HEIGHT, screenHeight);
+    }
+
+    static int top(int anchorTop, int anchorBottom, int height, int screenHeight) {
+        int top = anchorBottom + height <= screenHeight ? anchorBottom : anchorTop - height;
+        return Math.clamp(top, 0, Math.max(0, screenHeight - height));
     }
 
     private int indexAt(double mouseX, double mouseY) {

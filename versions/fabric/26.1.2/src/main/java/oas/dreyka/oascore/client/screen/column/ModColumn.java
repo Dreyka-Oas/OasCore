@@ -38,7 +38,7 @@ public final class ModColumn extends ObjectSelectionList<ColumnItem> {
     public void showMods(ScreenModel model, String selectedMod) {
         List<ColumnItem> items = new ArrayList<>();
         for (String modId : model.modIds()) {
-            items.add(new ModItem(modId, model.modName(modId), onMod));
+            items.add(new ModItem(modId, model.modName(modId), "", onMod));
             if (modId.equals(selectedMod) && width >= WIDTH) {
                 categories(model, modId).forEach((category, title) ->
                     items.add(new CategoryItem(modId, category, title, onCategory)));
@@ -50,8 +50,8 @@ public final class ModColumn extends ObjectSelectionList<ColumnItem> {
 
     public void showMatches(ScreenModel model, Map<String, List<OptionSchema>> found) {
         replaceEntries(found.entrySet().stream()
-            .<ColumnItem>map(entry -> new ModItem(entry.getKey(),
-                model.modName(entry.getKey()) + " (" + entry.getValue().size() + ")", onMod))
+            .<ColumnItem>map(entry -> new ModItem(entry.getKey(), model.modName(entry.getKey()),
+                " (" + entry.getValue().size() + ")", onMod))
             .toList());
     }
 

@@ -5,18 +5,24 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.widget.ShortText;
 
 final class ModItem extends ColumnItem {
     private static final int NAME_COLOR = 0xFFFFFFFF;
+    private static final int LEAST_TEXT_WIDTH = 24;
 
     private final String modId;
-    private final String label;
+    private final String name;
+    private final String count;
     private final Consumer<String> onMod;
+    private ShortText label;
 
-    ModItem(String modId, String label, Consumer<String> onMod) {
+    ModItem(String modId, String name, String count, Consumer<String> onMod) {
         this.modId = modId;
-        this.label = label;
+        this.name = name;
+        this.count = count;
         this.onMod = onMod;
+        this.label = ShortText.whole(name + count);
     }
 
     @Override
@@ -30,16 +36,27 @@ final class ModItem extends ColumnItem {
     }
 
     @Override
+    public void setWidth(int width) {
+        super.setWidth(width);
+        Font font = Minecraft.getInstance().font;
+        int textWidth = getContentWidth() - ModIcons.SIZE - 4;
+        label = textWidth < LEAST_TEXT_WIDTH
+            ? ShortText.hidden(name + count)
+            : ShortText.of(font, name, count, textWidth);
+    }
+
+    @Override
     public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
         Font font = Minecraft.getInstance().font;
         ModIcons.draw(graphics, modId, getContentX(), getContentYMiddle() - ModIcons.SIZE / 2);
-        int textX = getContentX() + ModIcons.SIZE + 4;
-        String shown = font.plainSubstrByWidth(label, getContentRight() - textX);
-        graphics.text(font, shown, textX, getContentYMiddle() - 4, NAME_COLOR);
+        graphics.text(font, label.shown(), getContentX() + ModIcons.SIZE + 4, getContentYMiddle() - 4, NAME_COLOR);
+        if (hovered) {
+            label.tooltip(graphics, font, mouseX, mouseY);
+        }
     }
 
     @Override
     public Component getNarration() {
-        return Component.literal(label);
+        return Component.literal(name + count);
     }
 }
