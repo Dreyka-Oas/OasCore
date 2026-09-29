@@ -2,13 +2,6 @@ package oas.dreyka.oascore.config.io;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
-import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -30,8 +23,6 @@ import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
 
 public final class ConfigFileReader {
-    private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
-
     private ConfigFileReader() {
     }
 
@@ -42,24 +33,15 @@ public final class ConfigFileReader {
         List<LoadReport.Problem> decoding = new ArrayList<>();
         Map<String, JsonElement> values;
         try {
-            JsonElement root = JsonParser.parseString(decode(Files.readAllBytes(file), decoding));
+            JsonElement root = JsonFile.parse(file, decoding);
             if (!root.isJsonObject()) {
                 return unreadable(file, "it does not hold a JSON object");
             }
             values = flatten(root.getAsJsonObject());
-        } catch (IOException | JsonParseException e) {
-            return unreadable(file, String.valueOf(e.getMessage()));
+        } catch (JsonFile.Unreadable e) {
+            return unreadable(file, e.getMessage());
         }
         return readValues(file, values, settings, side, decoding);
-    }
-
-    private static String decode(byte[] bytes, List<LoadReport.Problem> decoding) {
-        try {
-            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
-        } catch (CharacterCodingException e) {
-            decoding.add(new LoadReport.Problem(LoadReport.Kind.READ_AS_WINDOWS_1252, "", ""));
-            return new String(bytes, WINDOWS_1252);
-        }
     }
 
     private static Outcome readValues(Path file, Map<String, JsonElement> values, ModSettings settings, Side side,

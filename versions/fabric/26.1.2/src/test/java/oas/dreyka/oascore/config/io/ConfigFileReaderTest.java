@@ -1,6 +1,8 @@
 package oas.dreyka.oascore.config.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -117,6 +119,13 @@ class ConfigFileReaderTest {
         Outcome outcome = read("{\"general\": {\"sleepDistance\": null, \"enabled\": true}}");
         assertEquals(Map.of("enabled", true), values(outcome));
         assertEquals(List.of("WRONG_TYPE sleepDistance a whole number"), problems(outcome));
+    }
+
+    @Test
+    void aMissingCommaIsToldByLineAndColumnInPlainWords() throws IOException {
+        String detail = read("{\n  \"general\": {\n    \"enabled\": true\n    \"sleepDistance\": 100\n  }\n}").report().problems().getFirst().detail();
+        assertTrue(detail.matches("it is not valid JSON near line 4, column \\d+.*"), detail);
+        assertFalse(detail.contains("Exception") || detail.contains("http") || detail.contains("$"), detail);
     }
 
     private Outcome read(String json) throws IOException {

@@ -14,7 +14,6 @@ import oas.dreyka.oascore.config.io.ConfigFileReader;
 import oas.dreyka.oascore.config.io.ConfigFileWriter;
 import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.config.io.ExplanationWriter;
-import oas.dreyka.oascore.config.io.LegacyConfig;
 import oas.dreyka.oascore.config.io.LoadReport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,7 +63,7 @@ public final class ConfigLoad {
         } else {
             save.save(paths, settings, side);
         }
-        problems.forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
+        ProblemLog.warn(file, problems);
         return new LoadReport(file, problems);
     }
 
@@ -72,7 +71,7 @@ public final class ConfigLoad {
         Path file = paths.file(side);
         ConfigFileReader.Outcome outcome = ConfigFileReader.read(file, settings, side);
         if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {
-            outcome.report().problems().forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
+            ProblemLog.warn(file, outcome.report().problems());
             save.rememberBroken(file);
             return Reload.BROKEN;
         }
@@ -83,7 +82,7 @@ public final class ConfigLoad {
         for (ConfigFileReader.Found<?> found : outcome.found()) {
             changed |= found.store();
         }
-        outcome.report().problems().forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
+        ProblemLog.warn(file, outcome.report().problems());
         if (outcome.report().hasProblems() || outcome.found().size() < settings.settings(side).size()) {
             save.save(paths, settings, side);
         }

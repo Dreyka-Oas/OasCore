@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.config.io;
+package oas.dreyka.oascore.config.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -11,6 +11,8 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.config.io.ConfigPaths;
+import oas.dreyka.oascore.config.io.LoadReport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

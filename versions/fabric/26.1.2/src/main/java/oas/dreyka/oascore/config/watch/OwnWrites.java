@@ -11,23 +11,24 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class OwnWrites {
-    private final Map<Path, String> hashes = new ConcurrentHashMap<>();
+    private final Map<Path, Written> written = new ConcurrentHashMap<>();
 
     public void remember(Path file, String content) {
-        hashes.put(key(file), hash(content.getBytes(StandardCharsets.UTF_8)));
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        written.put(key(file), new Written(bytes.length, hash(bytes)));
     }
 
     public void forget(Path file) {
-        hashes.remove(key(file));
+        written.remove(key(file));
     }
 
     public boolean isOwn(Path file) {
-        String expected = hashes.get(key(file));
+        Written expected = written.get(key(file));
         if (expected == null) {
             return false;
         }
         try {
-            return expected.equals(hash(Files.readAllBytes(file)));
+            return Files.size(file) == expected.size() && expected.hash().equals(hash(Files.readAllBytes(file)));
         } catch (IOException e) {
             return false;
         }
@@ -43,5 +44,8 @@ public final class OwnWrites {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("this Java has no SHA-256", e);
         }
+    }
+
+    private record Written(long size, String hash) {
     }
 }
