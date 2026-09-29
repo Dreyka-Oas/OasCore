@@ -1,0 +1,25 @@
+package oas.dreyka.oascore.api;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import oas.dreyka.oascore.api.option.IntOption;
+import org.junit.jupiter.api.Test;
+
+class OasConfigWithoutGameTest {
+    @Test
+    void settingsAreDeclaredAndReadWithoutAGame() {
+        IntOption count = OasConfig.define("nogame").rules("general").integer("count", 7, 1, 10);
+        assertEquals(7, count.get());
+    }
+
+    @Test
+    void registeringNeedsALaunchedGameAndLeavesDefineWorking() {
+        OasOptions options = OasConfig.define("nogameregister");
+        options.rules("general").bool("enabled", true);
+        IllegalStateException refused = assertThrows(IllegalStateException.class, () -> OasConfig.register(options));
+        assertEquals("OasConfig.register needs a launched game, declaring and reading settings does not",
+            refused.getMessage());
+        assertEquals("nogamelater", OasConfig.define("nogamelater").modId());
+    }
+}

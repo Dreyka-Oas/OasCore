@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.config;
+package oas.dreyka.oascore.config.storage;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +12,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.boot.text.LangFile;
+import oas.dreyka.oascore.config.ModSettings;
+import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.io.ConfigBackup;
 import oas.dreyka.oascore.config.io.ConfigFileReader;
 import oas.dreyka.oascore.config.io.ConfigFileWriter;

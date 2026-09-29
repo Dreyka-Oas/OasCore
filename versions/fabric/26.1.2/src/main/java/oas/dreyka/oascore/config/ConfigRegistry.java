@@ -10,13 +10,14 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.config.io.LoadReport;
+import oas.dreyka.oascore.config.storage.ConfigHome;
+import oas.dreyka.oascore.config.storage.ConfigLoad;
 import oas.dreyka.oascore.config.watch.BrokenFile;
 import oas.dreyka.oascore.config.watch.HandEdits;
 import oas.dreyka.oascore.config.watch.OwnWrites;
@@ -24,8 +25,7 @@ import oas.dreyka.oascore.config.watch.OwnWrites;
 public final class ConfigRegistry implements AutoCloseable {
     private static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_-]{1,63}");
 
-    private final Path oasRoot;
-    private final boolean client;
+    private final Supplier<ConfigHome> homeLookup;
     private final OwnWrites ownWrites = new OwnWrites();
     private final HandEdits handEdits = new HandEdits(ownWrites);
     private final ConfigEvents events = new ConfigEvents();
@@ -33,10 +33,14 @@ public final class ConfigRegistry implements AutoCloseable {
     private final Map<String, ModSettings> defined = new ConcurrentHashMap<>();
     private final Map<String, LoadReport> rulesReports = new ConcurrentHashMap<>();
     private final List<String> registered = new CopyOnWriteArrayList<>();
+    private volatile ConfigHome home;
 
     public ConfigRegistry(Path oasRoot, boolean client, Clock clock, ModTexts texts) {
-        this.oasRoot = oasRoot;
-        this.client = client;
+        this(() -> new ConfigHome(oasRoot, client), clock, texts);
+    }
+
+    private ConfigRegistry(Supplier<ConfigHome> homeLookup, Clock clock, ModTexts texts) {
+        this.homeLookup = homeLookup;
         this.load = new ConfigLoad(clock, ownWrites, texts);
     }
 
@@ -60,12 +64,15 @@ public final class ConfigRegistry implements AutoCloseable {
         if (settings == null || registered.contains(modId)) {
             throw new IllegalStateException(modId + " must be defined once, then registered once");
         }
+        if (home == null) {
+            home = homeLookup.get();
+        }
         settings.checkFormerKeys();
         settings.seal();
-        ConfigPaths paths = ConfigPaths.of(oasRoot, modId);
+        ConfigPaths paths = ConfigPaths.of(home.oasRoot(), modId);
         List<Side> sides = Arrays.stream(Side.values())
             .filter(settings::hasSide)
-            .filter(side -> client || side == Side.RULES)
+            .filter(side -> home.client() || side == Side.RULES)
             .toList();
         for (Side side : sides) {
             LoadReport report = load.load(paths, settings, side);
@@ -101,7 +108,7 @@ public final class ConfigRegistry implements AutoCloseable {
         }
         EditOutcome outcome = setting.get().submit(text);
         if (outcome.isAccepted()) {
-            load.save(ConfigPaths.of(oasRoot, modId), settings.get(), side);
+            load.save(ConfigPaths.of(home.oasRoot(), modId), settings.get(), side);
             if (side == Side.RULES) {
                 events.rulesChanged(settings.get());
             }
@@ -132,10 +139,7 @@ public final class ConfigRegistry implements AutoCloseable {
     }
 
     private static final class Global {
-        private static final ConfigRegistry REGISTRY = new ConfigRegistry(
-            FabricLoader.getInstance().getConfigDir().resolve("oas"),
-            FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT,
-            Clock.systemDefaultZone(),
-            ModTexts.fromLoader());
+        private static final ConfigRegistry REGISTRY =
+            new ConfigRegistry(ConfigHome::fromLoader, Clock.systemDefaultZone(), ModTexts.fromLoader());
     }
 }
