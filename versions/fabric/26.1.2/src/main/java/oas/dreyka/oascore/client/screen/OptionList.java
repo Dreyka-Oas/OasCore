@@ -14,6 +14,7 @@ import oas.dreyka.oascore.client.screen.row.ListRow;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.row.SliderRow;
 import oas.dreyka.oascore.client.screen.row.ToggleRow;
+import oas.dreyka.oascore.client.screen.widget.SliderScale;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class OptionList extends ContainerObjectSelectionList<ListRow> {
@@ -78,7 +79,7 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
             case BOOL -> new ToggleRow(host, modId, option);
             case CHOICE -> new ChoiceRow(host, modId, option);
             case TEXT -> new FieldRow(host, modId, option);
-            case INTEGER, DECIMAL -> option.bounded()
+            case INTEGER, DECIMAL -> SliderScale.fits(option)
                 ? new SliderRow(host, modId, option)
                 : new FieldRow(host, modId, option);
         };
