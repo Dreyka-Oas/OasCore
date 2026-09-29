@@ -15,6 +15,8 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.watch.BrokenFile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,12 +67,18 @@ class ConfigRegistryWatchTest {
     @Test
     void aHandEditNeedingRepairIsAppliedOnceThenSaved() throws Exception {
         BlockingQueue<String> announced = new LinkedBlockingQueue<>();
+        AtomicInteger reloads = new AtomicInteger();
+        registry.useExecutor(Side.RULES, reload -> {
+            reloads.incrementAndGet();
+            reload.run();
+        });
         registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
         Files.writeString(rulesPath(), Files.readString(rulesPath()).replace("\"sleepDistance\": 48", "\"sleepDistance\": 999"));
         assertEquals("demo", announced.poll(5, TimeUnit.SECONDS));
         assertEquals(256, demo.sleepDistance.get());
         assertTrue(Files.readString(rulesPath()).contains("\"sleepDistance\": 256"));
         assertNull(announced.poll(1, TimeUnit.SECONDS));
+        assertEquals(1, reloads.get());
     }
 
     @Test

@@ -50,7 +50,6 @@ class ConfigWatcherTest {
         })) {
             watcher.watch(folder);
             Files.writeString(folder.resolve("first.json"), "{}");
-            Thread.sleep(300);
             Files.writeString(folder.resolve("second.json"), "{}");
             assertEquals(folder.resolve("second.json"), afterError.poll(5, TimeUnit.SECONDS));
         }
