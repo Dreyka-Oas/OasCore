@@ -12,29 +12,53 @@ import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 
 public final class RemoteRules {
-    private RemoteRules() {
+    private final ConfigRegistry registry;
+    private final Executor listeners;
+    private boolean connected;
+
+    public RemoteRules(ConfigRegistry registry, Executor listeners) {
+        this.registry = registry;
+        this.listeners = listeners;
     }
 
-    public static void apply(ConfigRegistry registry, RuleValuesPayload payload) {
-        registry.find(payload.modId()).ifPresent(settings -> payload.values().forEach((key, text) ->
-            settings.find(key)
-                .filter(setting -> setting.side() == Side.RULES)
-                .ifPresent(setting -> useServerValue(setting, text))));
+    public void connect() {
+        forgetServer(true);
     }
 
-    public static void clear(ConfigRegistry registry, Executor listeners) {
+    public void disconnect() {
+        forgetServer(false);
+    }
+
+    public void apply(RuleValuesPayload payload) {
         List<Slot<?>> changed = new ArrayList<>();
-        registry.registered().forEach(settings -> settings.settings(Side.RULES).forEach(setting -> {
-            if (forgetServerValue(setting.slot())) {
-                changed.add(setting.slot());
+        synchronized (this) {
+            if (!connected) {
+                return;
             }
-        }));
+            registry.find(payload.modId()).ifPresent(settings -> payload.values().forEach((key, text) ->
+                settings.find(key)
+                    .filter(setting -> setting.side() == Side.RULES)
+                    .ifPresent(setting -> useServerValue(setting, text, changed))));
+        }
+        changed.forEach(Slot::notifyListeners);
+    }
+
+    private void forgetServer(boolean connectedAfter) {
+        List<Slot<?>> changed = new ArrayList<>();
+        synchronized (this) {
+            registry.registered().forEach(settings -> settings.settings(Side.RULES).forEach(setting -> {
+                if (forgetServerValue(setting.slot())) {
+                    changed.add(setting.slot());
+                }
+            }));
+            connected = connectedAfter;
+        }
         if (!changed.isEmpty()) {
             listeners.execute(() -> changed.forEach(Slot::notifyListeners));
         }
     }
 
-    private static <T> void useServerValue(Setting<T> setting, String text) {
+    private static <T> void useServerValue(Setting<T> setting, String text, List<Slot<?>> changed) {
         Option<T> option = setting.option();
         Parsed<T> parsed = option.parse(text);
         if (!parsed.isAccepted()) {
@@ -44,7 +68,7 @@ public final class RemoteRules {
         T before = setting.slot().current();
         setting.slot().setRemote(value);
         if (!before.equals(value)) {
-            setting.slot().notifyListeners();
+            changed.add(setting.slot());
         }
     }
 

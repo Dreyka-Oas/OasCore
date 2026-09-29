@@ -16,9 +16,10 @@ public final class ClientSync {
     }
 
     public static void register(ConfigRegistry registry) {
+        RemoteRules rules = new RemoteRules(registry, NOTICES);
         ClientPlayNetworking.registerGlobalReceiver(RuleValuesPayload.TYPE, (payload, context) -> {
             if (!context.client().hasSingleplayerServer()) {
-                RemoteRules.apply(registry, payload);
+                rules.apply(payload);
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(RulesSchemaPayload.TYPE, (payload, context) -> {
@@ -27,14 +28,15 @@ public final class ClientSync {
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(EditResultPayload.TYPE, (payload, context) -> EDITOR.complete(payload));
-        ClientPlayConnectionEvents.INIT.register((handler, client) -> forgetServer(registry));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> forgetServer(registry));
+        ClientPlayConnectionEvents.INIT.register((handler, client) -> {
+            EDITOR.clear();
+            rules.connect();
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            EDITOR.clear();
+            rules.disconnect();
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> NOTICES.drain());
-    }
-
-    private static void forgetServer(ConfigRegistry registry) {
-        EDITOR.clear();
-        RemoteRules.clear(registry, NOTICES);
     }
 
     public static SettingEditor editor() {
