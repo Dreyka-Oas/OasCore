@@ -9,5 +9,5 @@
   },
   "jars": [{ "file": "META-INF/jars/${oascoreJar}" }],
   "depends": { "oascore": "*" },
-  "recommends": { "oascore_fixture_api": ">=2.0.0" }
+  "recommends": { "geckolib": ">=5.0.0" }
 }

@@ -10,5 +10,5 @@
   "mixins": ["oascore_fixture_nested.mixins.json"],
   "jars": [{ "file": "META-INF/jars/${oascoreJar}" }],
   "depends": { "oascore": "*" },
-  "recommends": { "oascore_fixture_api": ">=1.5.0" }
+  "recommends": { "geckolib": ">=4.0.0" }
 }
