@@ -31,11 +31,11 @@ public final class ClientSync {
         });
         ClientPlayNetworking.registerGlobalReceiver(EditResultPayload.TYPE, (payload, context) -> EDITOR.complete(payload));
         ClientPlayConnectionEvents.INIT.register((handler, client) -> {
-            EDITOR.clear();
+            EDITOR.connect(handler);
             rules.connect(handler);
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            EDITOR.clear();
+            EDITOR.disconnect(handler);
             rules.disconnect(handler);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());

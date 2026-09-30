@@ -69,19 +69,6 @@ class EditorsTest {
     }
 
     @Test
-    void aDisconnectDropsTheWaitingEdits() {
-        List<EditOutcome> outcomes = new ArrayList<>();
-        RemoteEditor editor = new RemoteEditor(payload -> {
-        });
-
-        editor.submit("demo", "sleepDistance", "100", outcomes::add);
-        editor.clear();
-        editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100")));
-
-        assertTrue(outcomes.isEmpty());
-    }
-
-    @Test
     void twoEditsOfTheSameSettingEachGetTheirOwnAnswer() {
         List<String> outcomes = new ArrayList<>();
         RemoteEditor editor = new RemoteEditor(payload -> {

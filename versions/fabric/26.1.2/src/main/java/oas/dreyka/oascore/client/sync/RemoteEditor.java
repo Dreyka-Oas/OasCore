@@ -18,6 +18,7 @@ public final class RemoteEditor implements SettingEditor {
 
     private final Consumer<EditRulePayload> sender;
     private final Map<String, Queue<Consumer<EditOutcome>>> waiting = new ConcurrentHashMap<>();
+    private Object connection;
 
     public RemoteEditor(Consumer<EditRulePayload> sender) {
         this.sender = sender;
@@ -55,7 +56,16 @@ public final class RemoteEditor implements SettingEditor {
         }
     }
 
-    public void clear() {
+    public synchronized void connect(Object connection) {
         waiting.clear();
+        this.connection = connection;
+    }
+
+    public synchronized void disconnect(Object connection) {
+        if (this.connection != connection) {
+            return;
+        }
+        waiting.clear();
+        this.connection = null;
     }
 }
