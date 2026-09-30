@@ -8,5 +8,5 @@
     "main": [{ "adapter": "oas", "value": "oas.dreyka.oascore.fixture.javaneed.FixtureJava" }]
   },
   "depends": { "oascore": "*" },
-  "recommends": { "java": ">=28" }
+  "recommends": { "java": ">=${javaAboveFloor}" }
 }

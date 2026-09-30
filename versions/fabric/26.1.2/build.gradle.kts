@@ -61,6 +61,7 @@ tasks.processResources {
 
 tasks.test {
     javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+    systemProperty("oascore.javaRelease", javaRelease)
     useJUnitPlatform()
     testLogging.events("failed")
 }

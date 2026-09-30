@@ -43,13 +43,18 @@ fun apiJar(taskName: String, apiVersion: String) = tasks.register<Jar>(taskName)
     }
 }
 
+val javaAboveFloor = javaRelease + 1
+
 fun consumerJar(taskName: String, fixture: String) = tasks.register<Jar>(taskName) {
+    inputs.property("javaAboveFloor", javaAboveFloor)
     archiveBaseName.set("oascore-fixture-$fixture")
     archiveVersion.set("1.0.0")
     from(consumer.output.classesDirs) {
         include("oas/dreyka/oascore/fixture/$fixture/**")
     }
-    from("src/consumer/mods/$fixture")
+    from("src/consumer/mods/$fixture") {
+        expand("javaAboveFloor" to javaAboveFloor)
+    }
 }
 
 val fixtureJars = listOf(
