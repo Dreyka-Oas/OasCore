@@ -1,0 +1,104 @@
+package oas.dreyka.oascore.gametest;
+
+import java.util.List;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.ConfigScreen;
+import oas.dreyka.oascore.client.screen.OptionList;
+import oas.dreyka.oascore.client.screen.ScreenLayout;
+import oas.dreyka.oascore.client.screen.column.ModColumn;
+import oas.dreyka.oascore.client.screen.model.ScreenModel;
+import oas.dreyka.oascore.client.screen.row.OptionRow;
+import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import org.lwjgl.glfw.GLFW;
+
+public final class ScreenSteps {
+    private ScreenSteps() {
+    }
+
+    public static void await(ClientGameTestContext context, String what, Predicate<Minecraft> done) {
+        try {
+            context.waitFor(done);
+        } catch (AssertionError timedOut) {
+            throw new AssertionError("Timed out waiting until " + what, timedOut);
+        }
+    }
+
+    public static void check(boolean holds, String what) {
+        if (!holds) {
+            throw new AssertionError("Expected " + what);
+        }
+    }
+
+    public static OptionRow readyRow(ClientGameTestContext context, ConfigScreen screen, String key) {
+        await(context, key + " shows with the server's rules", client -> client.screen == screen
+            && screen.model().state() == ScreenModel.State.SERVER && screen.row(DemoOptions.MOD_ID, key).isPresent());
+        return context.computeOnClient(client -> screen.row(DemoOptions.MOD_ID, key).orElseThrow());
+    }
+
+    public static void focus(ClientGameTestContext context, ConfigScreen screen, OptionRow row,
+                             GuiEventListener control) {
+        context.runOnClient(client -> ComponentPath.path(screen,
+            ComponentPath.path(list(screen), ComponentPath.path(row, ComponentPath.leaf(control)))).applyFocus(true));
+    }
+
+    public static void refuse(ClientGameTestContext context, ConfigScreen screen, String key, String text) {
+        OptionRow row = readyRow(context, screen, key);
+        CommitBox box = row.valueBox().orElseThrow();
+        focus(context, screen, row, box);
+        context.runOnClient(client -> box.setValue(""));
+        context.getInput().typeChars(text);
+        context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+        await(context, "the server refuses " + text + " for " + key, client -> screen.showsRefusal());
+        context.runOnClient(client -> {
+            check(box.isRefused(), "the box of " + key + " marked refused");
+            Component reason = Component.translatable("oascore.refusal.out_of_bounds", "8", "256");
+            Component name = Component.translatable(DemoOptions.MOD_ID + ".config." + key);
+            String line = Component.translatable("oascore.refusal.line", "OasCore Demo", name, reason).getString();
+            check(screen.statusText().equals(line), "the status line to read " + line + ", not " + screen.statusText());
+        });
+    }
+
+    public static List<String> shownKeys(ConfigScreen screen) {
+        return list(screen).children().stream()
+            .filter(OptionRow.class::isInstance)
+            .map(row -> ((OptionRow) row).key())
+            .toList();
+    }
+
+    public static void checkNothingOverlaps(ClientGameTestContext context, ConfigScreen screen) {
+        context.runOnClient(client -> {
+            OptionList list = list(screen);
+            screen.children().stream().filter(ModColumn.class::isInstance).map(ModColumn.class::cast).forEach(column ->
+                check(column.getRight() <= list.getX(), "the mod column to end before the list"));
+            list.children().stream()
+                .filter(OptionRow.class::isInstance)
+                .map(OptionRow.class::cast)
+                .filter(row -> row.getY() >= list.getY() && row.getY() + row.getHeight() <= list.getBottom())
+                .forEach(row -> row.children().forEach(control -> checkPlaced(row, (AbstractWidget) control)));
+        });
+    }
+
+    public static OptionList list(ConfigScreen screen) {
+        return screen.children().stream()
+            .filter(OptionList.class::isInstance)
+            .map(OptionList.class::cast)
+            .findFirst()
+            .orElseThrow();
+    }
+
+    private static void checkPlaced(OptionRow row, AbstractWidget control) {
+        String where = row.key() + " at " + control.getX() + "," + control.getY();
+        check(control.getX() >= row.getContentX() && control.getRight() <= row.getContentRight(),
+            "the control of " + where + " inside its row");
+        boolean clearOfName = ScreenLayout.stacks(row.getContentWidth())
+            ? control.getY() >= row.getContentY() + Minecraft.getInstance().font.lineHeight
+            : control.getX() >= row.getContentX() + ScreenLayout.nameWidth(row.getContentWidth());
+        check(clearOfName, "the control of " + where + " clear of the setting name");
+    }
+}

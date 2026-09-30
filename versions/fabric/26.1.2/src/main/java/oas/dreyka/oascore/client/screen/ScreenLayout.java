@@ -7,6 +7,8 @@ public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) 
     public static final int CONTROLS_WIDTH = OptionRow.CONTROL_WIDTH + 24;
     public static final int NAME_GAP = 8;
     public static final int NAME_FLOOR = 90;
+    static final int TOP = 48;
+    private static final int BOTTOM = 52;
     private static final int LIST_MARGIN = 24;
 
     public static ScreenLayout of(int screenWidth) {
@@ -37,6 +39,10 @@ public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) 
 
     public int rowHeight() {
         return stacked() ? OptionList.STACKED_ROW_HEIGHT : OptionList.ROW_HEIGHT;
+    }
+
+    int listHeight(int screenHeight) {
+        return screenHeight - TOP - BOTTOM;
     }
 
     int listX() {

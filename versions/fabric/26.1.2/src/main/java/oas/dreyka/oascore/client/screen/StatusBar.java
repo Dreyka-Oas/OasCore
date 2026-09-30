@@ -46,7 +46,16 @@ final class StatusBar {
         return refusal.isPresent();
     }
 
-    void update() {
+    void tick() {
+        content.tick();
+        update();
+    }
+
+    String text() {
+        return shown.full();
+    }
+
+    private void update() {
         StatusLine status = content.status(refusal.isPresent(), nothingShown);
         shown = text.get(new Shown(status, refusal, width - 2 * MARGIN));
         shownWidth = Minecraft.getInstance().font.width(shown.shown());

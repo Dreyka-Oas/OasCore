@@ -12,6 +12,7 @@ public final class CommitBox extends EditBox {
 
     private final Consumer<String> commit;
     private final SentValue sent = new SentValue();
+    private boolean refused;
 
     public CommitBox(Component name, int width, int maxLength, Consumer<String> commit) {
         super(Minecraft.getInstance().font, width, 20, name);
@@ -27,7 +28,12 @@ public final class CommitBox extends EditBox {
     }
 
     public void markRefused(boolean refused) {
+        this.refused = refused;
         setTextColor(refused ? REFUSED_COLOR : NORMAL_COLOR);
+    }
+
+    public boolean isRefused() {
+        return refused;
     }
 
     @Override

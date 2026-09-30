@@ -53,6 +53,10 @@ public final class ShortText {
         return shown;
     }
 
+    public String full() {
+        return full;
+    }
+
     public boolean isCut() {
         return !shown.equals(full);
     }

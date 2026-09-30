@@ -10,6 +10,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.CommonColors;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ModelSource;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
@@ -21,9 +22,6 @@ import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 
 public final class ConfigScreen extends Screen implements RowHost, SchemaReceiver {
-    private static final int TOP = 48;
-    private static final int BOTTOM = 52;
-    private static final int TITLE_COLOR = 0xFFFFFFFF;
     private static final Component SEARCH_HINT = Component.translatable("oascore.screen.search");
 
     private final Screen parent;
@@ -49,11 +47,10 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
         search.setResponder(text -> refresh());
         ScreenLayout layout = ScreenLayout.of(width);
         column = addRenderableWidget(new ModColumn(minecraft, layout.columnWidth(), this::selectMod, this::scrollTo));
-        column.updateSizeAndPosition(layout.columnWidth(), height - TOP - BOTTOM, 8, TOP);
+        column.updateSizeAndPosition(layout.columnWidth(), layout.listHeight(height), 8, ScreenLayout.TOP);
         list = addRenderableWidget(new OptionList(minecraft, this, layout.rowHeight()));
-        list.updateSizeAndPosition(layout.listWidth(), height - TOP - BOTTOM, layout.listX(), TOP);
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-            .bounds(width / 2 - 100, height - 26, 200, 20).build());
+        list.updateSizeAndPosition(layout.listWidth(), layout.listHeight(height), layout.listX(), ScreenLayout.TOP);
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, done -> onClose()).bounds(width / 2 - 100, height - 26, 200, 20).build());
         refresh();
     }
 
@@ -68,15 +65,14 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     @Override
     public void tick() {
-        content.tick();
-        status.update();
+        status.tick();
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         int pointerX = popups.isOpen() ? -1 : mouseX;
         super.extractRenderState(graphics, pointerX, mouseY, a);
-        graphics.centeredText(font, title, width / 2, 8, TITLE_COLOR);
+        graphics.centeredText(font, title, width / 2, 8, CommonColors.WHITE);
         status.extract(graphics, font, height - 42, pointerX, mouseY);
         popups.extract(graphics, font, mouseX, mouseY);
     }
@@ -129,6 +125,10 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     public boolean showsRefusal() {
         return status.showsRefusal();
+    }
+
+    public String statusText() {
+        return status.text();
     }
 
     public Optional<OptionRow> row(String modId, String key) {

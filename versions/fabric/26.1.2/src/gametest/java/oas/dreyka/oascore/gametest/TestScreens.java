@@ -26,15 +26,18 @@ public final class TestScreens {
     public static ConfigScreen openSettings(ClientGameTestContext context, String modId) {
         context.getInput().setCursorPos(0, 0);
         context.setScreen(() -> new ConfigScreen(null, modId));
-        context.waitFor(client -> client.screen instanceof ConfigScreen screen
-            && screen.model().state() != ScreenModel.State.WAITING);
+        ScreenSteps.await(context, "the settings screen has the server's answer", client ->
+            client.screen instanceof ConfigScreen screen && screen.model().state() != ScreenModel.State.WAITING);
         return context.computeOnClient(client -> (ConfigScreen) client.screen);
     }
 
     public static void pointAt(ClientGameTestContext context, Vector2i guiPoint) {
         int scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
-        context.getInput().setCursorPos(guiPoint.x() * scale, guiPoint.y() * scale);
-        context.waitTicks(2);
+        double x = guiPoint.x() * scale;
+        double y = guiPoint.y() * scale;
+        context.getInput().setCursorPos(x, y);
+        ScreenSteps.await(context, "the pointer reaches " + guiPoint, client ->
+            client.mouseHandler.xpos() == x && client.mouseHandler.ypos() == y);
     }
 
     public static void clickAt(ClientGameTestContext context, Vector2i guiPoint) {
