@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.config.watch;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,6 +12,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class OwnWrites {
+    private static final int FINGERPRINT_BYTES = 1 << 20;
+
     private final Map<Path, Written> written = new ConcurrentHashMap<>();
 
     public void remember(Path file, String content) {
@@ -31,6 +34,12 @@ public final class OwnWrites {
             return Files.size(file) == expected.size() && expected.hash().equals(hash(Files.readAllBytes(file)));
         } catch (IOException e) {
             return false;
+        }
+    }
+
+    public static String fingerprint(Path file) throws IOException {
+        try (InputStream in = Files.newInputStream(file)) {
+            return Files.size(file) + ":" + hash(in.readNBytes(FINGERPRINT_BYTES));
         }
     }
 

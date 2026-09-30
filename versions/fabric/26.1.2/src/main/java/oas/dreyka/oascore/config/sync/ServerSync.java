@@ -47,5 +47,11 @@ public final class ServerSync {
                 OpsNotice.brokenFile(server, file, texts);
             }
         });
+        registry.events().onProblemsFound((modId, report) -> {
+            MinecraftServer server = running.get();
+            if (server != null) {
+                OpsNotice.problemsFound(server, modId, report, texts);
+            }
+        });
     }
 }

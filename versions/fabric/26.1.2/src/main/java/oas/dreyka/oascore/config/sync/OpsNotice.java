@@ -33,11 +33,24 @@ public final class OpsNotice {
     }
 
     public static void brokenFile(MinecraftServer server, BrokenFile file, ModTexts texts) {
-        if (!file.file().getFileName().toString().equals(ConfigPaths.fileName(file.modId(), Side.RULES))) {
-            return;
+        if (isRules(file.modId(), file.file())) {
+            tellOperators(server, message("oascore.notice.broken_file", texts.name(file.modId()),
+                shownPath(file.modId(), file.file())));
         }
-        Component message = message("oascore.notice.broken_file", texts.name(file.modId()),
-            shownPath(file.modId(), file.file()));
+    }
+
+    public static void problemsFound(MinecraftServer server, String modId, LoadReport report, ModTexts texts) {
+        if (isRules(modId, report.file())) {
+            tellOperators(server, message("oascore.notice.load_problems", texts.name(modId), report.problems().size(),
+                shownPath(modId, report.file())));
+        }
+    }
+
+    private static boolean isRules(String modId, Path file) {
+        return file.getFileName().toString().equals(ConfigPaths.fileName(modId, Side.RULES));
+    }
+
+    private static void tellOperators(MinecraftServer server, Component message) {
         server.getPlayerList().getPlayers().stream()
             .filter(player -> EditPermission.canEdit(server, player))
             .forEach(player -> player.sendSystemMessage(message));

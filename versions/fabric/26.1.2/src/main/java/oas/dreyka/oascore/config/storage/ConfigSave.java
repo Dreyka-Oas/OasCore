@@ -13,6 +13,7 @@ import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.io.ConfigBackup;
 import oas.dreyka.oascore.config.io.ConfigFileWriter;
 import oas.dreyka.oascore.config.io.ConfigPaths;
+import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.watch.OwnWrites;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +25,7 @@ public final class ConfigSave {
     private final OwnWrites ownWrites;
     private final Map<Path, Boolean> held = new ConcurrentHashMap<>();
     private final Set<Path> heldAndWarned = ConcurrentHashMap.newKeySet();
-    private final Set<Path> broken = ConcurrentHashMap.newKeySet();
+    private final Map<Path, String> broken = new ConcurrentHashMap<>();
 
     public ConfigSave(Clock clock, OwnWrites ownWrites) {
         this.clock = clock;
@@ -35,8 +36,14 @@ public final class ConfigSave {
         held.put(file, Files.exists(file, LinkOption.NOFOLLOW_LINKS));
     }
 
-    public void rememberBroken(Path file) {
-        broken.add(file);
+    public boolean rememberBroken(Path file) {
+        String content;
+        try {
+            content = OwnWrites.fingerprint(file);
+        } catch (IOException e) {
+            content = "";
+        }
+        return !content.equals(broken.put(file, content));
     }
 
     public void rememberRead(Path file) {
@@ -51,7 +58,7 @@ public final class ConfigSave {
             LOGGER.info("OasCore writes {} again, the file it left as it was is gone", file.getFileName());
             rememberRead(file);
         }
-        if (broken.contains(file) && !held.containsKey(file)) {
+        if (broken.containsKey(file) && !held.containsKey(file)) {
             moveBrokenAside(paths, file);
         }
         if (held.containsKey(file)) {
@@ -67,6 +74,21 @@ public final class ConfigSave {
             return true;
         } catch (IOException e) {
             LOGGER.error("OasCore could not write {}", file, e);
+            return false;
+        }
+    }
+
+    public boolean keepsWhatIsLeftOut(ConfigPaths paths, LoadReport report) {
+        Path file = report.file();
+        if (!report.leavesEntriesOut()) {
+            return true;
+        }
+        try {
+            ConfigBackup.copyAside(file, paths.backups(), clock).ifPresent(copy ->
+                LOGGER.warn("OasCore copied {} to {} before leaving out what it could not use", file.getFileName(), copy));
+            return true;
+        } catch (IOException e) {
+            LOGGER.error("OasCore could not back up {}", file, e);
             return false;
         }
     }

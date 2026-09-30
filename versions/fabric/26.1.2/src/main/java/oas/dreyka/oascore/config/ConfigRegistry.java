@@ -33,7 +33,6 @@ public final class ConfigRegistry implements AutoCloseable {
     private final ConfigSave save;
     private final ConfigLoad load;
     private final Map<String, ModSettings> defined = new ConcurrentHashMap<>();
-    private final Map<String, LoadReport> rulesReports = new ConcurrentHashMap<>();
     private final List<String> registered = new CopyOnWriteArrayList<>();
     private volatile ConfigHome home;
 
@@ -78,10 +77,7 @@ public final class ConfigRegistry implements AutoCloseable {
             .filter(side -> home.client() || side == Side.RULES)
             .toList();
         for (Side side : sides) {
-            LoadReport report = load.load(paths, settings, side);
-            if (side == Side.RULES) {
-                rulesReports.put(modId, report);
-            }
+            load.load(paths, settings, side);
             handEdits.track(paths.file(side), side, () -> reload(settings, paths, side));
         }
         registered.add(modId);
@@ -100,7 +96,7 @@ public final class ConfigRegistry implements AutoCloseable {
     }
 
     public Optional<LoadReport> lastRulesReport(String modId) {
-        return Optional.ofNullable(rulesReports.get(modId));
+        return load.lastRulesReport(modId);
     }
 
     public EditOutcome edit(String modId, String key, String text, Side side) {
@@ -135,10 +131,13 @@ public final class ConfigRegistry implements AutoCloseable {
     }
 
     private void reload(ModSettings settings, ConfigPaths paths, Side side) {
-        ConfigLoad.Reload result = load.reload(paths, settings, side);
-        if (result == ConfigLoad.Reload.BROKEN) {
+        ConfigLoad.Reloaded result = load.reload(paths, settings, side);
+        if (result.status() == ConfigLoad.Reload.BROKEN) {
             events.brokenFile(new BrokenFile(settings.modId(), paths.file(side)));
-        } else if (result == ConfigLoad.Reload.CHANGED && side == Side.RULES) {
+        } else if (result.status() != ConfigLoad.Reload.STILL_BROKEN && result.report().hasProblems()) {
+            events.problemsFound(settings.modId(), result.report());
+        }
+        if (result.status() == ConfigLoad.Reload.CHANGED && side == Side.RULES) {
             events.rulesChanged(settings);
         }
     }

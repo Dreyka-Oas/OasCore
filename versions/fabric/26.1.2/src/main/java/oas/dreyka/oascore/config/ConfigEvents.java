@@ -2,7 +2,9 @@ package oas.dreyka.oascore.config;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.watch.BrokenFile;
 import oas.dreyka.oascore.config.watch.ListenerFailure;
 import org.slf4j.Logger;
@@ -13,6 +15,7 @@ public final class ConfigEvents {
 
     private final List<Consumer<ModSettings>> rulesChanged = new CopyOnWriteArrayList<>();
     private final List<Consumer<BrokenFile>> brokenFiles = new CopyOnWriteArrayList<>();
+    private final List<BiConsumer<String, LoadReport>> problemsFound = new CopyOnWriteArrayList<>();
 
     public void onRulesChanged(Consumer<ModSettings> listener) {
         rulesChanged.add(listener);
@@ -20,6 +23,10 @@ public final class ConfigEvents {
 
     public void onBrokenFile(Consumer<BrokenFile> listener) {
         brokenFiles.add(listener);
+    }
+
+    public void onProblemsFound(BiConsumer<String, LoadReport> listener) {
+        problemsFound.add(listener);
     }
 
     void rulesChanged(ModSettings settings) {
@@ -44,6 +51,19 @@ public final class ConfigEvents {
                     throw e;
                 }
                 LOGGER.error("Listener for {} broken file failed", file.modId(), e);
+            }
+        }
+    }
+
+    void problemsFound(String modId, LoadReport report) {
+        for (BiConsumer<String, LoadReport> listener : problemsFound) {
+            try {
+                listener.accept(modId, report);
+            } catch (Throwable e) {
+                if (ListenerFailure.endsTheProgram(e)) {
+                    throw e;
+                }
+                LOGGER.error("Listener for {} problems found failed", modId, e);
             }
         }
     }

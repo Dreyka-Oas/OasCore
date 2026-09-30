@@ -5,6 +5,9 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.boot.text.LangFile;
 import oas.dreyka.oascore.config.ModSettings;
@@ -24,6 +27,7 @@ public final class ConfigLoad {
     private final Clock clock;
     private final ConfigSave save;
     private final ModTexts texts;
+    private final Map<String, LoadReport> rulesReports = new ConcurrentHashMap<>();
 
     public ConfigLoad(Clock clock, ConfigSave save, ModTexts texts) {
         this.clock = clock;
@@ -63,7 +67,7 @@ public final class ConfigLoad {
             }
         }
         outcome.found().forEach(ConfigFileReader.Found::store);
-        if (!keptBeforeRewrite(paths, outcome)) {
+        if (!save.keepsWhatIsLeftOut(paths, outcome.report())) {
             hold = true;
         }
         if (hold) {
@@ -72,16 +76,29 @@ public final class ConfigLoad {
             save.save(paths, settings, side);
         }
         ProblemLog.warn(file, problems);
-        return new LoadReport(file, problems);
+        LoadReport report = new LoadReport(file, problems);
+        if (side == Side.RULES) {
+            rulesReports.put(settings.modId(), report);
+        }
+        return report;
     }
 
-    public Reload reload(ConfigPaths paths, ModSettings settings, Side side) {
+    public Optional<LoadReport> lastRulesReport(String modId) {
+        return Optional.ofNullable(rulesReports.get(modId));
+    }
+
+    public Reloaded reload(ConfigPaths paths, ModSettings settings, Side side) {
         Path file = paths.file(side);
         ConfigFileReader.Outcome outcome = ConfigFileReader.read(file, settings, side);
+        LoadReport report = outcome.report();
+        if (side == Side.RULES && report.hasProblems()) {
+            rulesReports.put(settings.modId(), report);
+        } else if (side == Side.RULES) {
+            rulesReports.remove(settings.modId());
+        }
         if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {
-            ProblemLog.warn(file, outcome.report().problems());
-            save.rememberBroken(file);
-            return Reload.BROKEN;
+            ProblemLog.warn(file, report.problems());
+            return new Reloaded(save.rememberBroken(file) ? Reload.BROKEN : Reload.STILL_BROKEN, report);
         }
         if (outcome.status() == ConfigFileReader.Status.READ) {
             save.rememberRead(file);
@@ -92,28 +109,13 @@ public final class ConfigLoad {
         }
         ProblemLog.warn(file, outcome.report().problems());
         if (outcome.report().hasProblems() || outcome.found().size() < settings.settings(side).size()) {
-            if (keptBeforeRewrite(paths, outcome)) {
+            if (save.keepsWhatIsLeftOut(paths, outcome.report())) {
                 save.save(paths, settings, side);
             } else {
                 save.hold(file);
             }
         }
-        return changed ? Reload.CHANGED : Reload.UNCHANGED;
-    }
-
-    private boolean keptBeforeRewrite(ConfigPaths paths, ConfigFileReader.Outcome outcome) {
-        Path file = outcome.report().file();
-        if (!outcome.report().leavesEntriesOut()) {
-            return true;
-        }
-        try {
-            ConfigBackup.copyAside(file, paths.backups(), clock).ifPresent(copy ->
-                LOGGER.warn("OasCore copied {} to {} before leaving out what it could not use", file.getFileName(), copy));
-            return true;
-        } catch (IOException e) {
-            LOGGER.error("OasCore could not back up {}", file, e);
-            return false;
-        }
+        return new Reloaded(changed ? Reload.CHANGED : Reload.UNCHANGED, report);
     }
 
     public void explain(ConfigPaths paths, ModSettings settings, List<Side> sides) {
@@ -130,6 +132,10 @@ public final class ConfigLoad {
     public enum Reload {
         UNCHANGED,
         CHANGED,
-        BROKEN
+        BROKEN,
+        STILL_BROKEN
+    }
+
+    public record Reloaded(Reload status, LoadReport report) {
     }
 }
