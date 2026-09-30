@@ -16,8 +16,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.DemoSettings;
+import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.TestTexts;
 import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.watch.BrokenFile;
@@ -79,6 +81,25 @@ class ConfigReloadTest {
         assertEquals(1, broken.size());
         handEdit("{ broken again");
         assertEquals(2, broken.size());
+    }
+
+    @Test
+    void aBrokenFileRepairedByHandIsNotBackedUpAtTheNextEdit() throws Exception {
+        registry.register("demo");
+        handEdit("{ broken");
+        handEdit("{\"general\": {\"sleepDistance\": 70}}");
+        assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
+        assertTrue(Files.notExists(oasRoot.resolve("demo/backup")));
+    }
+
+    @Test
+    void aBrokenFileThatCannotBeBackedUpIsKeptAndTheEditIsNotSaved() throws Exception {
+        registry.register("demo");
+        Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
+        handEdit("{ broken by hand");
+        assertEquals(EditOutcome.refused("64", Refusal.of(Refusal.Reason.NOT_SAVED)),
+            registry.edit("demo", "sleepDistance", "64", Side.RULES));
+        assertEquals("{ broken by hand", Files.readString(rules()));
     }
 
     private void handEdit(String content) throws Exception {
