@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -20,15 +20,17 @@ class ModTextsTest {
 
     @BeforeEach
     void writeLangFiles() throws IOException {
-        Path lang = Files.createDirectories(jar.resolve("assets/demo/lang"));
+        Path lang = Files.createDirectories(jar.resolve("main/assets/demo/lang"));
         Files.writeString(lang.resolve("en_us.json"), "{\"" + KEY + "\": \"Enabled\"}");
         Files.writeString(lang.resolve("fr_fr.json"), "{\"" + KEY + "\": \"Actif\"}");
-        Files.writeString(lang.resolve("FR_FR.json"), "{\"" + KEY + "\": \"Upper case file\"}");
-        Files.writeString(jar.resolve("assets/fabric.mod.json"), "{\"" + KEY + "\": \"Outside the lang folder\"}");
-        texts = ModTexts.fromFiles(modId -> "Demo", (modId, path) -> {
-            Path file = jar.resolve(path);
-            return Files.exists(file) ? Optional.of(file) : Optional.empty();
-        });
+        Files.writeString(jar.resolve("main/assets/fabric.mod.json"), "{\"" + KEY + "\": \"Outside the lang folder\"}");
+        Path upperCaseLang = Files.createDirectories(jar.resolve("upper/assets/demo/lang"));
+        Files.writeString(upperCaseLang.resolve("FR_FR.json"), "{\"" + KEY + "\": \"Upper case file\"}");
+        List<Path> roots = List.of(jar.resolve("main"), jar.resolve("upper"));
+        texts = ModTexts.fromFiles(modId -> "Demo", (modId, path) -> roots.stream()
+            .map(root -> root.resolve(path))
+            .filter(Files::exists)
+            .findFirst());
     }
 
     @Test
