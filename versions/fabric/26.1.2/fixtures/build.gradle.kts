@@ -23,8 +23,8 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(javaRelease)
 }
 
-val api: SourceSet by sourceSets.creating
-val consumer: SourceSet by sourceSets.creating {
+val api = sourceSets.create("api")
+val consumer = sourceSets.create("consumer") {
     compileClasspath += api.output
 }
 

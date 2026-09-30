@@ -50,10 +50,12 @@ tasks.withType<AbstractRunTask>().configureEach {
     javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
 }
 
+val modVersion = project.version
+
 tasks.processResources {
-    inputs.property("version", project.version)
+    inputs.property("version", modVersion)
     filesMatching("fabric.mod.json") {
-        expand("version" to project.version)
+        expand("version" to modVersion)
     }
 }
 
@@ -73,16 +75,16 @@ loom {
     }
     runs {
         named("client") {
-            runDir("run")
-            vmArgs("-Xms1G", "-Xmx3G")
+            runDirectory.set(layout.projectDirectory.dir("run"))
+            jvmArguments.addAll("-Xms1G", "-Xmx3G")
         }
         named("server") {
-            runDir("run/server")
-            vmArgs("-Xms1G", "-Xmx2G")
+            runDirectory.set(layout.projectDirectory.dir("run/server"))
+            jvmArguments.addAll("-Xms1G", "-Xmx2G")
         }
         configureEach {
             if (headlessWayland.isPresent) {
-                environmentVariable("WAYLAND_DISPLAY", headlessWayland.get())
+                environmentVars.put("WAYLAND_DISPLAY", headlessWayland.get())
             }
         }
     }
@@ -103,7 +105,7 @@ if (bootScenario.isPresent) {
     val jarNames = scenarioFixtures[scenario] ?: error("oascoreBootScenario $scenario, expected one of ${scenarioFixtures.keys}")
     val jarTasks = jarNames.map { project(":fixtures").tasks.named<Jar>(it) }
     val addMods = jarTasks.joinToString(File.pathSeparator) { it.get().archiveFile.get().asFile.absolutePath }
-    loom.runs.matching { it.name == "client" || it.name == "server" }.configureEach { vmArg("-Dfabric.addMods=$addMods") }
+    loom.runs.matching { it.name == "client" || it.name == "server" }.configureEach { jvmArguments.add("-Dfabric.addMods=$addMods") }
     tasks.matching { it.name == "runClient" || it.name == "runServer" }.configureEach { dependsOn(jarTasks) }
     if (scenario == "absent") {
         configurations.named("runtimeClasspath") { exclude(group = "net.fabricmc.fabric-api") }
