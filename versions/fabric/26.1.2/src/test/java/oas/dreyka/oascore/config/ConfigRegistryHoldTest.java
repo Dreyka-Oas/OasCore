@@ -12,8 +12,10 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import oas.dreyka.oascore.api.Side;
@@ -59,8 +61,10 @@ class ConfigRegistryHoldTest {
     @Test
     void aFileThatCouldNotBeBackedUpIsNeverOverwrittenByAnEdit() throws IOException {
         registerWithBlockedBackup();
+        List<Integer> heard = listenToSleepDistance();
         assertEquals(NOT_SAVED, registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        assertEquals(64, demo.sleepDistance.get());
+        assertEquals(List.of(64, 64, 64), List.of(demo.sleepDistance.get(), heard.get(0), heard.get(1)));
+        assertEquals(2, heard.size());
         assertEquals("{ broken", Files.readString(rulesPath()));
     }
 
@@ -83,7 +87,9 @@ class ConfigRegistryHoldTest {
         Files.setPosixFilePermissions(oasRoot, PosixFilePermissions.fromString("r-xr-xr-x"));
         try {
             registry.register("demo");
+            List<Integer> heard = listenToSleepDistance();
             assertEquals(NOT_SAVED, registry.edit("demo", "sleepDistance", "64", Side.RULES));
+            assertEquals(List.of(64, 64), heard);
         } finally {
             Files.setPosixFilePermissions(oasRoot, open);
         }
@@ -94,6 +100,13 @@ class ConfigRegistryHoldTest {
             nextStart.register("demo");
             assertEquals(70, restarted.sleepDistance.get());
         }
+    }
+
+    private List<Integer> listenToSleepDistance() {
+        List<Integer> heard = new CopyOnWriteArrayList<>();
+        demo.sleepDistance.onChange(() -> heard.add(demo.sleepDistance.get()));
+        registry.events().onRulesChanged(settings -> heard.add(demo.sleepDistance.get()));
+        return heard;
     }
 
     private void registerWithBlockedBackup() throws IOException {

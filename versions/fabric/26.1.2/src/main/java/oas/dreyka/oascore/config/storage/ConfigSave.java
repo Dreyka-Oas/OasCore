@@ -26,6 +26,7 @@ public final class ConfigSave {
     private final Map<Path, Boolean> held = new ConcurrentHashMap<>();
     private final Set<Path> heldAndWarned = ConcurrentHashMap.newKeySet();
     private final Map<Path, String> broken = new ConcurrentHashMap<>();
+    private final Set<Path> unsaved = ConcurrentHashMap.newKeySet();
 
     public ConfigSave(Clock clock, OwnWrites ownWrites) {
         this.clock = clock;
@@ -52,6 +53,10 @@ public final class ConfigSave {
         broken.remove(file);
     }
 
+    public boolean upToDate(Path file) {
+        return !held.containsKey(file) && !broken.containsKey(file) && !unsaved.contains(file);
+    }
+
     public boolean save(ConfigPaths paths, ModSettings settings, Side side) {
         Path file = paths.file(side);
         if (held.getOrDefault(file, false) && !Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
@@ -71,9 +76,11 @@ public final class ConfigSave {
         try {
             ownWrites.remember(file, content);
             ConfigFileWriter.writeIfChanged(file, content);
+            unsaved.remove(file);
             return true;
         } catch (IOException e) {
             LOGGER.error("OasCore could not write {}", file, e);
+            unsaved.add(file);
             return false;
         }
     }

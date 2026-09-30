@@ -2,6 +2,8 @@ package oas.dreyka.oascore.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,6 +16,10 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
 import org.junit.jupiter.api.AfterEach;
@@ -27,6 +33,7 @@ class ConfigRegistryEditTest {
     @TempDir
     Path oasRoot;
 
+    private final BlockingQueue<Runnable> reloads = new LinkedBlockingQueue<>();
     private ConfigRegistry registry;
     private DemoSettings demo;
 
@@ -35,6 +42,7 @@ class ConfigRegistryEditTest {
         registry = new ConfigRegistry(oasRoot, true, CLOCK, TestTexts.NONE);
         demo = new DemoSettings(registry.define("demo"));
         registry.register("demo");
+        registry.useExecutor(Side.RULES, reloads::add);
     }
 
     @AfterEach
@@ -43,7 +51,11 @@ class ConfigRegistryEditTest {
     }
 
     @Test
-    void anEditThatCannotBeWrittenStaysInUseAndSaysSo() throws IOException {
+    void anEditThatCannotBeWrittenStaysInUseAndIsSavedWhenTriedAgain() throws IOException {
+        List<Integer> announced = new ArrayList<>();
+        registry.events().onRulesChanged(settings -> announced.add(demo.sleepDistance.get()));
+        AtomicInteger heard = new AtomicInteger();
+        demo.sleepDistance.onChange(heard::incrementAndGet);
         Path folder = oasRoot.resolve("demo");
         Set<PosixFilePermission> open = Files.getPosixFilePermissions(folder);
         Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("r-xr-xr-x"));
@@ -53,18 +65,35 @@ class ConfigRegistryEditTest {
         } finally {
             Files.setPosixFilePermissions(folder, open);
         }
-        assertEquals(64, demo.sleepDistance.get());
+        assertEquals(List.of(64, 1, 64), List.of(demo.sleepDistance.get(), heard.get(), announced.getFirst()));
+        assertEquals(1, announced.size());
+        assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
+        assertTrue(Files.readString(rules()).contains("\"sleepDistance\": 64"));
+    }
+
+    @Test
+    void anEditRepeatingTheValueInUseStillBacksUpAndRewritesABrokenFile() throws Exception {
+        Files.writeString(rules(), "{ broken by hand");
+        Runnable reload = reloads.poll(5, TimeUnit.SECONDS);
+        assertNotNull(reload);
+        reload.run();
+        assertEquals(EditOutcome.accepted("48"), registry.edit("demo", "sleepDistance", "48", Side.RULES));
+        assertEquals("{ broken by hand", Files.readString(oasRoot.resolve("demo/backup/demo-20260928-100000-000.json")));
+        assertTrue(Files.readString(rules()).contains("\"sleepDistance\": 48"));
     }
 
     @Test
     void anEditThatChangesNothingIsNeitherSavedNorAnnounced() throws IOException {
         List<String> announced = new ArrayList<>();
         registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
-        Path rules = oasRoot.resolve("demo/demo.json");
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        Files.delete(rules);
+        Files.delete(rules());
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        assertFalse(Files.exists(rules));
+        assertFalse(Files.exists(rules()));
         assertEquals(List.of("demo"), announced);
+    }
+
+    private Path rules() {
+        return oasRoot.resolve("demo/demo.json");
     }
 }

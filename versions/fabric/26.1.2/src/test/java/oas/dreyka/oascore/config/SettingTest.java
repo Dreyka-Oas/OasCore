@@ -23,7 +23,7 @@ class SettingTest {
 
     @Test
     void anAcceptedTextIsStoredAndAnnounced() {
-        EditOutcome outcome = setting.submit("64", () -> true);
+        EditOutcome outcome = setting.submit("64", () -> true, () -> true);
         assertTrue(outcome.isAccepted());
         assertEquals("64", outcome.currentText());
         assertEquals(64, option.get());
@@ -32,7 +32,7 @@ class SettingTest {
 
     @Test
     void aRefusedTextChangesNothing() {
-        EditOutcome outcome = setting.submit("999", () -> true);
+        EditOutcome outcome = setting.submit("999", () -> true, () -> true);
         assertEquals(Optional.of(Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, "8", "256")), outcome.refusal());
         assertEquals("48", outcome.currentText());
         assertEquals(0, heard.get());
@@ -52,7 +52,7 @@ class SettingTest {
             throw new RuntimeException("boom");
         });
         option.onChange(secondListener::incrementAndGet);
-        EditOutcome outcome = setting.submit("100", () -> true);
+        EditOutcome outcome = setting.submit("100", () -> true, () -> true);
         assertTrue(outcome.isAccepted());
         assertEquals(1, heard.get());
         assertEquals(1, secondListener.get());
@@ -65,7 +65,7 @@ class SettingTest {
             throw new NoClassDefFoundError("net/minecraft/client/Minecraft");
         });
         option.onChange(secondListener::incrementAndGet);
-        assertTrue(setting.submit("100", () -> true).isAccepted());
+        assertTrue(setting.submit("100", () -> true, () -> true).isAccepted());
         assertEquals(1, secondListener.get());
     }
 }

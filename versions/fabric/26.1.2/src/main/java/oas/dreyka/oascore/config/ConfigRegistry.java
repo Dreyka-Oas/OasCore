@@ -106,7 +106,8 @@ public final class ConfigRegistry implements AutoCloseable {
             return EditOutcome.refused("", Refusal.of(Refusal.Reason.UNKNOWN_OPTION));
         }
         ModSettings owner = settings.get();
-        return setting.get().submit(text, () -> saveEdit(owner, side));
+        Path file = ConfigPaths.of(home.oasRoot(), modId).file(side);
+        return setting.get().submit(text, () -> save.upToDate(file), () -> saveEdit(owner, side));
     }
 
     public ConfigEvents events() {

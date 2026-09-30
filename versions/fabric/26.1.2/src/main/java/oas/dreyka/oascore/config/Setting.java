@@ -15,12 +15,13 @@ public record Setting<T>(String category, Side side, Option<T> option, Slot<T> s
         return option.format(slot.current());
     }
 
-    public EditOutcome submit(String text, BooleanSupplier saveChange) {
+    public EditOutcome submit(String text, BooleanSupplier fileUpToDate, BooleanSupplier saveChange) {
         Parsed<T> parsed = option.accept(text);
         if (!parsed.isAccepted()) {
             return EditOutcome.refused(currentText(), parsed.refusal());
         }
-        if (store(parsed.value()) && !saveChange.getAsBoolean()) {
+        boolean changed = store(parsed.value());
+        if ((changed || !fileUpToDate.getAsBoolean()) && !saveChange.getAsBoolean()) {
             return EditOutcome.refused(currentText(), Refusal.of(Refusal.Reason.NOT_SAVED));
         }
         return EditOutcome.accepted(currentText());
