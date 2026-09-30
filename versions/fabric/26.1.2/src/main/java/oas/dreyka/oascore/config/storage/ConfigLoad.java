@@ -34,18 +34,23 @@ public final class ConfigLoad {
     public LoadReport load(ConfigPaths paths, ModSettings settings, Side side) {
         Path file = paths.file(side);
         List<LoadReport.Problem> problems = new ArrayList<>();
-        boolean hold = false;
+        boolean legacyStays = false;
         if (side == Side.RULES) {
             try {
                 LegacyConfig.moveIntoFolder(paths, clock).ifPresent(problems::add);
             } catch (IOException e) {
-                LOGGER.error("OasCore could not move the old settings file of {} into its folder", settings.modId(), e);
-                hold = true;
+                LOGGER.error("OasCore could not move the old settings file {} aside, it stays where it is",
+                    paths.legacy().getFileName(), e);
+                legacyStays = true;
             }
         }
         ConfigFileReader.Outcome outcome = ConfigFileReader.read(file, settings, side);
         problems.addAll(outcome.report().problems());
-        if (outcome.status() == ConfigFileReader.Status.ABSENT) {
+        boolean hold = legacyStays && outcome.status() == ConfigFileReader.Status.ABSENT;
+        if (hold) {
+            LOGGER.info("{} has no {} yet, OasCore uses the defaults and writes nothing until the old file moves in",
+                settings.modId(), file.getFileName());
+        } else if (outcome.status() == ConfigFileReader.Status.ABSENT) {
             LOGGER.info("{} has no {} yet, OasCore writes the defaults", settings.modId(), file.getFileName());
         }
         if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {

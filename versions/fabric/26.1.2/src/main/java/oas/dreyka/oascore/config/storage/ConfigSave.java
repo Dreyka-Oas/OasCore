@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.nio.file.LinkOption;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import oas.dreyka.oascore.api.Side;
@@ -20,7 +22,7 @@ public final class ConfigSave {
 
     private final Clock clock;
     private final OwnWrites ownWrites;
-    private final Set<Path> held = ConcurrentHashMap.newKeySet();
+    private final Map<Path, Boolean> held = new ConcurrentHashMap<>();
     private final Set<Path> heldAndWarned = ConcurrentHashMap.newKeySet();
     private final Set<Path> broken = ConcurrentHashMap.newKeySet();
 
@@ -30,7 +32,7 @@ public final class ConfigSave {
     }
 
     public void hold(Path file) {
-        held.add(file);
+        held.put(file, Files.exists(file, LinkOption.NOFOLLOW_LINKS));
     }
 
     public void rememberBroken(Path file) {
@@ -45,10 +47,14 @@ public final class ConfigSave {
 
     public boolean save(ConfigPaths paths, ModSettings settings, Side side) {
         Path file = paths.file(side);
-        if (broken.contains(file) && !held.contains(file)) {
+        if (held.getOrDefault(file, false) && !Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
+            LOGGER.info("OasCore writes {} again, the file it left as it was is gone", file.getFileName());
+            rememberRead(file);
+        }
+        if (broken.contains(file) && !held.containsKey(file)) {
             moveBrokenAside(paths, file);
         }
-        if (held.contains(file)) {
+        if (held.containsKey(file)) {
             if (heldAndWarned.add(file)) {
                 LOGGER.warn("OasCore leaves {} as it is, changes apply until the game closes", file);
             }
@@ -74,7 +80,7 @@ public final class ConfigSave {
             broken.remove(file);
         } catch (IOException e) {
             LOGGER.error("OasCore could not back up {}", file, e);
-            held.add(file);
+            hold(file);
         }
     }
 }
