@@ -18,7 +18,7 @@ class OasConfigWithoutGameTest {
         OasOptions options = OasConfig.define("nogameregister");
         options.rules("general").bool("enabled", true);
         IllegalStateException refused = assertThrows(IllegalStateException.class, () -> OasConfig.register(options));
-        assertEquals("OasConfig.register needs a launched game, declaring and reading settings does not",
+        assertEquals("nogameregister needs a launched game to register, declaring and reading settings do not",
             refused.getMessage());
         assertEquals("nogamelater", OasConfig.define("nogamelater").modId());
     }

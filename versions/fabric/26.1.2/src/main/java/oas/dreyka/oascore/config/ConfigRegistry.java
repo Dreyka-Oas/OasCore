@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
@@ -26,7 +26,7 @@ import oas.dreyka.oascore.config.watch.OwnWrites;
 public final class ConfigRegistry implements AutoCloseable {
     private static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_-]{1,63}");
 
-    private final Supplier<ConfigHome> homeLookup;
+    private final Function<String, ConfigHome> homeLookup;
     private final OwnWrites ownWrites = new OwnWrites();
     private final HandEdits handEdits = new HandEdits(ownWrites);
     private final ConfigEvents events = new ConfigEvents();
@@ -37,10 +37,10 @@ public final class ConfigRegistry implements AutoCloseable {
     private volatile ConfigHome home;
 
     public ConfigRegistry(Path oasRoot, boolean client, Clock clock, ModTexts texts) {
-        this(() -> new ConfigHome(oasRoot, client), clock, texts);
+        this(modId -> new ConfigHome(oasRoot, client), clock, texts);
     }
 
-    private ConfigRegistry(Supplier<ConfigHome> homeLookup, Clock clock, ModTexts texts) {
+    private ConfigRegistry(Function<String, ConfigHome> homeLookup, Clock clock, ModTexts texts) {
         this.homeLookup = homeLookup;
         this.save = new ConfigSave(clock, ownWrites);
         this.load = new ConfigLoad(clock, save, texts);
@@ -67,7 +67,7 @@ public final class ConfigRegistry implements AutoCloseable {
             throw new IllegalStateException(modId + " must be defined once, then registered once");
         }
         if (home == null) {
-            home = homeLookup.get();
+            home = homeLookup.apply(modId);
         }
         settings.checkFormerKeys();
         settings.seal();

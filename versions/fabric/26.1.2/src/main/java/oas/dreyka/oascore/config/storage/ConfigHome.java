@@ -5,14 +5,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 
 public record ConfigHome(Path oasRoot, boolean client) {
-    private static final String NO_GAME = "OasConfig.register needs a launched game, declaring and reading settings does not";
-
-    public static ConfigHome fromLoader() {
+    public static ConfigHome fromLoader(String modId) {
         try {
             FabricLoader loader = FabricLoader.getInstance();
             return new ConfigHome(loader.getConfigDir().resolve("oas"), loader.getEnvironmentType() == EnvType.CLIENT);
         } catch (RuntimeException e) {
-            throw new IllegalStateException(NO_GAME, e);
+            throw new IllegalStateException(modId + " needs a launched game to register, declaring and reading settings do not", e);
         }
     }
 }
