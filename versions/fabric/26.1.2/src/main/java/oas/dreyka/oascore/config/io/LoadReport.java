@@ -2,14 +2,21 @@ package oas.dreyka.oascore.config.io;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 public record LoadReport(Path file, List<Problem> problems) {
+    private static final Set<Kind> LEFT_OUT = Set.of(Kind.UNKNOWN_KEY, Kind.AMBIGUOUS_KEY, Kind.WRONG_TYPE);
+
     public LoadReport {
         problems = List.copyOf(problems);
     }
 
     public boolean hasProblems() {
         return !problems.isEmpty();
+    }
+
+    public boolean leavesEntriesOut() {
+        return problems.stream().anyMatch(problem -> LEFT_OUT.contains(problem.kind()));
     }
 
     public enum Kind {

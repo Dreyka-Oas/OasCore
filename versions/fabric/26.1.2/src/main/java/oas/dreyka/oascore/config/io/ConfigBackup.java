@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
@@ -30,14 +31,47 @@ public final class ConfigBackup {
     }
 
     static Path moveAside(Path file, Path backupDirectory, Clock clock, Listing listing) throws IOException {
-        Files.createDirectories(backupDirectory);
-        String name = file.getFileName().toString();
-        String stem = name.endsWith(".json") ? name.substring(0, name.length() - ".json".length()) : name;
-        String stamp = stem + "-" + LocalDateTime.now(clock).format(STAMP);
-        Path target = freeTarget(backupDirectory, stamp);
+        Path target = newTarget(file, backupDirectory, clock);
         Files.move(file, target);
-        trim(backupDirectory, stem, new Made(target, clock.instant()), listing);
+        trim(backupDirectory, stem(file), new Made(target, clock.instant()), listing);
         return target;
+    }
+
+    public static Optional<Path> copyAside(Path file, Path backupDirectory, Clock clock) throws IOException {
+        if (Files.isDirectory(backupDirectory) && holdsCopyOf(file, backupDirectory)) {
+            return Optional.empty();
+        }
+        Path target = newTarget(file, backupDirectory, clock);
+        Files.copy(file, target);
+        trim(backupDirectory, stem(file), new Made(target, clock.instant()), Files::list);
+        return Optional.of(target);
+    }
+
+    private static boolean holdsCopyOf(Path file, Path backupDirectory) throws IOException {
+        Pattern own = ownNames(stem(file));
+        try (Stream<Path> files = Files.list(backupDirectory)) {
+            for (Path backup : (Iterable<Path>) files::iterator) {
+                if (own.matcher(backup.getFileName().toString()).matches() && Files.isRegularFile(backup)
+                        && Files.mismatch(file, backup) == -1) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static Path newTarget(Path file, Path backupDirectory, Clock clock) throws IOException {
+        Files.createDirectories(backupDirectory);
+        return freeTarget(backupDirectory, stem(file) + "-" + LocalDateTime.now(clock).format(STAMP));
+    }
+
+    private static String stem(Path file) {
+        String name = file.getFileName().toString();
+        return name.endsWith(".json") ? name.substring(0, name.length() - ".json".length()) : name;
+    }
+
+    private static Pattern ownNames(String stem) {
+        return Pattern.compile(Pattern.quote(stem) + "-\\d{8}-\\d{6}-\\d{3}(-\\d+)?\\.json");
     }
 
     private static Path freeTarget(Path backupDirectory, String stamp) {
@@ -49,7 +83,7 @@ public final class ConfigBackup {
     }
 
     private static void trim(Path backupDirectory, String stem, Made latest, Listing listing) {
-        Pattern own = Pattern.compile(Pattern.quote(stem) + "-\\d{8}-\\d{6}-\\d{3}(-\\d+)?\\.json");
+        Pattern own = ownNames(stem);
         List<Made> backups = new ArrayList<>();
         try (Stream<Path> files = listing.list(backupDirectory)) {
             files.filter(file -> !file.equals(latest.path()) && own.matcher(file.getFileName().toString()).matches())

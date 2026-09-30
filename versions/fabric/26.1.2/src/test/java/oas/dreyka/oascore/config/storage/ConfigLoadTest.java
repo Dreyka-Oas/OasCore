@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.config.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -10,6 +11,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.stream.Stream;
+import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.DemoSettings;
 import oas.dreyka.oascore.config.TestTexts;
@@ -66,6 +69,24 @@ class ConfigLoadTest {
             assertEquals("demo.json: " + (5000 - ProblemLog.LISTED) + " more problems are not listed", lines.getLast());
         }
         assertEquals(false, demo.enabled.get());
+    }
+
+    @Test
+    void whatARewriteLeavesOutIsCopiedFirstAndOnlyOnce() throws IOException {
+        String newer = "{\"general\":{\"enabled\":false},\"optionFromNewerVersion\":9}";
+        Files.writeString(rules(), newer);
+        registry.register("demo");
+        registry.useExecutor(Side.RULES, reload -> { });
+        assertFalse(Files.readString(rules()).contains("optionFromNewerVersion"));
+        assertEquals(newer, Files.readString(backups().resolve("demo-20260928-100000-000.json")));
+        Files.writeString(rules(), newer);
+        try (ConfigRegistry nextStart = new ConfigRegistry(oasRoot, true, CLOCK, TestTexts.NONE)) {
+            new DemoSettings(nextStart.define("demo"));
+            nextStart.register("demo");
+        }
+        try (Stream<Path> kept = Files.list(backups())) {
+            assertEquals(1, kept.count());
+        }
     }
 
     private Path rules() {

@@ -58,6 +58,9 @@ public final class ConfigLoad {
             }
         }
         outcome.found().forEach(ConfigFileReader.Found::store);
+        if (!keptBeforeRewrite(paths, outcome)) {
+            hold = true;
+        }
         if (hold) {
             save.hold(file);
         } else {
@@ -84,9 +87,28 @@ public final class ConfigLoad {
         }
         ProblemLog.warn(file, outcome.report().problems());
         if (outcome.report().hasProblems() || outcome.found().size() < settings.settings(side).size()) {
-            save.save(paths, settings, side);
+            if (keptBeforeRewrite(paths, outcome)) {
+                save.save(paths, settings, side);
+            } else {
+                save.hold(file);
+            }
         }
         return changed ? Reload.CHANGED : Reload.UNCHANGED;
+    }
+
+    private boolean keptBeforeRewrite(ConfigPaths paths, ConfigFileReader.Outcome outcome) {
+        Path file = outcome.report().file();
+        if (!outcome.report().leavesEntriesOut()) {
+            return true;
+        }
+        try {
+            ConfigBackup.copyAside(file, paths.backups(), clock).ifPresent(copy ->
+                LOGGER.warn("OasCore copied {} to {} before leaving out what it could not use", file.getFileName(), copy));
+            return true;
+        } catch (IOException e) {
+            LOGGER.error("OasCore could not back up {}", file, e);
+            return false;
+        }
     }
 
     public void explain(ConfigPaths paths, ModSettings settings) {
