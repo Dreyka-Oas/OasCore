@@ -55,8 +55,8 @@ public final class ConfigFileWriter {
     }
 
     static void write(Path file, String content, Function<FileChannel, WritableByteChannel> view) throws IOException {
+        Files.createDirectories(file.getParent());
         Path destination = followLinks(file);
-        Files.createDirectories(destination.getParent());
         Path temporary = destination.resolveSibling(destination.getFileName() + "." + UUID.randomUUID() + ".tmp");
         try {
             writeDurably(temporary, content, view);

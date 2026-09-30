@@ -5,14 +5,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 public final class ConfigBackup {
-    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
-
     private ConfigBackup() {
     }
 
@@ -20,10 +17,14 @@ public final class ConfigBackup {
         return moveAside(file, backupDirectory, clock, Files::list);
     }
 
-    static Path moveAside(Path file, Path backupDirectory, Clock clock, BackupTrim.Listing listing) throws IOException {
+    static Path moveAside(Path file, Path backupDirectory, Clock clock, BackupTrim.Disk disk) throws IOException {
         Path target = newTarget(file, backupDirectory, clock);
-        Files.move(file, target);
-        BackupTrim.trim(backupDirectory, stem(file), target, clock.instant(), listing);
+        if (Files.isSymbolicLink(file)) {
+            Files.copy(file, target);
+        } else {
+            Files.move(file, target);
+        }
+        BackupTrim.trim(backupDirectory, stem(file), target, clock, disk);
         return target;
     }
 
@@ -33,7 +34,7 @@ public final class ConfigBackup {
         }
         Path target = newTarget(file, backupDirectory, clock);
         Files.copy(file, target);
-        BackupTrim.trim(backupDirectory, stem(file), target, clock.instant(), Files::list);
+        BackupTrim.trim(backupDirectory, stem(file), target, clock, Files::list);
         return Optional.of(target);
     }
 
@@ -52,7 +53,7 @@ public final class ConfigBackup {
 
     private static Path newTarget(Path file, Path backupDirectory, Clock clock) throws IOException {
         Files.createDirectories(backupDirectory);
-        return freeTarget(backupDirectory, stem(file) + "-" + LocalDateTime.now(clock).format(STAMP));
+        return freeTarget(backupDirectory, stem(file) + "-" + LocalDateTime.now(clock).format(BackupTrim.STAMP));
     }
 
     private static String stem(Path file) {

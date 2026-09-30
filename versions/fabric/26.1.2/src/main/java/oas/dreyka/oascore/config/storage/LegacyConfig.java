@@ -23,6 +23,7 @@ public final class LegacyConfig {
         Path target;
         if (Files.exists(rules)) {
             target = ConfigBackup.moveAside(legacy, paths.backups(), clock);
+            Files.deleteIfExists(legacy);
         } else {
             Files.createDirectories(paths.directory());
             target = Files.move(legacy, rules);

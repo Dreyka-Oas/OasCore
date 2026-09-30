@@ -14,6 +14,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.DemoSettings;
 import oas.dreyka.oascore.config.EditOutcome;
@@ -80,6 +81,27 @@ class ConfigSaveTest {
             Files.setPosixFilePermissions(oasRoot, open);
         }
         assertTrue(Files.notExists(rules()));
+    }
+
+    @Test
+    void aLinkedBrokenFileIsCopiedAsideAndStaysALink() throws IOException {
+        Path shared = Files.createDirectories(oasRoot.resolve("shared")).resolve("demo.json");
+        Files.writeString(shared, "{ broken");
+        Files.createSymbolicLink(rules(), Path.of("../shared/demo.json"));
+        registry.register("demo");
+        assertEquals("{ broken", Files.readString(oasRoot.resolve("demo/backup/demo-20260928-100000-000.json")));
+        assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
+        assertEquals(Path.of("../shared/demo.json"), Files.readSymbolicLink(rules()));
+        assertTrue(Files.readString(shared).contains("\"sleepDistance\": 64"));
+    }
+
+    @Test
+    void aLinkIntoAMissingFolderCreatesNoFolderAndIsNotSaved() throws IOException {
+        Files.createSymbolicLink(rules(), oasRoot.resolve("share/oas/demo.json"));
+        registry.register("demo");
+        assertEquals(EditOutcome.refused("64", Refusal.of(Refusal.Reason.NOT_SAVED)),
+            registry.edit("demo", "sleepDistance", "64", Side.RULES));
+        assertTrue(Files.notExists(oasRoot.resolve("share")));
     }
 
     private Path rules() {
