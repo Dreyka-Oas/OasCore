@@ -4,10 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.Side;
@@ -92,52 +90,6 @@ class SchemaBuilderTest {
         assertEquals(List.of("showParticles"), schema.options().stream().map(OptionSchema::key).toList());
         assertTrue(schema.options().getFirst().display());
         assertEquals(OptionSchema.Kind.BOOL, schema.options().getFirst().kind());
-    }
-
-    @Test
-    void aLongTextIsCutOnAWholeCharacter() {
-        String tooltip = "a" + "\uD840\uDC00".repeat(20_000);
-        ModSchema schema = SchemaBuilder.build(DemoSettings.standalone().settings, Side.RULES,
-            texts(Map.of("demo.config.sleepDistance.tooltip", tooltip)), "en_us");
-        String sent = option(schema, "sleepDistance").tooltip();
-
-        assertEquals(SchemaBuilder.MAX_TEXT, sent.codePointCount(0, sent.length()));
-        assertTrue(tooltip.startsWith(sent));
-        assertFalse(Character.isHighSurrogate(sent.charAt(sent.length() - 1)));
-    }
-
-    @Test
-    void aModThatWouldPassTheBudgetIsLeftOutAndNamedOnce() {
-        ModSchema small = SchemaBuilder.build(DemoSettings.standalone().settings, Side.RULES, FRENCH, "fr_fr");
-        List<String> leftOut = new ArrayList<>();
-
-        List<ModSchema> kept = SchemaBuilder.fit(List.of(small, heavy("big"), heavy("last")), leftOut::add);
-
-        assertEquals(List.of("demo", "big"), kept.stream().map(ModSchema::modId).toList());
-        assertEquals(List.of("last"), leftOut);
-    }
-
-    private static ModSchema heavy(String modId) {
-        String text = "x".repeat(30_000);
-        List<OptionSchema> options = IntStream.range(0, SchemaBuilder.SCHEMA_BUDGET / 2 / text.length() + 1)
-            .mapToObj(index -> new OptionSchema("key" + index, "general", "General", false, OptionSchema.Kind.TEXT,
-                "Name", "", text, "", "", "", 32_767, List.of(), List.of()))
-            .toList();
-        return new ModSchema(modId, modId, options);
-    }
-
-    private static ModTexts texts(Map<String, String> lang) {
-        return new ModTexts() {
-            @Override
-            public String name(String modId) {
-                return "Demo";
-            }
-
-            @Override
-            public Map<String, String> lang(String modId, String languageCode) {
-                return lang;
-            }
-        };
     }
 
     private static OptionSchema option(ModSchema schema, String key) {

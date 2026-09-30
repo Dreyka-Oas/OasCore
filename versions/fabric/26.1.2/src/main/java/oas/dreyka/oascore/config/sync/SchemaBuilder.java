@@ -32,13 +32,13 @@ public final class SchemaBuilder {
         List<OptionSchema> options = settings.settings(side).stream()
             .map(setting -> option(modId, setting, lang))
             .toList();
-        return new ModSchema(modId, cut(texts.name(modId)), options);
+        return new ModSchema(modId, texts.name(modId), options);
     }
 
     public static List<ModSchema> fit(List<ModSchema> mods, Consumer<String> leftOut) {
         List<ModSchema> kept = new ArrayList<>();
         int used = 0;
-        for (ModSchema mod : mods) {
+        for (ModSchema mod : mods.stream().map(SchemaBuilder::cutTexts).toList()) {
             int size = wireSize(mod);
             if (used + size > SCHEMA_BUDGET) {
                 leftOut.accept(mod.modId());
@@ -70,18 +70,27 @@ public final class SchemaBuilder {
         return cut(text, MAX_TEXT);
     }
 
+    private static ModSchema cutTexts(ModSchema mod) {
+        return new ModSchema(mod.modId(), cut(mod.name()), mod.options().stream()
+            .map(option -> new OptionSchema(option.key(), option.category(), cut(option.categoryTitle()),
+                option.display(), option.kind(), cut(option.name()), cut(option.tooltip()), option.defaultText(),
+                option.currentText(), option.min(), option.max(), option.maxLength(), option.choices(),
+                option.choiceNames().stream().map(SchemaBuilder::cut).toList()))
+            .toList());
+    }
+
     private static OptionSchema option(String modId, Setting<?> setting, Map<String, String> lang) {
         Option<?> option = setting.option();
         String key = option.key();
         String prefix = modId + ".config." + key;
         List<String> choices = option instanceof ChoiceOption<?> choice ? choice.names() : List.of();
         List<String> choiceNames = choices.stream()
-            .map(name -> cut(lang.getOrDefault(prefix + "." + name, name)))
+            .map(name -> lang.getOrDefault(prefix + "." + name, name))
             .toList();
         return new OptionSchema(key, setting.category(),
-            cut(lang.getOrDefault(modId + ".category." + setting.category(), setting.category())),
-            setting.side() == Side.DISPLAY, kind(option), cut(lang.getOrDefault(prefix, key)),
-            cut(lang.getOrDefault(prefix + ".tooltip", "")), option.defaultText(), setting.currentText(),
+            lang.getOrDefault(modId + ".category." + setting.category(), setting.category()),
+            setting.side() == Side.DISPLAY, kind(option), lang.getOrDefault(prefix, key),
+            lang.getOrDefault(prefix + ".tooltip", ""), option.defaultText(), setting.currentText(),
             option.range().map(Option.Range::min).orElse(""), option.range().map(Option.Range::max).orElse(""),
             option instanceof TextOption text ? text.maxLength() : 0, choices, choiceNames);
     }
