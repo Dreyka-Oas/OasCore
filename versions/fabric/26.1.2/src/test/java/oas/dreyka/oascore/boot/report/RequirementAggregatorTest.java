@@ -94,6 +94,14 @@ class RequirementAggregatorTest {
         assertEquals("Bravo", problem.violations().getFirst().requesterName());
     }
 
+    @Test
+    void theJavaRowNamesOnlyTheModsWhoseJavaNeedIsNotMet() {
+        InstallProblem problem = only(aggregator.aggregate(
+            List.of(need("java", "OasCore", ">=27"), need("java", "OasCore Test Java", ">=28")), installed("java", "27")));
+        assertEquals(Kind.TOO_OLD, problem.kind());
+        assertEquals(List.of("OasCore Test Java"), problem.requesters());
+    }
+
     private static InstallProblem only(InstallReport report) {
         assertEquals(1, report.problems().size(), report.problems().toString());
         return report.problems().getFirst();

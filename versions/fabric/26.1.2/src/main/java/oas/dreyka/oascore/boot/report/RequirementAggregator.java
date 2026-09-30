@@ -42,11 +42,10 @@ public final class RequirementAggregator {
 
     private Optional<InstallProblem> check(String targetId, List<Requirement> group, Optional<ModFacts> facts) {
         Optional<Minimum> minimum = Minimum.highest(group);
-        List<String> requesters = group.stream().map(Requirement::requesterName).distinct().sorted(NAME_ORDER).toList();
         String name = facts.map(ModFacts::name).or(() -> links.knownName(targetId)).orElse(targetId);
         String link = links.linkFor(targetId, facts.flatMap(ModFacts::homepage));
         if (facts.isEmpty()) {
-            return Optional.of(new InstallProblem(targetId, name, Kind.MISSING, Optional.empty(), minimum, requesters, List.of(), link));
+            return Optional.of(new InstallProblem(targetId, name, Kind.MISSING, Optional.empty(), minimum, requesters(group), List.of(), link));
         }
         Version version = facts.get().version();
         List<Violation> violations = group.stream()
@@ -59,6 +58,11 @@ public final class RequirementAggregator {
             return Optional.empty();
         }
         Kind kind = tooOld ? Kind.TOO_OLD : Kind.DOES_NOT_FIT;
-        return Optional.of(new InstallProblem(targetId, name, kind, Optional.of(version), minimum, requesters, violations, link));
+        List<Requirement> unmet = group.stream().filter(requirement -> !requirement.acceptsAny(version)).toList();
+        return Optional.of(new InstallProblem(targetId, name, kind, Optional.of(version), minimum, requesters(unmet), violations, link));
+    }
+
+    private static List<String> requesters(List<Requirement> group) {
+        return group.stream().map(Requirement::requesterName).distinct().sorted(NAME_ORDER).toList();
     }
 }
