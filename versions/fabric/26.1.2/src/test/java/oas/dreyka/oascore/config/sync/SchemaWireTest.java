@@ -37,7 +37,7 @@ class SchemaWireTest {
     @Test
     void theSchemaSentToAClientCutsALongTextOnAWholeCharacter() {
         ModSchema local = SchemaBuilder.build(DemoSettings.standalone().settings, Side.RULES, longTooltip(), "en_us");
-        String sent = tooltip(SchemaBuilder.fit(List.of(local), modId -> {
+        String sent = tooltip(SchemaBuilder.fit(List.of(local), mod -> {
         }).getFirst());
 
         assertEquals(SchemaBuilder.MAX_TEXT, sent.codePointCount(0, sent.length()));
@@ -50,10 +50,24 @@ class SchemaWireTest {
         ModSchema small = SchemaBuilder.build(DemoSettings.standalone().settings, Side.RULES, longTooltip(), "en_us");
         List<String> leftOut = new ArrayList<>();
 
-        List<ModSchema> kept = SchemaBuilder.fit(List.of(small, heavy("big"), heavy("last")), leftOut::add);
+        List<ModSchema> kept = SchemaBuilder.fit(List.of(small, heavy("big"), heavy("last")), mod -> leftOut.add(mod.modId()));
 
         assertEquals(List.of("demo", "big"), kept.stream().map(ModSchema::modId).toList());
         assertEquals(List.of("last"), leftOut);
+    }
+
+    @Test
+    void aModWhoseSchemaCannotBeEncodedIsLeftOutWithoutThrowing() {
+        OptionSchema motd = new OptionSchema("motd", "general", "General", false, OptionSchema.Kind.TEXT, "Motd", "",
+            "", "m".repeat(40_000), "", "", 100_000, List.of(), List.of());
+        ModSchema small = SchemaBuilder.build(DemoSettings.standalone().settings, Side.RULES, longTooltip(), "en_us");
+        List<String> leftOut = new ArrayList<>();
+
+        List<ModSchema> kept = SchemaBuilder.fit(List.of(new ModSchema("motd", "Motd", List.of(motd)), small),
+            mod -> leftOut.add(mod.modId()));
+
+        assertEquals(List.of("demo"), kept.stream().map(ModSchema::modId).toList());
+        assertEquals(List.of("motd"), leftOut);
     }
 
     private static ModSchema heavy(String modId) {

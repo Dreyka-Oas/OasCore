@@ -2,6 +2,8 @@ package oas.dreyka.oascore.config.sync;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import oas.dreyka.oascore.api.Side;
@@ -20,6 +22,7 @@ import org.slf4j.LoggerFactory;
 public final class RuleEdits {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final int UNKNOWN_ECHO = 64;
+    private static final Set<String> REPORTED_LEFT_OUT = ConcurrentHashMap.newKeySet();
 
     private RuleEdits() {
     }
@@ -29,14 +32,21 @@ public final class RuleEdits {
         if (!EditPermission.canEdit(server, player)) {
             return new RulesSchemaPayload(false, List.of());
         }
-        String language = player.clientInformation().language();
+        return rulesSchema(registry, texts, player.clientInformation().language());
+    }
+
+    static RulesSchemaPayload rulesSchema(ConfigRegistry registry, ModTexts texts, String language) {
         List<ModSchema> mods = registry.registered().stream()
             .filter(settings -> settings.hasSide(Side.RULES))
             .map(settings -> SchemaBuilder.build(settings, Side.RULES, texts, language))
             .toList();
-        return new RulesSchemaPayload(true, SchemaBuilder.fit(mods, modId ->
-            LOGGER.warn("OasCore leaves {} out of the rules sent to {}: its settings do not fit in one packet", modId,
-                player.nameAndId().name())));
+        return new RulesSchemaPayload(true, SchemaBuilder.fit(mods, RuleEdits::reportLeftOut));
+    }
+
+    private static void reportLeftOut(ModSchema mod) {
+        if (REPORTED_LEFT_OUT.add(mod.modId() + "#" + mod.hashCode())) {
+            LOGGER.warn("{} is left out of the rules screen, its settings do not fit in one packet", mod.modId());
+        }
     }
 
     public static EditResultPayload handle(MinecraftServer server, ServerPlayer player, EditRulePayload edit,

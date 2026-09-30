@@ -1,9 +1,11 @@
 package oas.dreyka.oascore.config.sync;
 
 import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.EncoderException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.function.Consumer;
 import net.minecraft.network.FriendlyByteBuf;
 import oas.dreyka.oascore.api.Side;
@@ -35,26 +37,28 @@ public final class SchemaBuilder {
         return new ModSchema(modId, texts.name(modId), options);
     }
 
-    public static List<ModSchema> fit(List<ModSchema> mods, Consumer<String> leftOut) {
+    public static List<ModSchema> fit(List<ModSchema> mods, Consumer<ModSchema> leftOut) {
         List<ModSchema> kept = new ArrayList<>();
         int used = 0;
         for (ModSchema mod : mods.stream().map(SchemaBuilder::cutTexts).toList()) {
-            int size = wireSize(mod);
-            if (used + size > SCHEMA_BUDGET) {
-                leftOut.accept(mod.modId());
+            OptionalInt size = wireSize(mod);
+            if (size.isEmpty() || used + size.getAsInt() > SCHEMA_BUDGET) {
+                leftOut.accept(mod);
             } else {
                 kept.add(mod);
-                used += size;
+                used += size.getAsInt();
             }
         }
         return kept;
     }
 
-    private static int wireSize(ModSchema mod) {
+    private static OptionalInt wireSize(ModSchema mod) {
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             ModSchema.CODEC.encode(buffer, mod);
-            return buffer.readableBytes();
+            return OptionalInt.of(buffer.readableBytes());
+        } catch (EncoderException e) {
+            return OptionalInt.empty();
         } finally {
             buffer.release();
         }
