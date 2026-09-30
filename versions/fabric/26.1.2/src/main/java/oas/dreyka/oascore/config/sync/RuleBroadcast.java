@@ -1,28 +1,51 @@
 package oas.dreyka.oascore.config.sync;
 
+import io.netty.buffer.ByteBufUtil;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.VarInt;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.ModSettings;
+import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 
 public final class RuleBroadcast {
     private RuleBroadcast() {
     }
 
-    public static RuleValuesPayload values(ModSettings settings) {
+    public static List<RuleValuesPayload> values(ModSettings settings) {
+        List<RuleValuesPayload> payloads = new ArrayList<>();
         Map<String, String> values = new LinkedHashMap<>();
-        settings.settings(Side.RULES).forEach(setting -> values.put(setting.key(), setting.currentText()));
-        return new RuleValuesPayload(settings.modId(), values);
+        int used = 0;
+        for (Setting<?> setting : settings.settings(Side.RULES)) {
+            String text = setting.currentText();
+            int size = wireSize(setting.key()) + wireSize(text);
+            if (!values.isEmpty() && used + size > SchemaBuilder.SCHEMA_BUDGET) {
+                payloads.add(new RuleValuesPayload(settings.modId(), values));
+                values = new LinkedHashMap<>();
+                used = 0;
+            }
+            values.put(setting.key(), text);
+            used += size;
+        }
+        payloads.add(new RuleValuesPayload(settings.modId(), values));
+        return payloads;
+    }
+
+    private static int wireSize(String text) {
+        int bytes = ByteBufUtil.utf8Bytes(text);
+        return VarInt.getByteSize(bytes) + bytes;
     }
 
     public static void sendAll(MinecraftServer server, ModSettings settings) {
-        RuleValuesPayload payload = values(settings);
-        server.getPlayerList().getPlayers().forEach(player -> send(player, payload));
+        List<RuleValuesPayload> payloads = values(settings);
+        server.getPlayerList().getPlayers().forEach(player -> send(player, payloads));
     }
 
     public static void sendEverything(ServerPlayer player, ConfigRegistry registry) {
@@ -31,9 +54,9 @@ public final class RuleBroadcast {
             .forEach(settings -> send(player, values(settings)));
     }
 
-    private static void send(ServerPlayer player, RuleValuesPayload payload) {
+    private static void send(ServerPlayer player, List<RuleValuesPayload> payloads) {
         if (ServerPlayNetworking.canSend(player, RuleValuesPayload.TYPE)) {
-            ServerPlayNetworking.send(player, payload);
+            payloads.forEach(payload -> ServerPlayNetworking.send(player, payload));
         }
     }
 }
