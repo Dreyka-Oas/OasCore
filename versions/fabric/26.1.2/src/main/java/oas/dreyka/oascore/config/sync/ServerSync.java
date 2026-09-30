@@ -11,6 +11,7 @@ import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 import oas.dreyka.oascore.config.sync.payload.OpenScreenRequestPayload;
 import oas.dreyka.oascore.config.sync.payload.Payloads;
+import oas.dreyka.oascore.config.watch.ServerExecutor;
 
 public final class ServerSync {
     private ServerSync() {
@@ -19,10 +20,9 @@ public final class ServerSync {
     public static void register(ConfigRegistry registry, ModTexts texts) {
         Payloads.register();
         AtomicReference<MinecraftServer> running = new AtomicReference<>();
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            running.set(server);
-            registry.useExecutor(Side.RULES, server::execute);
-        });
+        ServerLifecycleEvents.SERVER_STARTING.register(server ->
+            registry.useExecutor(Side.RULES, new ServerExecutor(server, () -> !server.isRunning() || server.isStopped())));
+        ServerLifecycleEvents.SERVER_STARTED.register(running::set);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             running.set(null);
             registry.useExecutor(Side.RULES, Runnable::run);

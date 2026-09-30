@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import oas.dreyka.oascore.api.Side;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,33 @@ class HandEditsTest {
         handEdits.onChange(file);
         assertEquals(0, reloads.get());
         queued.forEach(Runnable::run);
+        assertEquals(1, reloads.get());
+    }
+
+    @Test
+    void aServerRunsReloadsOnItsQueueAndDropsThemOnceStopped() throws IOException {
+        AtomicBoolean stopped = new AtomicBoolean();
+        List<Runnable> serverQueue = new ArrayList<>();
+        Executor standIn = task -> {
+            if (stopped.get()) {
+                task.run();
+            } else {
+                serverQueue.add(task);
+            }
+        };
+        HandEdits handEdits = new HandEdits(new OwnWrites());
+        handEdits.useExecutor(Side.RULES, new ServerExecutor(standIn, stopped::get));
+        AtomicInteger reloads = new AtomicInteger();
+        Path file = folder.resolve("demo.json");
+        handEdits.track(file, Side.RULES, reloads::incrementAndGet);
+        Files.writeString(file, "{}");
+        handEdits.onChange(file);
+        assertEquals(List.of(0, 1), List.of(reloads.get(), serverQueue.size()));
+        serverQueue.removeFirst().run();
+        assertEquals(1, reloads.get());
+        stopped.set(true);
+        Files.writeString(file, "{\"general\": {}}");
+        assertDoesNotThrow(() -> handEdits.onChange(file));
         assertEquals(1, reloads.get());
     }
 
