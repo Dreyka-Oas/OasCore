@@ -12,8 +12,8 @@ public record RuleValuesPayload(String modId, Map<String, String> values) implem
     public static final Type<RuleValuesPayload> TYPE = new Type<>(Payloads.id("rule_values"));
     public static final StreamCodec<ByteBuf, RuleValuesPayload> CODEC = StreamCodec.composite(
         ByteBufCodecs.STRING_UTF8, RuleValuesPayload::modId,
-        ByteBufCodecs.<ByteBuf, String, String, Map<String, String>>map(LinkedHashMap::new,
-            ByteBufCodecs.STRING_UTF8, ByteBufCodecs.STRING_UTF8, Payloads.MAX_ENTRIES), RuleValuesPayload::values,
+        Payloads.counted(ByteBufCodecs.<ByteBuf, String, String, Map<String, String>>map(LinkedHashMap::new,
+            ByteBufCodecs.STRING_UTF8, ByteBufCodecs.STRING_UTF8, Payloads.MAX_ENTRIES)), RuleValuesPayload::values,
         RuleValuesPayload::new);
 
     public RuleValuesPayload {

@@ -37,6 +37,16 @@ class WireBoundsTest {
     }
 
     @Test
+    void aNegativeCountIsRefusedLikeAHugeOne() {
+        refused(ModSchema.CODEC, buffer -> choicesCounted(buffer, -1));
+        refused(RuleValuesPayload.CODEC, buffer -> buffer.writeUtf("demo").writeVarInt(-1));
+        refused(EditResultPayload.CODEC, buffer -> buffer.writeUtf("demo").writeUtf("key").writeUtf("")
+            .writeUtf("TOO_LONG").writeVarInt(-1));
+        refused(RulesSchemaPayload.CODEC, buffer -> buffer.writeBoolean(true).writeVarInt(-1));
+        refused(ModSchema.CODEC, buffer -> buffer.writeUtf("demo").writeUtf("Demo").writeVarInt(-1));
+    }
+
+    @Test
     void aCountJustAboveTheMaximumIsRefused() {
         refused(EditResultPayload.CODEC, buffer -> buffer.writeUtf("demo").writeUtf("key").writeUtf("")
             .writeUtf("TOO_LONG").writeVarInt(Payloads.MAX_ENTRIES + 1));

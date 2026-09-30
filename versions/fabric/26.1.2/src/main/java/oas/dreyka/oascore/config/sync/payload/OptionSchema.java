@@ -15,7 +15,7 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
     public static final StreamCodec<FriendlyByteBuf, List<OptionSchema>> KNOWN_LIST_CODEC =
         StreamCodec.of(OptionSchema::writeAll, OptionSchema::readKnown);
     private static final StreamCodec<ByteBuf, List<String>> TEXTS =
-        ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(Payloads.MAX_ENTRIES));
+        ByteBufCodecs.STRING_UTF8.apply(Payloads.list());
 
     public OptionSchema {
         choices = List.copyOf(choices);
@@ -54,7 +54,7 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
     }
 
     private static List<OptionSchema> readKnown(FriendlyByteBuf buffer) {
-        int count = ByteBufCodecs.readCount(buffer, Payloads.MAX_ENTRIES);
+        int count = Payloads.readCount(buffer);
         List<OptionSchema> known = new ArrayList<>();
         for (int index = 0; index < count; index++) {
             read(buffer).ifPresent(known::add);

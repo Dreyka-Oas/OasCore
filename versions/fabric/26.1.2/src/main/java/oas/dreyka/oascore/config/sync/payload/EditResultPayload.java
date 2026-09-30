@@ -17,7 +17,7 @@ public record EditResultPayload(String modId, String key, String currentText, St
         ByteBufCodecs.STRING_UTF8, EditResultPayload::key,
         ByteBufCodecs.STRING_UTF8, EditResultPayload::currentText,
         ByteBufCodecs.STRING_UTF8, EditResultPayload::reason,
-        ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(Payloads.MAX_ENTRIES)), EditResultPayload::arguments,
+        ByteBufCodecs.STRING_UTF8.apply(Payloads.list()), EditResultPayload::arguments,
         EditResultPayload::new);
 
     public EditResultPayload {
