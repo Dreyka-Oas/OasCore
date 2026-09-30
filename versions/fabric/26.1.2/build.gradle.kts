@@ -1,5 +1,3 @@
-import net.fabricmc.loom.task.AbstractRunTask
-
 plugins {
     id("net.fabricmc.fabric-loom") version "1.18.2"
     `maven-publish`
@@ -7,8 +5,6 @@ plugins {
 
 version = project.property("mod_version") as String
 group = project.property("maven_group") as String
-
-val javaRelease = (project.property("java_version") as String).toInt()
 
 base {
     archivesName.set(project.property("archives_base_name") as String)
@@ -31,23 +27,10 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+apply(from = "gradle/java-release.gradle.kts")
+
 java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(javaRelease))
-        vendor.set(JvmVendorSpec.AZUL)
-    }
-    sourceCompatibility = JavaVersion.toVersion(javaRelease)
-    targetCompatibility = JavaVersion.toVersion(javaRelease)
     withSourcesJar()
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    options.encoding = "UTF-8"
-    options.release.set(javaRelease)
-}
-
-tasks.withType<AbstractRunTask>().configureEach {
-    javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
 }
 
 val modVersion = project.version
@@ -60,8 +43,6 @@ tasks.processResources {
 }
 
 tasks.test {
-    javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
-    systemProperty("oascore.javaRelease", javaRelease)
     useJUnitPlatform()
     testLogging.events("failed")
 }
