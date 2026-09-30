@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.config.io;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
@@ -17,13 +18,13 @@ public final class ExplanationWriter {
     private ExplanationWriter() {
     }
 
-    public static String render(ModSettings settings, String modName, Map<String, String> modEnglish,
+    public static String render(ModSettings settings, List<Side> sides, String modName, Map<String, String> modEnglish,
                                 Map<String, String> oasEnglish) {
         Texts texts = new Texts(settings.modId(), modEnglish, oasEnglish);
         StringBuilder out = new StringBuilder();
         out.append("# ").append(texts.oas("oascore.explain.title", modName)).append("\n\n");
         out.append(texts.oas("oascore.explain.intro", modName)).append("\n");
-        for (Side side : Side.values()) {
+        for (Side side : sides) {
             String fileName = ConfigPaths.fileName(settings.modId(), side);
             for (String category : settings.categories(side)) {
                 String title = texts.mod("category." + category, category);

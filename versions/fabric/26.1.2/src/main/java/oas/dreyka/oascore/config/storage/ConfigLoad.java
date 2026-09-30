@@ -111,12 +111,12 @@ public final class ConfigLoad {
         }
     }
 
-    public void explain(ConfigPaths paths, ModSettings settings) {
+    public void explain(ConfigPaths paths, ModSettings settings, List<Side> sides) {
         String modId = settings.modId();
-        String content = ExplanationWriter.render(settings, texts.name(modId), texts.lang(modId, ModTexts.ENGLISH),
+        String content = ExplanationWriter.render(settings, sides, texts.name(modId), texts.lang(modId, ModTexts.ENGLISH),
             LangFile.read(ModTexts.ENGLISH));
         try {
-            ConfigFileWriter.write(paths.explanation(), content);
+            ConfigFileWriter.writeIfChanged(paths.explanation(), content);
         } catch (IOException e) {
             LOGGER.error("OasCore could not write {}", paths.explanation(), e);
         }

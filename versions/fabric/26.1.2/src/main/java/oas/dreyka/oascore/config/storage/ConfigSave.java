@@ -1,11 +1,9 @@
 package oas.dreyka.oascore.config.storage;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.util.Arrays;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import oas.dreyka.oascore.api.Side;
@@ -59,10 +57,7 @@ public final class ConfigSave {
         String content = ConfigFileWriter.render(settings, side);
         try {
             ownWrites.remember(file, content);
-            byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
-            if (!Files.isRegularFile(file) || !Arrays.equals(Files.readAllBytes(file), bytes)) {
-                ConfigFileWriter.write(file, content);
-            }
+            ConfigFileWriter.writeIfChanged(file, content);
             return true;
         } catch (IOException e) {
             LOGGER.error("OasCore could not write {}", file, e);

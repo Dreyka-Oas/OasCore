@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.boot.text.LangFile;
 import oas.dreyka.oascore.config.DemoSettings;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,8 @@ class ExplanationWriterTest {
 
     @Test
     void everyOptionGetsOneLineWithItsKeyTypeDefaultAndBounds() {
-        String text = ExplanationWriter.render(DemoSettings.standalone().settings, "Demo", ENGLISH, LangFile.read("en_us"));
+        String text = ExplanationWriter.render(DemoSettings.standalone().settings, List.of(Side.values()), "Demo", ENGLISH,
+            LangFile.read("en_us"));
         List<String> lines = text.lines().toList();
         assertEquals("# Demo settings", lines.getFirst());
         assertTrue(lines.contains("## General, in demo.json"), text);

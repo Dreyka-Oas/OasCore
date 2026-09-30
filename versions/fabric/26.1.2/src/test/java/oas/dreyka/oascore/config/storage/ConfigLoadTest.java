@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -87,6 +88,31 @@ class ConfigLoadTest {
         try (Stream<Path> kept = Files.list(backups())) {
             assertEquals(1, kept.count());
         }
+    }
+
+    @Test
+    void aServerExplainsOnlyTheFileItLoads() throws IOException {
+        Path serverRoot = oasRoot.resolve("server");
+        try (ConfigRegistry server = new ConfigRegistry(serverRoot, false, CLOCK, TestTexts.NONE)) {
+            new DemoSettings(server.define("demo"));
+            server.register("demo");
+        }
+        String explanation = Files.readString(serverRoot.resolve("demo/demo.md"));
+        assertTrue(explanation.contains("## general, in demo.json"), explanation);
+        assertFalse(explanation.contains("demo-client.json"), explanation);
+    }
+
+    @Test
+    void anExplanationThatDidNotChangeIsLeftAsItIs() throws IOException {
+        registry.register("demo");
+        Path explanation = oasRoot.resolve("demo/demo.md");
+        FileTime before = FileTime.from(Instant.parse("2020-01-01T00:00:00Z"));
+        Files.setLastModifiedTime(explanation, before);
+        try (ConfigRegistry nextStart = new ConfigRegistry(oasRoot, true, CLOCK, TestTexts.NONE)) {
+            new DemoSettings(nextStart.define("demo"));
+            nextStart.register("demo");
+        }
+        assertEquals(before, Files.getLastModifiedTime(explanation));
     }
 
     private Path rules() {

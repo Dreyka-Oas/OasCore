@@ -86,7 +86,7 @@ public final class ConfigRegistry implements AutoCloseable {
         }
         registered.add(modId);
         if (!sides.isEmpty()) {
-            load.explain(paths, settings);
+            load.explain(paths, settings, sides);
             handEdits.watch(paths.directory());
         }
     }

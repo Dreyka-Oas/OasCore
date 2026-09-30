@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.function.Function;
 import oas.dreyka.oascore.api.Side;
@@ -42,6 +43,15 @@ public final class ConfigFileWriter {
 
     public static void write(Path file, String content) throws IOException {
         write(file, content, channel -> channel);
+    }
+
+    public static boolean writeIfChanged(Path file, String content) throws IOException {
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        if (Files.isRegularFile(file) && Files.size(file) == bytes.length && Arrays.equals(Files.readAllBytes(file), bytes)) {
+            return false;
+        }
+        write(file, content);
+        return true;
     }
 
     static void write(Path file, String content, Function<FileChannel, WritableByteChannel> view) throws IOException {
