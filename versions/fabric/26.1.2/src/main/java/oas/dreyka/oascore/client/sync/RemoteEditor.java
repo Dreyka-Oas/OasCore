@@ -52,7 +52,7 @@ public final class RemoteEditor implements SettingEditor {
             if (ListenerFailure.endsTheProgram(e)) {
                 throw e;
             }
-            LOGGER.error("Edit callback for {} option {} failed", result.modId(), result.key(), e);
+            LOGGER.error("OasCore caught a failing edit callback of {} option {}", result.modId(), result.key(), e);
         }
     }
 

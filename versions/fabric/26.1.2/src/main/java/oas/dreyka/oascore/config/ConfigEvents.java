@@ -37,7 +37,7 @@ public final class ConfigEvents {
                 if (ListenerFailure.endsTheProgram(e)) {
                     throw e;
                 }
-                LOGGER.error("Listener for {} rules changed failed", settings.modId(), e);
+                LOGGER.error("OasCore caught a failing rules changed listener of {}", settings.modId(), e);
             }
         }
     }
@@ -50,7 +50,7 @@ public final class ConfigEvents {
                 if (ListenerFailure.endsTheProgram(e)) {
                     throw e;
                 }
-                LOGGER.error("Listener for {} broken file failed", file.modId(), e);
+                LOGGER.error("OasCore caught a failing broken file listener of {}", file.modId(), e);
             }
         }
     }
@@ -63,7 +63,7 @@ public final class ConfigEvents {
                 if (ListenerFailure.endsTheProgram(e)) {
                     throw e;
                 }
-                LOGGER.error("Listener for {} problems found failed", modId, e);
+                LOGGER.error("OasCore caught a failing problems found listener of {}", modId, e);
             }
         }
     }
