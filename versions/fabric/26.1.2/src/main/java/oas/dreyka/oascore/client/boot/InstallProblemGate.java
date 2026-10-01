@@ -1,12 +1,17 @@
 package oas.dreyka.oascore.client.boot;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import oas.dreyka.oascore.boot.InstallCheck;
+import oas.dreyka.oascore.boot.report.InstallProblem;
 import oas.dreyka.oascore.boot.report.InstallReport;
+import oas.dreyka.oascore.boot.text.BootKeys;
 import oas.dreyka.oascore.boot.text.BootText;
+import oas.dreyka.oascore.boot.text.ProblemText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,11 +31,26 @@ public final class InstallProblemGate {
             return null;
         }
         if (screen == null) {
-            String language = Minecraft.getInstance().getLanguageManager().getSelected();
-            screen = new InstallProblemScreen(report, BootText.forLanguage(language));
-            LOGGER.info("OasCore shows the install problem screen, {} row(s)", report.problems().size());
+            BootText text = BootText.forLanguage(Minecraft.getInstance().getLanguageManager().getSelected());
+            screen = new InstallProblemScreen(report, text);
+            LOGGER.info("OasCore shows the install problem screen in {}, {} row(s)", text.languageCode(),
+                report.problems().size());
+            screenLines(report, text).forEach(line -> LOGGER.info("OasCore screen line: {}", line));
         }
         return screen;
+    }
+
+    private static List<String> screenLines(InstallReport report, BootText text) {
+        List<String> lines = new ArrayList<>();
+        lines.add(text.template(BootKeys.TITLE));
+        for (InstallProblem problem : report.problems()) {
+            lines.add(text.format(BootKeys.ROW, problem.targetName(), text.template(ProblemText.kindKey(problem.kind()))));
+            ProblemText.versions(problem).ifPresent(versions -> lines.add(versions.format(text)));
+            lines.add(text.format(BootKeys.NEEDED_BY, ProblemText.requesters(problem)));
+            problem.violations().forEach(violation ->
+                lines.add(text.format(BootKeys.VIOLATION, violation.requesterName(), violation.constraint())));
+        }
+        return lines;
     }
 
     public static boolean holdsQuickPlay(Minecraft minecraft) {
