@@ -6,6 +6,10 @@
   "description": "Shared settings screen and startup check for OAS mods. Every OAS mod keeps its config in one screen, and a missing or too old API or Java shows a clear message instead of a crash.",
   "authors": ["Dreyka-Oas"],
   "license": "MIT",
+  "contact": {
+    "homepage": "https://github.com/Dreyka-Oas/oascore-support",
+    "issues": "https://github.com/Dreyka-Oas/oascore-support/issues"
+  },
   "icon": "assets/oascore/icon.png",
   "environment": "*",
   "languageAdapters": {
