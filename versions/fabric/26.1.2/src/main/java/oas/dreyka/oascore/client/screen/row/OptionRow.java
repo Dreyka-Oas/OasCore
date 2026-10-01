@@ -122,7 +122,7 @@ public abstract class OptionRow extends ListRow {
     private void receive(EditOutcome outcome) {
         if (outcome.isAccepted() || !outcome.currentText().isEmpty()) {
             option = option.withCurrent(outcome.currentText());
-            host.model().updateCurrent(modId, option.key(), outcome.currentText());
+            host.model().updateCurrent(modId, option, outcome.currentText());
             updateReset();
         }
         if (outcome.isAccepted()) {

@@ -86,9 +86,8 @@ public final class ScreenModel {
         return option.display() ? displayEditor : rulesEditor;
     }
 
-    public void updateCurrent(String modId, String key, String text) {
-        rules.computeIfPresent(modId, (id, mod) -> mod.withCurrent(key, text));
-        display.computeIfPresent(modId, (id, mod) -> mod.withCurrent(key, text));
+    public void updateCurrent(String modId, OptionSchema option, String text) {
+        (option.display() ? display : rules).computeIfPresent(modId, (id, mod) -> mod.withCurrent(option.key(), text));
     }
 
     public enum State {

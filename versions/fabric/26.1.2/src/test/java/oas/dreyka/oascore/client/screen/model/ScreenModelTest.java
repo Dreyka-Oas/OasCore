@@ -151,4 +151,14 @@ class ScreenModelTest {
         assertEquals(false, sent.display());
         assertSame(RULES, model.editorFor(sent));
     }
+
+    @Test
+    void anAcceptedValueChangesOnlyTheSideItCameFrom() {
+        ScreenModel model = ScreenModel.local(List.of(mod("zeta", "Zeta", rule("glow"))),
+            List.of(mod("zeta", "Zeta", display("glow"))), RULES, DISPLAY);
+
+        model.updateCurrent("zeta", display("glow"), "7");
+
+        assertEquals(List.of("1", "7"), model.options("zeta").stream().map(OptionSchema::currentText).toList());
+    }
 }
