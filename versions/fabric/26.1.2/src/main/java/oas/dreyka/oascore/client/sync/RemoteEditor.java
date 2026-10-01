@@ -49,9 +49,7 @@ public final class RemoteEditor implements SettingEditor {
         try {
             callback.accept(result.outcome());
         } catch (Throwable e) {
-            if (ListenerFailure.endsTheProgram(e)) {
-                throw e;
-            }
+            ListenerFailure.rethrowIfFatal(e);
             LOGGER.error("OasCore caught a failing edit callback of {} option {}", result.modId(), result.key(), e);
         }
     }

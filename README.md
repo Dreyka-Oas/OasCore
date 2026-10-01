@@ -117,8 +117,8 @@ public void onInitialize() {
 `rules` opens a category of rules and `display` a category of display settings. The types are
 `bool`, then `integer` and `decimal` with or without limits, `text` with a maximum length, and
 `choice` over any enum. Keys and category names are camelCase. A default outside its limits, a key
-declared twice or a key that is not camelCase throws while the class loads, so the mistake shows on
-the first launch rather than in a player's file.
+declared twice or a key that is not camelCase throws while the class loads, so the first launch
+fails on the mistake before it can reach a player's file.
 
 `get()` returns the current value without allocating, as an `int`, a `double` or a `boolean` for
 those types. On a client connected to a server, a rule returns the server's value once it has

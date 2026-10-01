@@ -55,9 +55,7 @@ public final class Slot<T> {
             try {
                 listener.run();
             } catch (Throwable e) {
-                if (ListenerFailure.endsTheProgram(e)) {
-                    throw e;
-                }
+                ListenerFailure.rethrowIfFatal(e);
                 LOGGER.error("OasCore caught a failing listener of {} option {}", modId, key, e);
             }
         }

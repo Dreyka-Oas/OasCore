@@ -38,16 +38,7 @@ public final class ConfigLoad {
     public LoadReport load(ConfigPaths paths, ModSettings settings, Side side) {
         Path file = paths.file(side);
         List<LoadReport.Problem> problems = new ArrayList<>();
-        boolean legacyStays = false;
-        if (side == Side.RULES) {
-            try {
-                LegacyConfig.moveIntoFolder(paths, clock).ifPresent(problems::add);
-            } catch (IOException e) {
-                LOGGER.error("OasCore could not move the old settings file {} aside, it stays where it is",
-                    paths.legacy().getFileName(), e);
-                legacyStays = true;
-            }
-        }
+        boolean legacyStays = side == Side.RULES && !moveLegacyAside(paths, problems);
         ConfigFileReader.Outcome outcome = ConfigFileReader.read(file, settings, side);
         problems.addAll(outcome.report().problems());
         boolean hold = legacyStays && outcome.status() == ConfigFileReader.Status.ABSENT;
@@ -57,14 +48,8 @@ public final class ConfigLoad {
         } else if (outcome.status() == ConfigFileReader.Status.ABSENT) {
             LOGGER.info("{} has no {} yet, OasCore writes the defaults", settings.modId(), file.getFileName());
         }
-        if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {
-            try {
-                Path backup = ConfigBackup.moveAside(file, paths.backups(), clock);
-                problems.add(new LoadReport.Problem(LoadReport.Kind.MOVED_TO_BACKUP, "", backup.getFileName().toString()));
-            } catch (IOException e) {
-                LOGGER.error("OasCore could not back up {}", file, e);
-                hold = true;
-            }
+        if (outcome.status() == ConfigFileReader.Status.UNREADABLE && !backUp(file, paths, problems)) {
+            hold = true;
         }
         outcome.found().forEach(ConfigFileReader.Found::store);
         if (!save.keepsWhatIsLeftOut(paths, outcome.report())) {
@@ -81,6 +66,28 @@ public final class ConfigLoad {
             rulesReports.put(settings.modId(), report);
         }
         return report;
+    }
+
+    private boolean moveLegacyAside(ConfigPaths paths, List<LoadReport.Problem> problems) {
+        try {
+            LegacyConfig.moveIntoFolder(paths, clock).ifPresent(problems::add);
+            return true;
+        } catch (IOException e) {
+            LOGGER.error("OasCore could not move the old settings file {} aside, it stays where it is",
+                paths.legacy().getFileName(), e);
+            return false;
+        }
+    }
+
+    private boolean backUp(Path file, ConfigPaths paths, List<LoadReport.Problem> problems) {
+        try {
+            Path backup = ConfigBackup.moveAside(file, paths.backups(), clock);
+            problems.add(new LoadReport.Problem(LoadReport.Kind.MOVED_TO_BACKUP, "", backup.getFileName().toString()));
+            return true;
+        } catch (IOException e) {
+            LOGGER.error("OasCore could not back up {}", file, e);
+            return false;
+        }
     }
 
     public Optional<LoadReport> lastRulesReport(String modId) {
