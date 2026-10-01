@@ -24,18 +24,19 @@ looks through every mod at once.
 A change applies the moment it is made, with no restart. A value the setting cannot take is
 refused, and the line at the bottom of the screen says why.
 
-## Rules and display settings
+## Rules, display settings and machine settings
 
-Every setting is one of two kinds. A rule decides how the game plays, so it belongs to the server:
+Every setting is one of three kinds. A rule decides how the game plays, so it belongs to the server:
 the server keeps the file, checks every change and sends the new value to all players. A display
 setting only changes what one player sees, and it stays on that player's computer whichever server
-they join.
+they join. A machine setting fits the computer that runs the game, such as how many threads a mod
+may use. A player and a server owner each keep their own, and no server sends or replaces it.
 
 In single player, and on a LAN world you host, every rule is yours to change. On a dedicated
 server, rules belong to operators, meaning players allowed to use `/gamerule`, and they change them
-from the same screen. Other players open it for their display settings only, which is also all
-that can change on a server without OasCore. Opened from the title screen through Mod Menu, the
-screen edits the files on your computer, the ones your single player worlds read.
+from the same screen. Other players open it for their display and machine settings only, which
+is also all that can change on a server without OasCore. Opened from the title screen through Mod
+Menu, the screen edits the files on your computer, the ones your single player worlds read.
 
 ## Where the files are
 
@@ -122,7 +123,8 @@ public void onInitialize() {
 category of machine settings: a thread count, a graphics card index, anything that belongs to the
 computer rather than to the world. They load everywhere, a dedicated server included, from
 `<modid>-local.json`, and they never travel: no server sends them, and none replaces them on a
-client. A player changes them in the settings screen, a server owner in the file. The types are
+client. A player changes them in the settings screen, a server owner in the file. `local` arrived
+in OasCore 1.1.0: a mod that uses it asks for `"oascore": ">=1.1.0"` in `depends`. The types are
 `bool`, then `integer` and `decimal` with or without limits, `text` with a maximum length, and
 `choice` over any enum. Keys and category names are camelCase. A default outside its limits, a key
 declared twice or a key that is not camelCase throws while the class loads, so the first launch
