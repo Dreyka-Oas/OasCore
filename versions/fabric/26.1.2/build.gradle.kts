@@ -133,6 +133,13 @@ fabricApi {
     }
 }
 
+tasks.register<Jar>("demoJar") {
+    archiveBaseName.set("oascore-demo")
+    archiveVersion.set(project.property("mod_version") as String)
+    destinationDirectory.set(layout.buildDirectory.dir("demo"))
+    from(sourceSets.named("gametest").map { it.output })
+}
+
 dependencies {
     "gametestCompileOnly"("com.terraformersmc:modmenu:${project.property("modmenu_version")}") {
         isTransitive = false
