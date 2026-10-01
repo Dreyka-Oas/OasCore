@@ -17,6 +17,10 @@ public final class TickQueue implements Executor {
         pending.add(task);
     }
 
+    public synchronized boolean hasPending() {
+        return !pending.isEmpty();
+    }
+
     public void drain() {
         List<Runnable> ready;
         synchronized (this) {

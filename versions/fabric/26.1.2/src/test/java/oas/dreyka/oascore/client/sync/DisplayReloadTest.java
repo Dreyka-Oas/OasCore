@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -16,7 +15,6 @@ import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.DemoSettings;
 import oas.dreyka.oascore.config.TestTexts;
 import oas.dreyka.oascore.config.io.ConfigPaths;
-import oas.dreyka.oascore.config.sync.payload.Payloads;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,15 +34,12 @@ class DisplayReloadTest {
         try (ConfigRegistry registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE)) {
             DemoSettings demo = new DemoSettings(registry.define("demo"));
             registry.register("demo");
-            Payloads.register();
-            ClientSync.register(registry);
-            CountDownLatch rulesReloaded = new CountDownLatch(1);
-            registry.events().onRulesChanged(settings -> rulesReloaded.countDown());
-            ConfigPaths paths = ConfigPaths.of(folder, "demo");
+            ClientSync.reloadDisplayOnTicks(registry);
+            ClientSync.tick();
+            Path display = ConfigPaths.of(folder, "demo").file(Side.DISPLAY);
 
-            replace(paths.file(Side.DISPLAY), "\"showParticles\": true", "\"showParticles\": false");
-            replace(paths.file(Side.RULES), "\"sleepDistance\": 48", "\"sleepDistance\": 100");
-            assertTrue(rulesReloaded.await(10, TimeUnit.SECONDS));
+            Files.writeString(display, Files.readString(display).replace("\"showParticles\": true", "\"showParticles\": false"));
+            assertTrue(queuedWithin(10));
 
             assertTrue(demo.showParticles.get());
             ClientSync.tick();
@@ -52,7 +47,11 @@ class DisplayReloadTest {
         }
     }
 
-    private static void replace(Path file, String from, String to) throws IOException {
-        Files.writeString(file, Files.readString(file).replace(from, to));
+    private static boolean queuedWithin(int seconds) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds);
+        while (!ClientSync.ticks().hasPending() && System.nanoTime() < deadline) {
+            Thread.sleep(20);
+        }
+        return ClientSync.ticks().hasPending();
     }
 }

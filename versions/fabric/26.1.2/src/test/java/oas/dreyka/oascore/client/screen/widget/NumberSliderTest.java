@@ -42,7 +42,6 @@ class NumberSliderTest {
         assertEquals(List.of(), sent);
 
         slider.keyReleased(key(GLFW.GLFW_KEY_RIGHT));
-        slider.release();
         assertEquals(1, sent.size());
         assertNotEquals("48", sent.getFirst());
     }

@@ -30,15 +30,19 @@ public final class ClientSync {
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(EditResultPayload.TYPE, (payload, context) -> EDITOR.complete(payload));
-        ClientPlayConnectionEvents.INIT.register((handler, client) -> {
-            EDITOR.connect(handler);
-            rules.connect(handler);
-        });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            EDITOR.disconnect(handler);
-            rules.disconnect(handler);
-        });
+        ClientPlayConnectionEvents.INIT.register((handler, client) -> connect(EDITOR, rules, handler));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> disconnect(EDITOR, rules, handler));
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
+    }
+
+    static void connect(RemoteEditor editor, RemoteRules rules, Object connection) {
+        editor.connect(connection);
+        rules.connect(connection);
+    }
+
+    static void disconnect(RemoteEditor editor, RemoteRules rules, Object connection) {
+        editor.disconnect(connection);
+        rules.disconnect(connection);
     }
 
     static void reloadDisplayOnTicks(ConfigRegistry registry) {
@@ -51,5 +55,9 @@ public final class ClientSync {
 
     public static SettingEditor editor() {
         return EDITOR;
+    }
+
+    public static TickQueue ticks() {
+        return TICKS;
     }
 }
