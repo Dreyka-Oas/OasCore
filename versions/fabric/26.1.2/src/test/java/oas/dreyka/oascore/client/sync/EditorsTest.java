@@ -16,6 +16,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
@@ -122,5 +123,22 @@ class EditorsTest {
 
         assertThrows(OutOfMemoryError.class,
             () -> editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100"))));
+    }
+
+    @Test
+    void theComputerEditorSendsEachSettingToItsOwnSide() throws IOException {
+        try (ConfigRegistry registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE)) {
+            MachineSettings machine = new MachineSettings(registry.define("machine"));
+            registry.register("machine");
+            LocalEditor editor = new LocalEditor(registry, List.of(Side.DISPLAY, Side.LOCAL));
+            List<EditOutcome> outcomes = new ArrayList<>();
+
+            editor.submit("machine", "cpuThreads", "8", outcomes::add);
+            editor.submit("machine", "speed", "9", outcomes::add);
+
+            assertTrue(outcomes.getFirst().isAccepted());
+            assertEquals(Refusal.Reason.UNKNOWN_OPTION, outcomes.get(1).refusal().orElseThrow().reason());
+            assertEquals(List.of(8, 3), List.of(machine.cpuThreads.get(), machine.speed.get()));
+        }
     }
 }

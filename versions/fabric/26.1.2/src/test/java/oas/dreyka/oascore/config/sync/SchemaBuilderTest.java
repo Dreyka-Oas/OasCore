@@ -9,7 +9,9 @@ import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
@@ -94,5 +96,19 @@ class SchemaBuilderTest {
 
     private static OptionSchema option(ModSchema schema, String key) {
         return schema.options().stream().filter(option -> option.key().equals(key)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void severalSidesComeInTheOrderAsked() {
+        ModSettings settings = new ModSettings("machine");
+        new MachineSettings(settings);
+        DemoSettings demo = new DemoSettings(new ModSettings("demo"));
+
+        ModSchema machine = SchemaBuilder.build(settings, List.of(Side.LOCAL, Side.RULES), FRENCH, "en_us");
+        ModSchema display = SchemaBuilder.build(demo.settings, List.of(Side.DISPLAY, Side.LOCAL), FRENCH, "en_us");
+
+        assertEquals(List.of("cpuThreads", "speed"), machine.options().stream().map(OptionSchema::key).toList());
+        assertEquals(List.of(true, false), machine.options().stream().map(OptionSchema::display).toList());
+        assertEquals(List.of("showParticles"), display.options().stream().map(OptionSchema::key).toList());
     }
 }

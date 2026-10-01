@@ -12,7 +12,9 @@ import oas.dreyka.oascore.config.EditOutcome;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.config.ConfigRegistry;
+import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
@@ -27,6 +29,7 @@ class RuleEditsTest {
     Path folder;
 
     private ConfigRegistry registry;
+    private MachineSettings machine;
 
     @BeforeAll
     static void bootstrap() {
@@ -39,6 +42,8 @@ class RuleEditsTest {
         registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE);
         new DemoSettings(registry.define("demo"));
         registry.register("demo");
+        machine = new MachineSettings(registry.define("machine"));
+        registry.register("machine");
     }
 
     @AfterEach
@@ -84,5 +89,18 @@ class RuleEditsTest {
 
         assertEquals(Optional.of("Alex set demo sleepDistance to 100, not saved, the settings file could not be written"),
             RuleEdits.changeLine("Alex", edit, "48", EditOutcome.refused("100", Refusal.of(Refusal.Reason.NOT_SAVED))));
+    }
+
+    @Test
+    void aRuleEditNamingALocalSettingIsRefusedAndChangesNothing() {
+        EditRulePayload edit = new EditRulePayload("machine", "cpuThreads", "40");
+
+        EditResultPayload operator = EditResultPayload.of("machine", "cpuThreads",
+            registry.edit("machine", "cpuThreads", "40", Side.RULES));
+        EditResultPayload player = RuleEdits.refusedWithoutRights(edit, registry);
+
+        assertEquals(List.of("UNKNOWN_OPTION", "NOT_ALLOWED"), List.of(operator.reason(), player.reason()));
+        assertEquals(List.of("", ""), List.of(operator.currentText(), player.currentText()));
+        assertEquals(2, machine.cpuThreads.get());
     }
 }

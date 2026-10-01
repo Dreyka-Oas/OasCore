@@ -58,4 +58,20 @@ class LocalSideTest {
             assertTrue(Files.readString(oasRoot.resolve("machine/machine-local.json")).contains("\"cpuThreads\": 8"));
         }
     }
+
+    @Test
+    void anUnreadableLocalFileIsMovedToTheBackupFolder() throws IOException {
+        Path folder = oasRoot.resolve("machine");
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("machine-local.json"), "{ broken");
+        try (ConfigRegistry registry = new ConfigRegistry(oasRoot, false, Clock.systemUTC(), TestTexts.NONE)) {
+            MachineSettings machine = new MachineSettings(registry.define("machine"));
+            registry.register("machine");
+
+            assertEquals(2, machine.cpuThreads.get());
+            try (var backups = Files.list(folder.resolve("backup"))) {
+                assertTrue(backups.anyMatch(file -> file.getFileName().toString().startsWith("machine-local-")));
+            }
+        }
+    }
 }
