@@ -46,7 +46,7 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
         List<ListRow> rows = new ArrayList<>();
         options.forEach((modId, modOptions) -> {
             if (options.size() > 1) {
-                rows.add(HeadingRow.mod(modId, Component.literal(host.model().modName(modId))));
+                rows.add(HeadingRow.mod(modId, Component.literal(host.model().modName(modId)), minecraft.font::width));
             }
             addOptionRows(rows, modId, modOptions);
         });
@@ -77,7 +77,8 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
         for (OptionSchema option : modOptions) {
             if (!option.category().equals(category)) {
                 category = option.category();
-                rows.add(HeadingRow.category(modId, category, ScreenTexts.categoryTitle(modId, option)));
+                rows.add(HeadingRow.category(modId, category, ScreenTexts.categoryTitle(modId, option),
+                    minecraft.font::width));
             }
             rows.add(rowFor(modId, option));
         }

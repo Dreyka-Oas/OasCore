@@ -27,7 +27,7 @@ class PopupLayerTest {
 
     @Test
     void arrowsMoveThroughTheChoicesAndEnterPicks() {
-        layer.open(popup(0));
+        layer.open(popup(0), 240);
 
         assertTrue(layer.keyPressed(key(GLFW.GLFW_KEY_DOWN)));
         layer.keyPressed(key(GLFW.GLFW_KEY_DOWN));
@@ -41,11 +41,11 @@ class PopupLayerTest {
 
     @Test
     void escapeAndTabCloseWithoutPicking() {
-        layer.open(popup(1));
+        layer.open(popup(1), 240);
         assertTrue(layer.keyPressed(key(GLFW.GLFW_KEY_ESCAPE)));
         assertFalse(layer.isOpen());
 
-        layer.open(popup(1));
+        layer.open(popup(1), 240);
         assertTrue(layer.keyPressed(key(GLFW.GLFW_KEY_TAB)));
         assertFalse(layer.isOpen());
         assertEquals(List.of(), picked);

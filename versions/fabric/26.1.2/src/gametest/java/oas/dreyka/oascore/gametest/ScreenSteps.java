@@ -37,8 +37,8 @@ public final class ScreenSteps {
 
     public static OptionRow readyRow(ClientGameTestContext context, ConfigScreen screen, String key) {
         await(context, key + " shows with the server's rules", client -> client.screen == screen
-            && screen.model().state() == ScreenModel.State.SERVER && screen.row(DemoOptions.MOD_ID, key).isPresent());
-        return context.computeOnClient(client -> screen.row(DemoOptions.MOD_ID, key).orElseThrow());
+            && screen.model().state() == ScreenModel.State.SERVER && list(screen).row(DemoOptions.MOD_ID, key).isPresent());
+        return context.computeOnClient(client -> list(screen).row(DemoOptions.MOD_ID, key).orElseThrow());
     }
 
     public static void focus(ClientGameTestContext context, ConfigScreen screen, OptionRow row,

@@ -36,7 +36,7 @@ public final class ShortText {
         return of(font::width, text, kept, width);
     }
 
-    static ShortText of(ToIntFunction<String> measure, String text, String kept, int width) {
+    public static ShortText of(ToIntFunction<String> measure, String text, String kept, int width) {
         if (measure.applyAsInt(text + kept) <= width) {
             return whole(text + kept);
         }

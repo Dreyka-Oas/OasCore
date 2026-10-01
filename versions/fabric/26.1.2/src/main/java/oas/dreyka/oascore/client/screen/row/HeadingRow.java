@@ -1,9 +1,11 @@
 package oas.dreyka.oascore.client.screen.row;
 
+import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.widget.ShortText;
 
 public final class HeadingRow extends ListRow {
     private static final int MOD_COLOR = 0xFFFFFFFF;
@@ -14,20 +16,33 @@ public final class HeadingRow extends ListRow {
     private final String category;
     private final Component title;
     private final int color;
+    private final ToIntFunction<String> measure;
+    private ShortText shown = ShortText.whole("");
 
-    private HeadingRow(String modId, String category, Component title, int color) {
+    private HeadingRow(String modId, String category, Component title, int color, ToIntFunction<String> measure) {
         this.modId = modId;
         this.category = category;
         this.title = title;
         this.color = color;
+        this.measure = measure;
     }
 
-    public static HeadingRow mod(String modId, Component name) {
-        return new HeadingRow(modId, "", name, MOD_COLOR);
+    public static HeadingRow mod(String modId, Component name, ToIntFunction<String> measure) {
+        return new HeadingRow(modId, "", name, MOD_COLOR, measure);
     }
 
-    public static HeadingRow category(String modId, String category, Component title) {
-        return new HeadingRow(modId, category, title, CATEGORY_COLOR);
+    public static HeadingRow category(String modId, String category, Component title, ToIntFunction<String> measure) {
+        return new HeadingRow(modId, category, title, CATEGORY_COLOR, measure);
+    }
+
+    ShortText title() {
+        return shown;
+    }
+
+    @Override
+    public void setWidth(int width) {
+        super.setWidth(width);
+        shown = ShortText.of(measure, title.getString(), "", getContentWidth());
     }
 
     @Override
@@ -38,7 +53,10 @@ public final class HeadingRow extends ListRow {
     @Override
     public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
         Font font = Minecraft.getInstance().font;
-        graphics.text(font, title, getContentX(), getContentBottom() - font.lineHeight - 2, color);
+        graphics.text(font, shown.shown(), getContentX(), getContentBottom() - font.lineHeight - 2, color);
         graphics.horizontalLine(getContentX(), getContentRight(), getContentBottom() - 1, LINE_COLOR);
+        if (hovered) {
+            shown.tooltip(graphics, font, mouseX, mouseY);
+        }
     }
 }

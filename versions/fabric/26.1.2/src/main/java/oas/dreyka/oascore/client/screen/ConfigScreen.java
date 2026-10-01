@@ -1,6 +1,5 @@
 package oas.dreyka.oascore.client.screen;
 
-import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -14,7 +13,6 @@ import net.minecraft.util.CommonColors;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ModelSource;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
-import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.ChoicePopup;
 import oas.dreyka.oascore.client.screen.widget.PopupLayer;
 import oas.dreyka.oascore.client.sync.SchemaReceiver;
@@ -46,7 +44,8 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
         search = addRenderableWidget(new EditBox(font, width / 2 - 100, 22, 200, 18, search, SEARCH_HINT));
         search.setResponder(text -> refresh());
         ScreenLayout layout = ScreenLayout.of(width);
-        column = addRenderableWidget(new ModColumn(minecraft, layout.columnWidth(), this::selectMod, this::scrollTo));
+        column = addRenderableWidget(new ModColumn(minecraft, layout.columnWidth(), this::selectMod,
+            (modId, category) -> list.scrollTo(modId, category)));
         column.updateSizeAndPosition(layout.columnWidth(), layout.listHeight(height), 8, ScreenLayout.TOP);
         list = addRenderableWidget(new OptionList(minecraft, this, layout.rowHeight()));
         list.updateSizeAndPosition(layout.listWidth(), layout.listHeight(height), layout.listX(), ScreenLayout.TOP);
@@ -57,10 +56,6 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     @Override
     protected void setInitialFocus() {
         setInitialFocus(search);
-    }
-
-    public void scrollTo(String modId, String category) {
-        list.scrollTo(modId, category);
     }
 
     @Override
@@ -84,7 +79,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        return popups.close() || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return popups.scroll(mouseX, mouseY, scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -119,7 +114,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     @Override
     public void openPopup(ChoicePopup popup) {
-        popups.open(popup);
+        popups.open(popup, height);
     }
 
     @Override
@@ -134,10 +129,6 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     public String statusText() {
         return status.text();
-    }
-
-    public Optional<OptionRow> row(String modId, String key) {
-        return list.row(modId, key);
     }
 
     private void refresh() {

@@ -8,7 +8,8 @@ import net.minecraft.client.input.KeyEvent;
 public final class PopupLayer {
     private Optional<ChoicePopup> open = Optional.empty();
 
-    public void open(ChoicePopup popup) {
+    public void open(ChoicePopup popup, int screenHeight) {
+        popup.fit(screenHeight);
         open = Optional.of(popup);
     }
 
@@ -20,6 +21,14 @@ public final class PopupLayer {
         boolean wasOpen = open.isPresent();
         open = Optional.empty();
         return wasOpen;
+    }
+
+    public boolean scroll(double mouseX, double mouseY, double amount) {
+        if (open.filter(popup -> popup.contains(mouseX, mouseY)).isPresent()) {
+            open.get().move(amount > 0 ? -1 : 1);
+            return true;
+        }
+        return close();
     }
 
     public boolean click(double mouseX, double mouseY) {
