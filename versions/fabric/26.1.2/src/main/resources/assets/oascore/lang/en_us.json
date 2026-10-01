@@ -25,6 +25,7 @@
   "oascore.explain.type.decimal": "Number.",
   "oascore.explain.type.text": "Text, %s characters at most.",
   "oascore.explain.type.choice": "One of %s.",
+  "oascore.explain.local": "The settings in %s stay on this computer: they are never sent to anyone, and a server never replaces them.",
   "oascore.explain.default": "Default: %s.",
   "oascore.explain.range": "Between %s and %s.",
   "oascore.notice.load_problems": "%1$s: %3$s was fixed while loading. Problems found: %2$s.",

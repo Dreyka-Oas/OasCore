@@ -29,9 +29,14 @@ public final class SchemaBuilder {
     }
 
     public static ModSchema build(ModSettings settings, Side side, ModTexts texts, String languageCode) {
+        return build(settings, List.of(side), texts, languageCode);
+    }
+
+    public static ModSchema build(ModSettings settings, List<Side> sides, ModTexts texts, String languageCode) {
         String modId = settings.modId();
         Map<String, String> lang = texts.lang(modId, languageCode);
-        List<OptionSchema> options = settings.settings(side).stream()
+        List<OptionSchema> options = sides.stream()
+            .flatMap(side -> settings.settings(side).stream())
             .map(setting -> option(modId, setting, lang))
             .toList();
         return new ModSchema(modId, texts.name(modId), options);
@@ -93,7 +98,7 @@ public final class SchemaBuilder {
             .toList();
         return new OptionSchema(key, setting.category(),
             lang.getOrDefault(modId + ".category." + setting.category(), setting.category()),
-            setting.side() == Side.DISPLAY, kind(option), lang.getOrDefault(prefix, key),
+            setting.side() != Side.RULES, kind(option), lang.getOrDefault(prefix, key),
             lang.getOrDefault(prefix + ".tooltip", ""), option.defaultText(), setting.currentText(),
             option.range().map(Option.Range::min).orElse(""), option.range().map(Option.Range::max).orElse(""),
             option instanceof TextOption text ? text.maxLength() : 0, choices, choiceNames);

@@ -2,5 +2,6 @@ package oas.dreyka.oascore.api;
 
 public enum Side {
     RULES,
-    DISPLAY
+    DISPLAY,
+    LOCAL
 }

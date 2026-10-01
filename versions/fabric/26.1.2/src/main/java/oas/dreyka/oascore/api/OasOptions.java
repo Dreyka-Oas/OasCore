@@ -20,4 +20,8 @@ public final class OasOptions {
     public OptionGroup display(String category) {
         return new OptionGroup(category, Side.DISPLAY, settings);
     }
+
+    public OptionGroup local(String category) {
+        return new OptionGroup(category, Side.LOCAL, settings);
+    }
 }

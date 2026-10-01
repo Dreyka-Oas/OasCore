@@ -25,7 +25,7 @@ public final class OpenRights {
 
     public static Optional<String> refusal(Minecraft client, ConfigRegistry registry) {
         boolean inWorld = client.getConnection() != null;
-        boolean display = registry.registered().stream().anyMatch(settings -> settings.hasSide(Side.DISPLAY));
+        boolean display = registry.registered().stream().anyMatch(settings -> settings.hasSide(Side.DISPLAY) || settings.hasSide(Side.LOCAL));
         boolean serverHasOasCore = inWorld && ClientPlayNetworking.canSend(OpenScreenRequestPayload.TYPE);
         return refusal(inWorld, display, serverHasOasCore, mayEdit(client));
     }

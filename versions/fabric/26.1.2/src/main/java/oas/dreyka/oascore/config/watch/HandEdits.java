@@ -22,6 +22,7 @@ public final class HandEdits implements AutoCloseable {
         this.ownWrites = ownWrites;
         executors.put(Side.RULES, Runnable::run);
         executors.put(Side.DISPLAY, Runnable::run);
+        executors.put(Side.LOCAL, Runnable::run);
     }
 
     public void track(Path file, Side side, Runnable reload) {

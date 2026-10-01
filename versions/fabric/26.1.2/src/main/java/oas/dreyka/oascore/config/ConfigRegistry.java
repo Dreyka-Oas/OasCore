@@ -74,7 +74,7 @@ public final class ConfigRegistry implements AutoCloseable {
         ConfigPaths paths = ConfigPaths.of(home.oasRoot(), modId);
         List<Side> sides = Arrays.stream(Side.values())
             .filter(settings::hasSide)
-            .filter(side -> home.client() || side == Side.RULES)
+            .filter(side -> home.client() || side != Side.DISPLAY)
             .toList();
         for (Side side : sides) {
             load.load(paths, settings, side);

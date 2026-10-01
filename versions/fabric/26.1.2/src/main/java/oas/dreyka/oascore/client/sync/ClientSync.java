@@ -47,6 +47,7 @@ public final class ClientSync {
 
     static void reloadDisplayOnTicks(ConfigRegistry registry) {
         registry.useExecutor(Side.DISPLAY, TICKS);
+        registry.useExecutor(Side.LOCAL, TICKS);
     }
 
     static void tick() {

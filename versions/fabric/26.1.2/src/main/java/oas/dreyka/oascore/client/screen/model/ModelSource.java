@@ -14,14 +14,16 @@ import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OpenScreenRequestPayload;
 
 public final class ModelSource {
+    private static final List<Side> COMPUTER_SIDES = List.of(Side.DISPLAY, Side.LOCAL);
+
     private ModelSource() {
     }
 
     public static ScreenModel open(Minecraft client, ConfigRegistry registry) {
         ModTexts texts = ModTexts.fromLoader();
         String language = client.options.languageCode;
-        List<ModSchema> display = schemas(registry, Side.DISPLAY, texts, language);
-        SettingEditor displayEditor = new LocalEditor(registry, Side.DISPLAY);
+        List<ModSchema> display = schemas(registry, COMPUTER_SIDES, texts, language);
+        SettingEditor displayEditor = new LocalEditor(registry, COMPUTER_SIDES);
         if (client.getConnection() == null) {
             List<ModSchema> rules = schemas(registry, Side.RULES, texts, language);
             return ScreenModel.local(rules, display, new LocalEditor(registry, Side.RULES), displayEditor);
@@ -34,9 +36,13 @@ public final class ModelSource {
     }
 
     public static List<ModSchema> schemas(ConfigRegistry registry, Side side, ModTexts texts, String language) {
+        return schemas(registry, List.of(side), texts, language);
+    }
+
+    public static List<ModSchema> schemas(ConfigRegistry registry, List<Side> sides, ModTexts texts, String language) {
         return registry.registered().stream()
-            .filter(settings -> settings.hasSide(side))
-            .map(settings -> SchemaBuilder.build(settings, side, texts, language))
+            .filter(settings -> sides.stream().anyMatch(settings::hasSide))
+            .map(settings -> SchemaBuilder.build(settings, sides, texts, language))
             .toList();
     }
 }

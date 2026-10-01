@@ -9,7 +9,11 @@ public record ConfigPaths(String modId, Path directory) {
     }
 
     public static String fileName(String modId, Side side) {
-        return side == Side.RULES ? modId + ".json" : modId + "-client.json";
+        return switch (side) {
+            case RULES -> modId + ".json";
+            case DISPLAY -> modId + "-client.json";
+            case LOCAL -> modId + "-local.json";
+        };
     }
 
     public Path file(Side side) {

@@ -1,0 +1,61 @@
+package oas.dreyka.oascore.config;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.config.fixture.MachineSettings;
+import oas.dreyka.oascore.config.fixture.TestTexts;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class LocalSideTest {
+    @TempDir
+    Path oasRoot;
+
+    @Test
+    void aDedicatedServerLoadsLocalSettingsFromTheirOwnFile() throws IOException {
+        Path folder = oasRoot.resolve("machine");
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("machine-local.json"), "{\"machine\": {\"cpuThreads\": 12}}");
+        try (ConfigRegistry registry = new ConfigRegistry(oasRoot, false, Clock.systemUTC(), TestTexts.NONE)) {
+            MachineSettings machine = new MachineSettings(registry.define("machine"));
+            registry.register("machine");
+
+            assertEquals(12, machine.cpuThreads.get());
+            assertTrue(Files.readString(folder.resolve("machine.json")).contains("speed"));
+            assertFalse(Files.readString(folder.resolve("machine.json")).contains("cpuThreads"));
+            assertFalse(Files.exists(folder.resolve("machine-client.json")));
+        }
+    }
+
+    @Test
+    void theExplanationNamesTheLocalFileAndSaysItStaysOnTheComputer() throws IOException {
+        try (ConfigRegistry registry = new ConfigRegistry(oasRoot, true, Clock.systemUTC(), TestTexts.NONE)) {
+            new MachineSettings(registry.define("machine"));
+            registry.register("machine");
+
+            String explanation = Files.readString(oasRoot.resolve("machine/machine.md"));
+            assertTrue(explanation.contains("machine-local.json"), explanation);
+            assertTrue(explanation.contains("never sent"), explanation);
+        }
+    }
+
+    @Test
+    void localSettingsAreEditedOnlyAsLocal() throws IOException {
+        try (ConfigRegistry registry = new ConfigRegistry(oasRoot, false, Clock.systemUTC(), TestTexts.NONE)) {
+            MachineSettings machine = new MachineSettings(registry.define("machine"));
+            registry.register("machine");
+
+            assertFalse(registry.edit("machine", "cpuThreads", "8", Side.RULES).isAccepted());
+            assertTrue(registry.edit("machine", "cpuThreads", "8", Side.LOCAL).isAccepted());
+            assertEquals(8, machine.cpuThreads.get());
+            assertTrue(Files.readString(oasRoot.resolve("machine/machine-local.json")).contains("\"cpuThreads\": 8"));
+        }
+    }
+}

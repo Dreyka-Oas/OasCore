@@ -34,6 +34,10 @@ public final class ExplanationWriter {
                     .forEach(setting -> out.append(line(setting, texts)).append("\n"));
             }
         }
+        if (sides.contains(Side.LOCAL)) {
+            out.append("\n").append(texts.oas("oascore.explain.local", ConfigPaths.fileName(settings.modId(), Side.LOCAL)))
+                .append("\n");
+        }
         return out.toString();
     }
 
