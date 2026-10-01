@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.gametest;
+package oas.dreyka.oascore.gametest.screen;
 
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.util.Util;

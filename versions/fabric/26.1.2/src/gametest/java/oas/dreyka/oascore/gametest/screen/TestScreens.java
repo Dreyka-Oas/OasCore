@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.gametest;
+package oas.dreyka.oascore.gametest.screen;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;

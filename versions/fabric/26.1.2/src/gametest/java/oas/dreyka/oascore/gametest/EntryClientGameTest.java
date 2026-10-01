@@ -1,5 +1,10 @@
 package oas.dreyka.oascore.gametest;
 
+import oas.dreyka.oascore.gametest.screen.ModMenuProbe;
+import oas.dreyka.oascore.gametest.screen.WidgetTooltips;
+import oas.dreyka.oascore.gametest.screen.TestScreens;
+import oas.dreyka.oascore.gametest.screen.ScreenSteps;
+import oas.dreyka.oascore.gametest.demo.DemoOptions;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;

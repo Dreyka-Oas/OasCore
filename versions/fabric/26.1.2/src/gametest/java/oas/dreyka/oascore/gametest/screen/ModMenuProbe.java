@@ -1,5 +1,6 @@
-package oas.dreyka.oascore.gametest;
+package oas.dreyka.oascore.gametest.screen;
 
+import oas.dreyka.oascore.gametest.demo.DemoOptions;
 import com.terraformersmc.modmenu.ModMenu;
 import net.minecraft.client.gui.screens.Screen;
 

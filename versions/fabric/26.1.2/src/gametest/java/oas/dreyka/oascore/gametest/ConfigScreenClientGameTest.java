@@ -1,5 +1,8 @@
 package oas.dreyka.oascore.gametest;
 
+import oas.dreyka.oascore.gametest.screen.TestScreens;
+import oas.dreyka.oascore.gametest.screen.ScreenSteps;
+import oas.dreyka.oascore.gametest.demo.DemoOptions;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;

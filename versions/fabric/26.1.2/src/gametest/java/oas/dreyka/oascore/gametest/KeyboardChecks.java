@@ -1,9 +1,12 @@
 package oas.dreyka.oascore.gametest;
 
+import oas.dreyka.oascore.gametest.screen.TestScreens;
+import oas.dreyka.oascore.gametest.screen.ScreenSteps;
+import oas.dreyka.oascore.gametest.demo.DemoOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
-import oas.dreyka.oascore.gametest.DemoOptions.SendMode;
+import oas.dreyka.oascore.gametest.demo.DemoOptions.SendMode;
 import org.lwjgl.glfw.GLFW;
 
 final class KeyboardChecks {

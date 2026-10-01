@@ -5,7 +5,7 @@
   "name": "OasCore Demo",
   "environment": "*",
   "entrypoints": {
-    "main": ["oas.dreyka.oascore.gametest.DemoMod"],
+    "main": ["oas.dreyka.oascore.gametest.demo.DemoMod"],
     "fabric-gametest": ["oas.dreyka.oascore.gametest.RuleEditGameTest"],
     "fabric-client-gametest": [
       "oas.dreyka.oascore.gametest.ConfigScreenClientGameTest",

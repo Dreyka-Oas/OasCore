@@ -1,5 +1,6 @@
-package oas.dreyka.oascore.gametest;
+package oas.dreyka.oascore.gametest.screen;
 
+import oas.dreyka.oascore.gametest.demo.DemoOptions;
 import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;

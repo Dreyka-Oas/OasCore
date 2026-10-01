@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.gametest;
+package oas.dreyka.oascore.gametest.demo;
 
 import oas.dreyka.oascore.api.OasConfig;
 import oas.dreyka.oascore.api.OasOptions;
