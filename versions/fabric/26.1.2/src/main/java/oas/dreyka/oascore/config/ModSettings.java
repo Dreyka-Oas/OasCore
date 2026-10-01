@@ -54,6 +54,10 @@ public final class ModSettings {
         return settings(side).stream().map(Setting::category).distinct().toList();
     }
 
+    public boolean hasComputerSettings() {
+        return hasSide(Side.DISPLAY) || hasSide(Side.LOCAL);
+    }
+
     public boolean hasSide(Side side) {
         return settings.stream().anyMatch(setting -> setting.side() == side);
     }

@@ -78,6 +78,15 @@ class LocalSideTest {
     }
 
     @Test
+    void aModWithOnlyLocalSettingsHasComputerSettings() {
+        ModSettings settings = new ModSettings("machine");
+        TestOptions.wrap(settings).local("machine").integer("cpuThreads", 2, 1, 64);
+
+        assertTrue(settings.hasComputerSettings());
+        assertFalse(new ModSettings("empty").hasComputerSettings());
+    }
+
+    @Test
     void aCategoryOnTwoSidesNamesTheProblem() {
         ModSettings settings = new ModSettings("machine");
         TestOptions.wrap(settings).rules("general").bool("enabled", true);

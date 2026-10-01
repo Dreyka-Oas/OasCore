@@ -3,6 +3,8 @@ package oas.dreyka.oascore.client.entry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Optional;
+import oas.dreyka.oascore.api.TestOptions;
+import oas.dreyka.oascore.config.ModSettings;
 import org.junit.jupiter.api.Test;
 
 class OpenRightsTest {
@@ -30,5 +32,13 @@ class OpenRightsTest {
     void anOperatorOnAServerWithoutOasCoreIsToldWhy() {
         assertEquals(Optional.of("oascore.command.no_oascore"), OpenRights.refusal(true, false, false, true));
         assertEquals(Optional.of("oascore.command.no_oascore"), OpenRights.refusal(true, false, false, false));
+    }
+
+    @Test
+    void aModWithOnlyLocalSettingsOpensItForEveryPlayer() {
+        ModSettings settings = new ModSettings("machine");
+        TestOptions.wrap(settings).local("machine").integer("cpuThreads", 2, 1, 64);
+
+        assertEquals(Optional.empty(), OpenRights.refusal(true, settings.hasComputerSettings(), true, false));
     }
 }

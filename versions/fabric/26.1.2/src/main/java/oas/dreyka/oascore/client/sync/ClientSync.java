@@ -17,7 +17,7 @@ public final class ClientSync {
     }
 
     public static void register(ConfigRegistry registry) {
-        reloadDisplayOnTicks(registry);
+        reloadComputerSettingsOnTicks(registry);
         RemoteRules rules = new RemoteRules(registry, TICKS);
         ClientPlayNetworking.registerGlobalReceiver(RuleValuesPayload.TYPE, (payload, context) -> {
             if (!context.client().hasSingleplayerServer()) {
@@ -45,7 +45,7 @@ public final class ClientSync {
         rules.disconnect(connection);
     }
 
-    static void reloadDisplayOnTicks(ConfigRegistry registry) {
+    static void reloadComputerSettingsOnTicks(ConfigRegistry registry) {
         registry.useExecutor(Side.DISPLAY, TICKS);
         registry.useExecutor(Side.LOCAL, TICKS);
     }

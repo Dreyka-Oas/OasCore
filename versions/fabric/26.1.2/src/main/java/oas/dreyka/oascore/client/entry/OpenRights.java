@@ -4,8 +4,8 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.permissions.Permissions;
-import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
+import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.sync.payload.OpenScreenRequestPayload;
 
 public final class OpenRights {
@@ -15,9 +15,9 @@ public final class OpenRights {
     private OpenRights() {
     }
 
-    static Optional<String> refusal(boolean inWorld, boolean hasDisplaySettings, boolean serverHasOasCore,
+    static Optional<String> refusal(boolean inWorld, boolean hasComputerSettings, boolean serverHasOasCore,
                                     boolean mayEdit) {
-        if (!inWorld || hasDisplaySettings || (serverHasOasCore && mayEdit)) {
+        if (!inWorld || hasComputerSettings || (serverHasOasCore && mayEdit)) {
             return Optional.empty();
         }
         return Optional.of(serverHasOasCore ? OPERATORS_ONLY : NO_OASCORE);
@@ -25,9 +25,9 @@ public final class OpenRights {
 
     public static Optional<String> refusal(Minecraft client, ConfigRegistry registry) {
         boolean inWorld = client.getConnection() != null;
-        boolean display = registry.registered().stream().anyMatch(settings -> settings.hasSide(Side.DISPLAY) || settings.hasSide(Side.LOCAL));
+        boolean computer = registry.registered().stream().anyMatch(ModSettings::hasComputerSettings);
         boolean serverHasOasCore = inWorld && ClientPlayNetworking.canSend(OpenScreenRequestPayload.TYPE);
-        return refusal(inWorld, display, serverHasOasCore, mayEdit(client));
+        return refusal(inWorld, computer, serverHasOasCore, mayEdit(client));
     }
 
     public static boolean canOpen(Minecraft client, ConfigRegistry registry) {

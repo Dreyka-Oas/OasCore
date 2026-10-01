@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.client.sync;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,6 +14,7 @@ import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.io.ConfigPaths;
 import org.junit.jupiter.api.BeforeAll;
@@ -34,7 +36,7 @@ class DisplayReloadTest {
         try (ConfigRegistry registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE)) {
             DemoSettings demo = new DemoSettings(registry.define("demo"));
             registry.register("demo");
-            ClientSync.reloadDisplayOnTicks(registry);
+            ClientSync.reloadComputerSettingsOnTicks(registry);
             ClientSync.tick();
             Path display = ConfigPaths.of(folder, "demo").file(Side.DISPLAY);
 
@@ -44,6 +46,24 @@ class DisplayReloadTest {
             assertTrue(demo.showParticles.get());
             ClientSync.tick();
             assertFalse(demo.showParticles.get());
+        }
+    }
+
+    @Test
+    void aLocalHandEditWaitsForOasCoresClientTick() throws IOException, InterruptedException {
+        try (ConfigRegistry registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE)) {
+            MachineSettings machine = new MachineSettings(registry.define("machine"));
+            registry.register("machine");
+            ClientSync.reloadComputerSettingsOnTicks(registry);
+            ClientSync.tick();
+            Path local = ConfigPaths.of(folder, "machine").file(Side.LOCAL);
+
+            Files.writeString(local, Files.readString(local).replace("\"cpuThreads\": 2", "\"cpuThreads\": 12"));
+            assertTrue(queuedWithin(10));
+
+            assertEquals(2, machine.cpuThreads.get());
+            ClientSync.tick();
+            assertEquals(12, machine.cpuThreads.get());
         }
     }
 
