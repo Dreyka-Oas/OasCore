@@ -2,6 +2,7 @@ package oas.dreyka.oascore.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -9,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.Test;
@@ -73,5 +75,15 @@ class LocalSideTest {
                 assertTrue(backups.anyMatch(file -> file.getFileName().toString().startsWith("machine-local-")));
             }
         }
+    }
+
+    @Test
+    void aCategoryOnTwoSidesNamesTheProblem() {
+        ModSettings settings = new ModSettings("machine");
+        TestOptions.wrap(settings).rules("general").bool("enabled", true);
+
+        IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class,
+            () -> TestOptions.wrap(settings).local("general").integer("cpuThreads", 2, 1, 64));
+        assertEquals("machine puts settings of two different sides in the category general", thrown.getMessage());
     }
 }

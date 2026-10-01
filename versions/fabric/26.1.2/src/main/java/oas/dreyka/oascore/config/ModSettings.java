@@ -32,7 +32,7 @@ public final class ModSettings {
             throw new IllegalArgumentException(modId + " declares the option " + option.key() + " twice");
         }
         if (settings.stream().anyMatch(setting -> setting.category().equals(category) && setting.side() != side)) {
-            throw new IllegalArgumentException(modId + " puts rules and display settings in the category " + category);
+            throw new IllegalArgumentException(modId + " puts settings of two different sides in the category " + category);
         }
         slot.describe(modId, option.key());
         settings.add(new Setting<>(category, side, option, slot));
