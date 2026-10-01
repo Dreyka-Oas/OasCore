@@ -41,7 +41,10 @@ public final class EntryClientGameTest implements FabricClientGameTest {
         context.getInput().setCursorPos(0, 0);
         context.setScreen(() -> new PauseScreen(true));
         context.takeScreenshot("oascore-pause-" + language);
-        TestScreens.pointAt(context, context.computeOnClient(client -> center(pauseButton(client.screen))));
+        AbstractWidget button = context.computeOnClient(client -> pauseButton(client.screen));
+        TestScreens.pointAt(context, context.computeOnClient(client -> center(button)));
+        ScreenSteps.await(context, "the OAS button tooltip is due on the next frame",
+            client -> WidgetTooltips.dueOnNextFrame(button));
         context.takeScreenshot("oascore-pause-tooltip-" + language);
         context.clickScreenButton("oascore.pause.button");
         context.waitForScreen(ConfigScreen.class);

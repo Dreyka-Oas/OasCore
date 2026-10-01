@@ -12,6 +12,7 @@
       "oas.dreyka.oascore.gametest.EntryClientGameTest"
     ]
   },
+  "mixins": ["oascore-gametest.mixins.json"],
   "depends": {
     "oascore": "*"
   }
