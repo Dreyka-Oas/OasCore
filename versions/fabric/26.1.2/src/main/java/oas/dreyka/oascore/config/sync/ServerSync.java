@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.config.sync;
 
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -20,12 +21,12 @@ public final class ServerSync {
     public static void register(ConfigRegistry registry, ModTexts texts) {
         Payloads.register();
         AtomicReference<MinecraftServer> running = new AtomicReference<>();
-        ServerLifecycleEvents.SERVER_STARTING.register(server ->
-            registry.useExecutor(Side.RULES, new ServerExecutor(server, () -> !server.isRunning() || server.isStopped())));
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> useServerThread(registry,
+            new ServerExecutor(server, () -> !server.isRunning() || server.isStopped()), server.isDedicatedServer()));
         ServerLifecycleEvents.SERVER_STARTED.register(running::set);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             running.set(null);
-            registry.useExecutor(Side.RULES, Runnable::run);
+            dropServerThread(registry, server.isDedicatedServer());
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             RuleBroadcast.sendEverything(handler.player, registry);
@@ -53,5 +54,19 @@ public final class ServerSync {
                 OpsNotice.problemsFound(server, modId, report, texts);
             }
         });
+    }
+
+    static void useServerThread(ConfigRegistry registry, Executor serverThread, boolean dedicated) {
+        registry.useExecutor(Side.RULES, serverThread);
+        if (dedicated) {
+            registry.useExecutor(Side.LOCAL, serverThread);
+        }
+    }
+
+    static void dropServerThread(ConfigRegistry registry, boolean dedicated) {
+        registry.useExecutor(Side.RULES, Runnable::run);
+        if (dedicated) {
+            registry.useExecutor(Side.LOCAL, Runnable::run);
+        }
     }
 }

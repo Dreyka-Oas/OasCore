@@ -132,7 +132,7 @@ fails on the mistake before it can reach a player's file.
 those types. On a client connected to a server, a rule returns the server's value once it has
 arrived. `onChange(listener)` runs after each change, on the server thread for a rule and on the
 render thread for a display setting. A machine setting runs it on a client's render thread, and on
-a dedicated server on the thread that watches the files. A rule whose value comes from a server runs it on the client's
+a dedicated server on the server thread. A rule whose value comes from a server runs it on the client's
 render thread. A setting renamed between two versions keeps the player's value through `renamedFrom`:
 
 ```java
