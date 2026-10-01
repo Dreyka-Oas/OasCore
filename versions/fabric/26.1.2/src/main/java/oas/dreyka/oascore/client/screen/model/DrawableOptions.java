@@ -41,6 +41,7 @@ final class DrawableOptions {
 
     private static boolean isNumber(String text) {
         try {
+            Double.parseDouble(text);
             return new BigDecimal(text).scale() <= MAX_DECIMALS;
         } catch (NumberFormatException notANumber) {
             return false;

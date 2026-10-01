@@ -94,6 +94,17 @@ class ScreenModelTest {
             assertDoesNotThrow(() -> SliderScale.of(option).text(SliderScale.of(option).fraction(option.currentText()))));
     }
 
+    @Test
+    void numbersWrittenInOtherDigitsAreLeftOut() {
+        ScreenModel model = ScreenModel.awaitingServer(List.of(), RULES, DISPLAY);
+
+        model.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta",
+            number("good", "48", "8", "256"), number("arabicMax", "48", "8", "\u0662\u0665\u0666"),
+            number("arabicCurrent", "\u0664\u0668", "8", "256")))));
+
+        assertEquals(List.of("good"), keys(model.options("zeta")));
+    }
+
     static ModSchema mod(String modId, String name, OptionSchema... options) {
         return new ModSchema(modId, name, List.of(options));
     }
