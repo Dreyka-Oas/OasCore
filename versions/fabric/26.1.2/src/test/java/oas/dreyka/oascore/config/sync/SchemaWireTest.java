@@ -11,7 +11,7 @@ import java.util.stream.IntStream;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.Side;
-import oas.dreyka.oascore.config.DemoSettings;
+import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;

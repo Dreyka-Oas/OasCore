@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.boot.text.LangFile;
-import oas.dreyka.oascore.config.DemoSettings;
+import oas.dreyka.oascore.config.fixture.DemoSettings;
 import org.junit.jupiter.api.Test;
 
 class ExplanationWriterTest {

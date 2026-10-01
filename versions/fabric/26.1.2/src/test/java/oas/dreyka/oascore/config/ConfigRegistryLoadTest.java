@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.config;
 
+import oas.dreyka.oascore.config.fixture.DemoSettings;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

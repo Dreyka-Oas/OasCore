@@ -1,4 +1,7 @@
-package oas.dreyka.oascore.config;
+package oas.dreyka.oascore.config.fixture;
+
+import oas.dreyka.oascore.config.ModSettings;
+import oas.dreyka.oascore.config.ModTexts;
 
 import java.util.Map;
 

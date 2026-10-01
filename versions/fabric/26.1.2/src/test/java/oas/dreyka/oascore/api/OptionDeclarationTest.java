@@ -11,7 +11,7 @@ import java.util.Map;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.TextOption;
-import oas.dreyka.oascore.config.DemoSettings;
+import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.Slot;

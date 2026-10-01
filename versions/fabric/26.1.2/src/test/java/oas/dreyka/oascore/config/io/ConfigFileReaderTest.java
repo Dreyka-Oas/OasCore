@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.api.Side;
-import oas.dreyka.oascore.config.DemoSettings;
+import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Outcome;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Status;
 import org.junit.jupiter.api.Test;
