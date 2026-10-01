@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
+import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.config.EditOutcome;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.config.ConfigRegistry;
@@ -62,5 +65,24 @@ class RuleEditsTest {
         assertEquals(List.of("demo", "k".repeat(64)), List.of(unknownKey.modId(), unknownKey.key()));
         assertEquals(List.of("k".repeat(64), "k".repeat(64)), List.of(unknownMod.modId(), unknownMod.key()));
         assertEquals("", unknownMod.currentText());
+    }
+
+    @Test
+    void theLogNamesWhoChangedARuleOnlyWhenItChanged() {
+        EditRulePayload edit = new EditRulePayload("demo", "sleepDistance", "100");
+
+        assertEquals(Optional.of("Alex set demo sleepDistance to 100"),
+            RuleEdits.changeLine("Alex", edit, "48", EditOutcome.accepted("100")));
+        assertEquals(Optional.empty(), RuleEdits.changeLine("Alex", edit, "100", EditOutcome.accepted("100")));
+        assertEquals(Optional.empty(), RuleEdits.changeLine("Alex", edit, "48",
+            EditOutcome.refused("48", Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, "8", "256"))));
+    }
+
+    @Test
+    void aValueAppliedButNotSavedIsLoggedWithWhoSetIt() {
+        EditRulePayload edit = new EditRulePayload("demo", "sleepDistance", "100");
+
+        assertEquals(Optional.of("Alex set demo sleepDistance to 100, not saved, the settings file could not be written"),
+            RuleEdits.changeLine("Alex", edit, "48", EditOutcome.refused("100", Refusal.of(Refusal.Reason.NOT_SAVED))));
     }
 }

@@ -22,6 +22,7 @@ import org.slf4j.LoggerFactory;
 public final class RuleEdits {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final int UNKNOWN_ECHO = 64;
+    private static final String NOT_SAVED = ", not saved, the settings file could not be written";
     private static final Set<String> REPORTED_LEFT_OUT = ConcurrentHashMap.newKeySet();
 
     private RuleEdits() {
@@ -54,16 +55,35 @@ public final class RuleEdits {
         if (!EditPermission.canEdit(server, player)) {
             return refusedWithoutRights(edit, registry);
         }
+        String before = rule(edit, registry).map(Setting::currentText).orElse("");
         EditOutcome outcome = registry.edit(edit.modId(), edit.key(), edit.text(), Side.RULES);
-        if (outcome.isAccepted()) {
-            LOGGER.info("{} set {} {} to {}", player.nameAndId().name(), edit.modId(), edit.key(), outcome.currentText());
-        }
+        changeLine(player.nameAndId().name(), edit, before, outcome).ifPresent(line -> {
+            if (outcome.isAccepted()) {
+                LOGGER.info("{}", line);
+            } else {
+                LOGGER.warn("{}", line);
+            }
+        });
         return EditResultPayload.of(edit.modId(), edit.key(), outcome);
+    }
+
+    static Optional<String> changeLine(String player, EditRulePayload edit, String before, EditOutcome outcome) {
+        boolean notSaved = outcome.refusal().filter(refusal -> refusal.reason() == Refusal.Reason.NOT_SAVED).isPresent();
+        if (outcome.currentText().equals(before) || !(outcome.isAccepted() || notSaved)) {
+            return Optional.empty();
+        }
+        String line = player + " set " + edit.modId() + " " + edit.key() + " to " + outcome.currentText();
+        return Optional.of(notSaved ? line + NOT_SAVED : line);
+    }
+
+    private static Optional<Setting<?>> rule(EditRulePayload edit, ConfigRegistry registry) {
+        return registry.find(edit.modId()).flatMap(settings -> settings.find(edit.key()))
+            .filter(found -> found.side() == Side.RULES);
     }
 
     public static EditResultPayload refusedWithoutRights(EditRulePayload edit, ConfigRegistry registry) {
         Optional<Setting<?>> setting = registry.find(edit.modId()).flatMap(settings -> settings.find(edit.key()));
-        String current = setting.filter(found -> found.side() == Side.RULES).map(Setting::currentText).orElse("");
+        String current = rule(edit, registry).map(Setting::currentText).orElse("");
         EditOutcome refused = EditOutcome.refused(current, Refusal.of(Refusal.Reason.NOT_ALLOWED));
         if (setting.isEmpty()) {
             String modId = SchemaBuilder.cut(edit.modId(), UNKNOWN_ECHO);
