@@ -41,6 +41,11 @@ public final class ScreenSteps {
         return context.computeOnClient(client -> list(screen).row(DemoOptions.MOD_ID, key).orElseThrow());
     }
 
+    public static void scrollToRow(ClientGameTestContext context, ConfigScreen screen, String key, String category) {
+        readyRow(context, screen, key);
+        context.runOnClient(client -> list(screen).scrollTo(DemoOptions.MOD_ID, category));
+    }
+
     public static void focus(ClientGameTestContext context, ConfigScreen screen, OptionRow row,
                              GuiEventListener control) {
         context.runOnClient(client -> ComponentPath.path(screen,
