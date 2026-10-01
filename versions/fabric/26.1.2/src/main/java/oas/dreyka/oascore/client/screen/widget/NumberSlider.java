@@ -29,6 +29,10 @@ public final class NumberSlider extends AbstractSliderButton {
         sent.show(text);
     }
 
+    public void refuse(String current) {
+        sent.refuse(current);
+    }
+
     @Override
     protected void updateMessage() {
     }
@@ -52,7 +56,7 @@ public final class NumberSlider extends AbstractSliderButton {
 
     void release() {
         String text = scale.text(value);
-        if (sent.send(text)) {
+        if (sent.confirm(text)) {
             commit.accept(text);
         }
     }

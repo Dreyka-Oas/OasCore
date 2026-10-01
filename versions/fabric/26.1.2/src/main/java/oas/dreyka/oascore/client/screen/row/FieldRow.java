@@ -14,7 +14,7 @@ public final class FieldRow extends OptionRow {
     public FieldRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
         int maxLength = option.kind() == OptionSchema.Kind.TEXT ? option.maxLength() : NUMBER_LENGTH;
-        this.box = new CommitBox(ScreenTexts.optionName(modId, option), CONTROL_WIDTH, maxLength, this::submit);
+        this.box = new CommitBox(host.getFont(), ScreenTexts.optionName(modId, option), CONTROL_WIDTH, maxLength, this::submit);
         box.show(option.currentText());
     }
 
@@ -34,8 +34,8 @@ public final class FieldRow extends OptionRow {
     }
 
     @Override
-    protected void markRefused(boolean refused) {
-        box.markRefused(refused);
+    protected void showRefused(String current) {
+        box.refuse(current);
     }
 
     @Override

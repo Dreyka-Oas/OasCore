@@ -1,7 +1,7 @@
 package oas.dreyka.oascore.client.screen.widget;
 
 import java.util.function.Consumer;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -14,8 +14,8 @@ public final class CommitBox extends EditBox {
     private final SentValue sent = new SentValue();
     private boolean refused;
 
-    public CommitBox(Component name, int width, int maxLength, Consumer<String> commit) {
-        super(Minecraft.getInstance().font, width, 20, name);
+    public CommitBox(Font font, Component name, int width, int maxLength, Consumer<String> commit) {
+        super(font, width, 20, name);
         this.commit = commit;
         setMaxLength(maxLength);
         setResponder(text -> markRefused(false));
@@ -23,13 +23,17 @@ public final class CommitBox extends EditBox {
 
     public void show(String text) {
         sent.show(text);
+        preview(text);
+    }
+
+    public void preview(String text) {
         setValue(text);
         moveCursorToStart(false);
     }
 
-    public void markRefused(boolean refused) {
-        this.refused = refused;
-        setTextColor(refused ? REFUSED_COLOR : NORMAL_COLOR);
+    public void refuse(String current) {
+        sent.refuse(current);
+        markRefused(true);
     }
 
     public boolean isRefused() {
@@ -39,7 +43,7 @@ public final class CommitBox extends EditBox {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (event.isConfirmation()) {
-            commitChange();
+            send(sent.confirm(getValue()));
             return true;
         }
         return super.keyPressed(event);
@@ -48,13 +52,18 @@ public final class CommitBox extends EditBox {
     @Override
     public void setFocused(boolean focused) {
         if (isFocused() && !focused) {
-            commitChange();
+            send(sent.leave(getValue()));
         }
         super.setFocused(focused);
     }
 
-    private void commitChange() {
-        if (sent.send(getValue())) {
+    private void markRefused(boolean refused) {
+        this.refused = refused;
+        setTextColor(refused ? REFUSED_COLOR : NORMAL_COLOR);
+    }
+
+    private void send(boolean due) {
+        if (due) {
             commit.accept(getValue());
         }
     }

@@ -30,11 +30,4 @@ public final class ToggleRow extends OptionRow {
     protected void showValue(String text) {
         toggle.setOn(Boolean.parseBoolean(text));
     }
-
-    @Override
-    protected void markRefused(boolean refused) {
-        if (refused) {
-            toggle.setOn(Boolean.parseBoolean(option().currentText()));
-        }
-    }
 }

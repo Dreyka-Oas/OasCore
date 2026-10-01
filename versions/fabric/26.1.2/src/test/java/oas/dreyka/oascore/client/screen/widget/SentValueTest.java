@@ -12,34 +12,47 @@ class SentValueTest {
     void theValueInPlaceIsNeverSent() {
         sent.show("48");
 
-        assertFalse(sent.send("48"));
+        assertFalse(sent.confirm("48"));
+        assertFalse(sent.leave("48"));
     }
 
     @Test
     void aTextGoesOnceUntilTheServerAnswers() {
         sent.show("48");
 
-        assertTrue(sent.send("64"));
-        assertFalse(sent.send("64"));
+        assertTrue(sent.confirm("64"));
+        assertFalse(sent.confirm("64"));
+        assertFalse(sent.leave("64"));
     }
 
     @Test
     void aRefusedTextIsNotSentAgainAtTheNextFocusLoss() {
         sent.show("48");
-        assertTrue(sent.send("999"));
+        assertTrue(sent.leave("999"));
+        sent.refuse("48");
 
-        assertFalse(sent.send("999"));
-        assertFalse(sent.send("48"));
-        assertTrue(sent.send("50"));
+        assertFalse(sent.leave("999"));
+        assertFalse(sent.leave("48"));
+        assertTrue(sent.leave("50"));
+    }
+
+    @Test
+    void enterSendsARefusedTextAgainEvenWhenTheServerKeptIt() {
+        sent.show("48");
+        assertTrue(sent.confirm("100"));
+        sent.refuse("100");
+
+        assertFalse(sent.leave("100"));
+        assertTrue(sent.confirm("100"));
     }
 
     @Test
     void anAcceptedValueBecomesTheReference() {
         sent.show("48");
-        sent.send("64");
+        sent.confirm("64");
         sent.show("64");
 
-        assertFalse(sent.send("64"));
-        assertTrue(sent.send("48"));
+        assertFalse(sent.confirm("64"));
+        assertTrue(sent.confirm("48"));
     }
 }

@@ -19,9 +19,9 @@ public final class SliderRow extends OptionRow {
 
     public SliderRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
-        this.box = new CommitBox(ScreenTexts.optionName(modId, option), CONTROL_WIDTH - SLIDER_WIDTH - GAP,
+        this.box = new CommitBox(host.getFont(), ScreenTexts.optionName(modId, option), CONTROL_WIDTH - SLIDER_WIDTH - GAP,
             NUMBER_LENGTH, this::submit);
-        this.slider = new NumberSlider(ScreenTexts.optionName(modId, option), SliderScale.of(option), SLIDER_WIDTH, box::show, this::submit);
+        this.slider = new NumberSlider(ScreenTexts.optionName(modId, option), SliderScale.of(option), SLIDER_WIDTH, box::preview, this::submit);
         showValue(option.currentText());
     }
 
@@ -43,8 +43,9 @@ public final class SliderRow extends OptionRow {
     }
 
     @Override
-    protected void markRefused(boolean refused) {
-        box.markRefused(refused);
+    protected void showRefused(String current) {
+        slider.refuse(current);
+        box.refuse(current);
     }
 
     @Override

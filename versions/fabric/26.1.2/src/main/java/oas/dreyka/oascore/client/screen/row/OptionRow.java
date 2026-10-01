@@ -34,14 +34,13 @@ public abstract class OptionRow extends ListRow {
     private final RowText text;
     private OptionSchema option;
     private List<AbstractWidget> widgets = List.of();
-    private ShortText name;
+    private ShortText name = ShortText.whole("");
 
     protected OptionRow(RowHost host, String modId, OptionSchema option) {
         this.host = host;
         this.modId = modId;
         this.option = option;
         this.text = new RowText(modId, option);
-        this.name = ShortText.whole("");
         this.reset = Button.builder(Component.literal("↺"), button -> submit(this.option.defaultText()))
             .size(20, 20)
             .tooltip(Tooltip.create(RESET))
@@ -57,7 +56,8 @@ public abstract class OptionRow extends ListRow {
 
     protected abstract void showValue(String text);
 
-    protected void markRefused(boolean refused) {
+    protected void showRefused(String current) {
+        showValue(current);
     }
 
     public Optional<CommitBox> valueBox() {
@@ -114,24 +114,25 @@ public abstract class OptionRow extends ListRow {
         try {
             host.model().editorFor(option).submit(modId, option.key(), text, this::receive);
         } catch (IllegalStateException notConnected) {
-            markRefused(true);
+            showRefused(option.currentText());
             host.showRefusal(ScreenTexts.notSent(host.model().modName(modId), ScreenTexts.optionName(modId, option)));
         }
     }
 
     private void receive(EditOutcome outcome) {
-        if (!outcome.isAccepted()) {
-            markRefused(true);
-            outcome.refusal().ifPresent(refusal -> host.showRefusal(
-                ScreenTexts.refusal(host.model().modName(modId), ScreenTexts.optionName(modId, option), refusal)));
+        if (outcome.isAccepted() || !outcome.currentText().isEmpty()) {
+            option = option.withCurrent(outcome.currentText());
+            host.model().updateCurrent(modId, option.key(), outcome.currentText());
+            updateReset();
+        }
+        if (outcome.isAccepted()) {
+            showValue(outcome.currentText());
+            host.clearRefusal();
             return;
         }
-        option = option.withCurrent(outcome.currentText());
-        host.model().updateCurrent(modId, option.key(), outcome.currentText());
-        showValue(outcome.currentText());
-        markRefused(false);
-        updateReset();
-        host.clearRefusal();
+        showRefused(option.currentText());
+        outcome.refusal().ifPresent(refusal -> host.showRefusal(
+            ScreenTexts.refusal(host.model().modName(modId), ScreenTexts.optionName(modId, option), refusal)));
     }
 
     private void updateReset() {
