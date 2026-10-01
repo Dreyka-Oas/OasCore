@@ -36,6 +36,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientLevel().waitForChunksRender();
             displayHandEditsWaitForTheClientTick(context);
+            ScreenSteps.readyRow(context, TestScreens.openSettings(context, DemoOptions.MOD_ID), "workerThreads");
             for (String language : LANGUAGES) {
                 TestScreens.useLanguage(context, language);
                 captureColumn(context, language);

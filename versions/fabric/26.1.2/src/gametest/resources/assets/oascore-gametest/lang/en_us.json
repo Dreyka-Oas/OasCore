@@ -19,5 +19,8 @@
   "oascore-gametest.config.showParticles": "Sleep particles",
   "oascore-gametest.config.showParticles.tooltip": "Shows small Z letters above sleeping mobs.",
   "oascore-gametest.config.particleDensity": "Particle density",
-  "oascore-gametest.config.particleDensity.tooltip": "Share of sleeping mobs that show particles, in percent."
+  "oascore-gametest.config.particleDensity.tooltip": "Share of sleeping mobs that show particles, in percent.",
+  "oascore-gametest.category.machine": "Machine",
+  "oascore-gametest.config.workerThreads": "Worker threads",
+  "oascore-gametest.config.workerThreads.tooltip": "Threads this computer gives to sleeping mobs."
 }

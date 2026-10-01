@@ -27,6 +27,9 @@ public final class DemoOptions {
     public static final BoolOption SHOW_PARTICLES = DISPLAY.bool("showParticles", true);
     public static final IntOption PARTICLE_DENSITY = DISPLAY.integer("particleDensity", 50, 0, 100);
 
+    private static final OptionGroup MACHINE = OPTIONS.local("machine");
+    public static final IntOption WORKER_THREADS = MACHINE.integer("workerThreads", 2, 1, 16);
+
     private DemoOptions() {
     }
 

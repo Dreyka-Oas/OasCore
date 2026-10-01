@@ -19,5 +19,8 @@
   "oascore-gametest.config.showParticles": "Particules de sommeil",
   "oascore-gametest.config.showParticles.tooltip": "Affiche de petits Z au-dessus des mobs endormis.",
   "oascore-gametest.config.particleDensity": "Densité des particules",
-  "oascore-gametest.config.particleDensity.tooltip": "Part des mobs endormis qui montrent des particules, en pour cent."
+  "oascore-gametest.config.particleDensity.tooltip": "Part des mobs endormis qui montrent des particules, en pour cent.",
+  "oascore-gametest.category.machine": "Machine",
+  "oascore-gametest.config.workerThreads": "Fils de calcul",
+  "oascore-gametest.config.workerThreads.tooltip": "Fils que cette machine donne aux mobs endormis."
 }
