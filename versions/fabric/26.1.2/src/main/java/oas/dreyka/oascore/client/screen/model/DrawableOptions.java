@@ -17,7 +17,14 @@ final class DrawableOptions {
     static ModSchema keep(ModSchema mod) {
         return new ModSchema(mod.modId(), mod.name(), mod.options().stream()
             .filter(option -> kept(mod.modId(), option))
+            .map(DrawableOptions::asRule)
             .toList());
+    }
+
+    private static OptionSchema asRule(OptionSchema option) {
+        return new OptionSchema(option.key(), option.category(), option.categoryTitle(), false, option.kind(),
+            option.name(), option.tooltip(), option.defaultText(), option.currentText(), option.min(), option.max(),
+            option.maxLength(), option.choices(), option.choiceNames());
     }
 
     private static boolean kept(String modId, OptionSchema option) {

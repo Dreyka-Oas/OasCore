@@ -74,7 +74,7 @@ class ScreenModelTest {
     void anAcceptedValueIsWhatTheNextRowShows() {
         ScreenModel model = ScreenModel.local(List.of(mod("zeta", "Zeta", rule("speed"))), List.of(), RULES, DISPLAY);
 
-        model.updateCurrent("zeta", "speed", "7");
+        model.updateCurrent("zeta", rule("speed"), "7");
 
         assertEquals("7", model.options("zeta").getFirst().currentText());
     }
@@ -139,5 +139,16 @@ class ScreenModelTest {
     private static OptionSchema option(String key, boolean display) {
         return new OptionSchema(key, "general", "General", display, OptionSchema.Kind.INTEGER, key, "", "1", "1",
             "", "", 0, List.of(), List.of());
+    }
+
+    @Test
+    void aServerOptionMarkedForTheComputerStillEditsAsARule() {
+        ScreenModel model = ScreenModel.awaitingServer(List.of(), RULES, DISPLAY);
+
+        model.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta", display("speed")))));
+
+        OptionSchema sent = model.options("zeta").getFirst();
+        assertEquals(false, sent.display());
+        assertSame(RULES, model.editorFor(sent));
     }
 }
