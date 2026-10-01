@@ -44,6 +44,7 @@ Each mod gets a folder under `config/oas/`, named after its mod id:
 ```
 config/oas/<modid>/<modid>.json          rules, read by the server
 config/oas/<modid>/<modid>-client.json   display settings, kept on the player's computer
+config/oas/<modid>/<modid>-local.json    machine settings, kept on the computer that runs the game
 config/oas/<modid>/<modid>.md            every setting explained, with its default and its limits
 config/oas/<modid>/backup/               damaged files moved aside, the five most recent kept
 ```
@@ -83,7 +84,7 @@ dedicated server the same report goes to the log, in English, and the server sto
 ### Declaring settings
 
 A mod declares its settings as static fields of one class, then registers them from
-`onInitialize`. This class gives a mod three rules and one display setting:
+`onInitialize`. This class gives a mod three rules, one display setting and one machine setting:
 
 ```java
 public final class ExampleOptions {
@@ -96,6 +97,9 @@ public final class ExampleOptions {
 
     private static final OptionGroup DISPLAY = OPTIONS.display("display");
     public static final BoolOption SHOW_PARTICLES = DISPLAY.bool("showParticles", true);
+
+    private static final OptionGroup MACHINE = OPTIONS.local("machine");
+    public static final IntOption WORKER_THREADS = MACHINE.integer("workerThreads", 2, 1, 16);
 
     private ExampleOptions() {
     }
@@ -114,7 +118,11 @@ public void onInitialize() {
 }
 ```
 
-`rules` opens a category of rules and `display` a category of display settings. The types are
+`rules` opens a category of rules and `display` a category of display settings. `local` opens a
+category of machine settings: a thread count, a graphics card index, anything that belongs to the
+computer rather than to the world. They load everywhere, a dedicated server included, from
+`<modid>-local.json`, and they never travel: no server sends them, and none replaces them on a
+client. A player changes them in the settings screen, a server owner in the file. The types are
 `bool`, then `integer` and `decimal` with or without limits, `text` with a maximum length, and
 `choice` over any enum. Keys and category names are camelCase. A default outside its limits, a key
 declared twice or a key that is not camelCase throws while the class loads, so the first launch
@@ -123,7 +131,8 @@ fails on the mistake before it can reach a player's file.
 `get()` returns the current value without allocating, as an `int`, a `double` or a `boolean` for
 those types. On a client connected to a server, a rule returns the server's value once it has
 arrived. `onChange(listener)` runs after each change, on the server thread for a rule and on the
-render thread for a display setting. A rule whose value comes from a server runs it on the client's
+render thread for a display setting. A machine setting runs it on a client's render thread, and on
+a dedicated server on the thread that watches the files. A rule whose value comes from a server runs it on the client's
 render thread. A setting renamed between two versions keeps the player's value through `renamedFrom`:
 
 ```java
