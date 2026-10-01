@@ -51,7 +51,7 @@ public final class ScreenModel {
 
     public void acceptServer(RulesSchemaPayload payload) {
         rules.clear();
-        payload.mods().forEach(mod -> rules.put(mod.modId(), mod));
+        payload.mods().forEach(mod -> rules.put(mod.modId(), DrawableOptions.keep(mod)));
         state = payload.canEdit() ? State.SERVER : State.DISPLAY_ONLY;
     }
 

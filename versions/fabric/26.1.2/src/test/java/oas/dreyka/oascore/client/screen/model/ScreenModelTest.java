@@ -1,11 +1,13 @@
 package oas.dreyka.oascore.client.screen.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import oas.dreyka.oascore.client.screen.widget.SliderScale;
 import oas.dreyka.oascore.client.sync.SettingEditor;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
@@ -77,6 +79,21 @@ class ScreenModelTest {
         assertEquals("7", model.options("zeta").getFirst().currentText());
     }
 
+    @Test
+    void optionsTheScreenCannotDrawAreLeftOut() {
+        ScreenModel model = ScreenModel.awaitingServer(List.of(), RULES, DISPLAY);
+
+        model.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta",
+            number("good", "48", "8", "256"), number("badMin", "48", "eight", "256"), number("badCurrent", "x", "8", "256"),
+            number("tinyStep", "1E-999999999", "0", "1"),
+            choice("noChoice", List.of(), List.of()), choice("fewNames", List.of("a", "b"), List.of("A")),
+            text("negativeLength", -1), text("noLength", 0)))));
+
+        assertEquals(List.of("good"), keys(model.options("zeta")));
+        model.options("zeta").stream().filter(SliderScale::fits).forEach(option ->
+            assertDoesNotThrow(() -> SliderScale.of(option).text(SliderScale.of(option).fraction(option.currentText()))));
+    }
+
     static ModSchema mod(String modId, String name, OptionSchema... options) {
         return new ModSchema(modId, name, List.of(options));
     }
@@ -91,6 +108,21 @@ class ScreenModelTest {
 
     static List<String> keys(List<OptionSchema> options) {
         return options.stream().map(OptionSchema::key).toList();
+    }
+
+    private static OptionSchema number(String key, String current, String min, String max) {
+        return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.DECIMAL, key, "", "48", current,
+            min, max, 0, List.of(), List.of());
+    }
+
+    private static OptionSchema choice(String key, List<String> choices, List<String> names) {
+        return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.CHOICE, key, "", "a", "a", "", "",
+            0, choices, names);
+    }
+
+    private static OptionSchema text(String key, int maxLength) {
+        return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.TEXT, key, "", "", "", "", "",
+            maxLength, List.of(), List.of());
     }
 
     private static OptionSchema option(String key, boolean display) {

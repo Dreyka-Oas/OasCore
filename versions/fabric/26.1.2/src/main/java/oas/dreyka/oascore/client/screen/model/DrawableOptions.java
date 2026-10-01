@@ -1,0 +1,49 @@
+package oas.dreyka.oascore.client.screen.model;
+
+import java.math.BigDecimal;
+import java.util.stream.Stream;
+import oas.dreyka.oascore.config.sync.payload.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+final class DrawableOptions {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+    private static final int MAX_DECIMALS = 32;
+
+    private DrawableOptions() {
+    }
+
+    static ModSchema keep(ModSchema mod) {
+        return new ModSchema(mod.modId(), mod.name(), mod.options().stream()
+            .filter(option -> kept(mod.modId(), option))
+            .toList());
+    }
+
+    private static boolean kept(String modId, OptionSchema option) {
+        if (drawable(option)) {
+            return true;
+        }
+        LOGGER.warn("{} option {} from the server is left out of the settings screen, the screen cannot draw it",
+            modId, option.key());
+        return false;
+    }
+
+    private static boolean drawable(OptionSchema option) {
+        return switch (option.kind()) {
+            case BOOL -> true;
+            case TEXT -> option.maxLength() >= 1;
+            case CHOICE -> !option.choices().isEmpty() && option.choiceNames().size() == option.choices().size();
+            case INTEGER, DECIMAL -> Stream.of(option.min(), option.max()).allMatch(text -> text.isEmpty() || isNumber(text))
+                && isNumber(option.currentText()) && isNumber(option.defaultText());
+        };
+    }
+
+    private static boolean isNumber(String text) {
+        try {
+            return new BigDecimal(text).scale() <= MAX_DECIMALS;
+        } catch (NumberFormatException notANumber) {
+            return false;
+        }
+    }
+}
