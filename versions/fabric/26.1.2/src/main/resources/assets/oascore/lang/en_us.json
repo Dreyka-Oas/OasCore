@@ -54,5 +54,6 @@
   "oascore.refusal.not_saved": "Applied until the game closes: the settings file could not be written.",
   "oascore.command.unknown_mod": "No OAS mod is called %s.",
   "oascore.command.reserved": "This screen is for server operators only.",
+  "oascore.command.no_oascore": "This server does not use OasCore, so there is nothing to change here.",
   "oascore.pause.button": "OAS mod settings"
 }

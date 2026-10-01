@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.entry;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -35,8 +36,9 @@ public final class OasCommand {
             source.sendError(Component.translatable("oascore.command.unknown_mod", modId));
             return 0;
         }
-        if (!OpenRights.canOpen(source.getClient(), registry)) {
-            source.sendError(Component.translatable("oascore.command.reserved"));
+        Optional<String> refusal = OpenRights.refusal(source.getClient(), registry);
+        if (refusal.isPresent()) {
+            source.sendError(Component.translatable(refusal.get()));
             return 0;
         }
         source.getClient().schedule(() -> source.getClient().setScreen(new ConfigScreen(null, modId)));
