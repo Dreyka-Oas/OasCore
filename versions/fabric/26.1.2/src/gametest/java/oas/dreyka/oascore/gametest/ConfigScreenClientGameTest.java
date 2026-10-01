@@ -1,12 +1,22 @@
 package oas.dreyka.oascore.gametest;
 
 import java.util.List;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.network.chat.CommonComponents;
+import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
+import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import oas.dreyka.oascore.config.ConfigRegistry;
 import org.joml.Vector2i;
+import org.lwjgl.glfw.GLFW;
 
 public final class ConfigScreenClientGameTest implements FabricClientGameTest {
     private static final List<String> LANGUAGES = List.of("fr_fr", "en_us");
@@ -28,8 +38,49 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
             captureNarrow(context);
             context.getInput().resizeWindow(1920, 1080);
             KeyboardChecks.run(context);
+            leaveTheBoxBy(context, world, "Escape", screen -> context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE));
+            leaveTheBoxBy(context, world, "a click on Done", screen -> TestScreens.clickAt(context,
+                context.computeOnClient(client -> center(doneButton(screen)))));
+            leaveTheBoxBy(context, world, "a click on the sendMode button", screen -> {
+                OptionRow sendMode = ScreenSteps.readyRow(context, screen, "sendMode");
+                TestScreens.clickAt(context, context.computeOnClient(client -> center(sendMode.children().getFirst())));
+            });
+            useSleepDistance(world, "48");
             context.setScreen(() -> null);
         }
+    }
+
+    private static void leaveTheBoxBy(ClientGameTestContext context, TestSingleplayerContext world, String how,
+                                      Consumer<ConfigScreen> leave) {
+        useSleepDistance(world, "48");
+        ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
+        OptionRow row = ScreenSteps.readyRow(context, screen, "sleepDistance");
+        CommitBox box = row.valueBox().orElseThrow();
+        ScreenSteps.focus(context, screen, row, box);
+        context.runOnClient(client -> box.setValue(""));
+        context.getInput().typeChars("100");
+        leave.accept(screen);
+        ScreenSteps.await(context, "sleepDistance reads 100 after " + how, client ->
+            DemoOptions.SLEEP_DISTANCE.get() == 100);
+    }
+
+    private static void useSleepDistance(TestSingleplayerContext world, String text) {
+        world.getServer().runOnServer(server ->
+            ConfigRegistry.global().edit(DemoOptions.MOD_ID, "sleepDistance", text, Side.RULES));
+    }
+
+    private static AbstractWidget doneButton(ConfigScreen screen) {
+        return screen.children().stream()
+            .filter(Button.class::isInstance)
+            .map(Button.class::cast)
+            .filter(button -> CommonComponents.GUI_DONE.equals(button.getMessage()))
+            .findFirst()
+            .orElseThrow();
+    }
+
+    private static Vector2i center(GuiEventListener widget) {
+        ScreenRectangle area = widget.getRectangle();
+        return new Vector2i(area.left() + area.width() / 2, area.top() + area.height() / 2);
     }
 
     private static void captureColumn(ClientGameTestContext context, String language) {

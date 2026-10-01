@@ -98,6 +98,11 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     }
 
     @Override
+    public void removed() {
+        clearFocus();
+    }
+
+    @Override
     public ScreenModel model() {
         return model;
     }
