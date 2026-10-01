@@ -4,16 +4,16 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
-import org.joml.Vector2i;
+import oas.dreyka.oascore.gametest.mixin.ChatComponentAccessor;
 import org.lwjgl.glfw.GLFW;
 
 public final class EntryClientGameTest implements FabricClientGameTest {
@@ -41,8 +41,8 @@ public final class EntryClientGameTest implements FabricClientGameTest {
         context.getInput().setCursorPos(0, 0);
         context.setScreen(() -> new PauseScreen(true));
         context.takeScreenshot("oascore-pause-" + language);
-        AbstractWidget button = context.computeOnClient(client -> pauseButton(client.screen));
-        TestScreens.pointAt(context, context.computeOnClient(client -> center(button)));
+        AbstractWidget button = context.computeOnClient(client -> TestScreens.widget(client.screen, PAUSE_BUTTON));
+        TestScreens.pointAt(context, context.computeOnClient(client -> TestScreens.center(button)));
         ScreenSteps.await(context, "the OAS button tooltip is due on the next frame",
             client -> WidgetTooltips.dueOnNextFrame(button));
         context.takeScreenshot("oascore-pause-tooltip-" + language);
@@ -52,16 +52,27 @@ public final class EntryClientGameTest implements FabricClientGameTest {
 
     private static void openFromChat(ClientGameTestContext context, String language) {
         type(context, "/oas nothing");
+        String error = context.computeOnClient(client ->
+            Component.translatable("oascore.command.unknown_mod", "nothing").getString());
+        ScreenSteps.await(context, "the chat to read " + error, client -> lastChatLine(client).equals(error));
         context.takeScreenshot("oascore-command-" + language);
         type(context, "/oas " + DemoOptions.MOD_ID);
         context.waitForScreen(ConfigScreen.class);
+        checkShowsTheDemo(context, "/oas " + DemoOptions.MOD_ID);
     }
 
     private static void openFromModMenu(ClientGameTestContext context, String language) {
         context.setScreen(ModMenuProbe::openDemoSettings);
         context.waitFor(client -> client.screen instanceof ConfigScreen screen
             && screen.model().state() != ScreenModel.State.WAITING);
+        checkShowsTheDemo(context, "Mod Menu");
         context.takeScreenshot("oascore-modmenu-" + language);
+    }
+
+    private static void checkShowsTheDemo(ClientGameTestContext context, String opener) {
+        String shown = context.computeOnClient(client -> ((ConfigScreen) client.screen).selectedMod());
+        ScreenSteps.check(shown.equals(DemoOptions.MOD_ID), opener + " to open the screen on "
+            + DemoOptions.MOD_ID + ", not on \"" + shown + "\"");
     }
 
     private static void type(ClientGameTestContext context, String line) {
@@ -71,14 +82,8 @@ public final class EntryClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
     }
 
-    private static AbstractWidget pauseButton(Screen screen) {
-        return Screens.getWidgets(screen).stream()
-            .filter(widget -> PAUSE_BUTTON.equals(widget.getMessage()))
-            .findFirst()
-            .orElseThrow();
-    }
-
-    private static Vector2i center(AbstractWidget widget) {
-        return new Vector2i(widget.getX() + widget.getWidth() / 2, widget.getY() + widget.getHeight() / 2);
+    private static String lastChatLine(Minecraft client) {
+        List<GuiMessage> messages = ((ChatComponentAccessor) client.gui.getChat()).oascore$allMessages();
+        return messages.isEmpty() ? "" : messages.getFirst().content().getString();
     }
 }

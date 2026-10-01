@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "oas.dreyka.oascore.gametest.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["AbstractWidgetAccessor", "WidgetTooltipHolderAccessor"],
+  "client": ["AbstractWidgetAccessor", "ChatComponentAccessor", "WidgetTooltipHolderAccessor"],
   "injectors": { "defaultRequire": 1 }
 }

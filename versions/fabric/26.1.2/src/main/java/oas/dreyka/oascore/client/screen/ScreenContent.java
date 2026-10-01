@@ -19,6 +19,10 @@ final class ScreenContent {
         this.selectedMod = selectedMod;
     }
 
+    String selectedMod() {
+        return selectedMod;
+    }
+
     void select(String modId) {
         selectedMod = modId;
     }

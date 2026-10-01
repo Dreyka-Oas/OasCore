@@ -123,6 +123,10 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
         refresh();
     }
 
+    public String selectedMod() {
+        return content.selectedMod();
+    }
+
     public boolean showsRefusal() {
         return status.showsRefusal();
     }

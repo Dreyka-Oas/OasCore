@@ -1,20 +1,25 @@
 package oas.dreyka.oascore.gametest;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.CommonComponents;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import oas.dreyka.oascore.client.sync.ClientSync;
 import oas.dreyka.oascore.config.ConfigRegistry;
+import oas.dreyka.oascore.config.io.ConfigPaths;
 import org.joml.Vector2i;
 import org.lwjgl.glfw.GLFW;
 
@@ -27,6 +32,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         context.getInput().resizeWindow(1920, 1080);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientLevel().waitForChunksRender();
+            displayHandEditsWaitForTheClientTick(context);
             for (String language : LANGUAGES) {
                 TestScreens.useLanguage(context, language);
                 captureColumn(context, language);
@@ -40,13 +46,40 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
             KeyboardChecks.run(context);
             leaveTheBoxBy(context, world, "Escape", screen -> context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE));
             leaveTheBoxBy(context, world, "a click on Done", screen -> TestScreens.clickAt(context,
-                context.computeOnClient(client -> center(doneButton(screen)))));
+                context.computeOnClient(client -> TestScreens.center(TestScreens.widget(screen, CommonComponents.GUI_DONE)))));
             leaveTheBoxBy(context, world, "a click on the sendMode button", screen -> {
                 OptionRow sendMode = ScreenSteps.readyRow(context, screen, "sendMode");
-                TestScreens.clickAt(context, context.computeOnClient(client -> center(sendMode.children().getFirst())));
+                TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(sendMode.children().getFirst())));
             });
             useSleepDistance(world, "48");
             context.setScreen(() -> null);
+        }
+    }
+
+    private static void displayHandEditsWaitForTheClientTick(ClientGameTestContext context) {
+        Path display = ConfigPaths.of(FabricLoader.getInstance().getConfigDir().resolve("oas"), DemoOptions.MOD_ID)
+            .file(Side.DISPLAY);
+        context.runOnClient(client -> {
+            ClientSync.ticks().drain();
+            replace(display, "\"showParticles\": true", "\"showParticles\": false");
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (!ClientSync.ticks().hasPending() && System.nanoTime() < deadline) {
+                LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(20));
+            }
+            ScreenSteps.check(ClientSync.ticks().hasPending() && DemoOptions.SHOW_PARTICLES.get(),
+                "the display hand edit queued for OasCore's client tick, not applied before it");
+        });
+        ScreenSteps.await(context, "the client tick applies the display hand edit", client ->
+            !DemoOptions.SHOW_PARTICLES.get());
+        context.runOnClient(client -> replace(display, "\"showParticles\": false", "\"showParticles\": true"));
+        ScreenSteps.await(context, "the display hand edit undone", client -> DemoOptions.SHOW_PARTICLES.get());
+    }
+
+    private static void replace(Path file, String from, String to) {
+        try {
+            Files.writeString(file, Files.readString(file).replace(from, to));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
@@ -67,20 +100,6 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
     private static void useSleepDistance(TestSingleplayerContext world, String text) {
         world.getServer().runOnServer(server ->
             ConfigRegistry.global().edit(DemoOptions.MOD_ID, "sleepDistance", text, Side.RULES));
-    }
-
-    private static AbstractWidget doneButton(ConfigScreen screen) {
-        return screen.children().stream()
-            .filter(Button.class::isInstance)
-            .map(Button.class::cast)
-            .filter(button -> CommonComponents.GUI_DONE.equals(button.getMessage()))
-            .findFirst()
-            .orElseThrow();
-    }
-
-    private static Vector2i center(GuiEventListener widget) {
-        ScreenRectangle area = widget.getRectangle();
-        return new Vector2i(area.left() + area.width() / 2, area.top() + area.height() / 2);
     }
 
     private static void captureColumn(ClientGameTestContext context, String language) {

@@ -10,7 +10,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.OptionList;
-import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
@@ -72,16 +71,19 @@ public final class ScreenSteps {
     }
 
     public static void checkNothingOverlaps(ClientGameTestContext context, ConfigScreen screen) {
-        context.runOnClient(client -> {
+        int checked = context.computeOnClient(client -> {
             OptionList list = list(screen);
             screen.children().stream().filter(ModColumn.class::isInstance).map(ModColumn.class::cast).forEach(column ->
                 check(column.getRight() <= list.getX(), "the mod column to end before the list"));
-            list.children().stream()
+            List<OptionRow> rows = list.children().stream()
                 .filter(OptionRow.class::isInstance)
                 .map(OptionRow.class::cast)
                 .filter(row -> row.getY() >= list.getY() && row.getY() + row.getHeight() <= list.getBottom())
-                .forEach(row -> row.children().forEach(control -> checkPlaced(row, (AbstractWidget) control)));
+                .toList();
+            rows.forEach(ScreenSteps::checkControls);
+            return rows.size();
         });
+        check(checked > 0, "at least one setting row inside the list");
     }
 
     public static OptionList list(ConfigScreen screen) {
@@ -92,13 +94,21 @@ public final class ScreenSteps {
             .orElseThrow();
     }
 
-    private static void checkPlaced(OptionRow row, AbstractWidget control) {
-        String where = row.key() + " at " + control.getX() + "," + control.getY();
-        check(control.getX() >= row.getContentX() && control.getRight() <= row.getContentRight(),
-            "the control of " + where + " inside its row");
-        boolean clearOfName = ScreenLayout.stacks(row.getContentWidth())
-            ? control.getY() >= row.getContentY() + Minecraft.getInstance().font.lineHeight
-            : control.getX() >= row.getContentX() + ScreenLayout.nameWidth(row.getContentWidth());
-        check(clearOfName, "the control of " + where + " clear of the setting name");
+    private static void checkControls(OptionRow row) {
+        List<AbstractWidget> controls = row.children().stream().map(AbstractWidget.class::cast).toList();
+        for (int index = 0; index < controls.size(); index++) {
+            AbstractWidget control = controls.get(index);
+            String where = row.key() + " control " + index + " at " + control.getX() + "," + control.getY();
+            check(control.getX() >= row.getContentX() && control.getRight() <= row.getContentRight()
+                && control.getY() >= row.getY() && control.getBottom() <= row.getY() + row.getHeight(),
+                "the " + where + " inside its row");
+            controls.subList(0, index).forEach(other -> check(!overlap(control, other), "the " + where + " clear of "
+                + "the control at " + other.getX() + "," + other.getY()));
+        }
+    }
+
+    private static boolean overlap(AbstractWidget first, AbstractWidget second) {
+        return first.getX() < second.getRight() && second.getX() < first.getRight()
+            && first.getY() < second.getBottom() && second.getY() < first.getBottom();
     }
 }

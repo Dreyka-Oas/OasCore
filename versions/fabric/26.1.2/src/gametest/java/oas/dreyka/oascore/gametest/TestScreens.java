@@ -1,7 +1,13 @@
 package oas.dreyka.oascore.gametest;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import org.joml.Vector2i;
@@ -38,6 +44,18 @@ public final class TestScreens {
         context.getInput().setCursorPos(x, y);
         ScreenSteps.await(context, "the pointer reaches " + guiPoint, client ->
             client.mouseHandler.xpos() == x && client.mouseHandler.ypos() == y);
+    }
+
+    public static AbstractWidget widget(Screen screen, Component message) {
+        return Screens.getWidgets(screen).stream()
+            .filter(widget -> message.equals(widget.getMessage()))
+            .findFirst()
+            .orElseThrow();
+    }
+
+    public static Vector2i center(GuiEventListener widget) {
+        ScreenRectangle area = widget.getRectangle();
+        return new Vector2i(area.left() + area.width() / 2, area.top() + area.height() / 2);
     }
 
     public static void clickAt(ClientGameTestContext context, Vector2i guiPoint) {
