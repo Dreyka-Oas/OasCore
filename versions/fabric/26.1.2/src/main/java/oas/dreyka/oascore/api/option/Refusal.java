@@ -25,6 +25,10 @@ public record Refusal(Reason reason, List<String> arguments) {
         UNKNOWN_CHOICE,
         UNKNOWN_OPTION,
         NOT_ALLOWED,
-        NOT_SAVED
+        NOT_SAVED,
+        DUPLICATE,
+        TOO_MANY,
+        NOT_A_LIST,
+        BAD_ID
     }
 }
