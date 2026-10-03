@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.internal.LazilyParsedNumber;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -99,29 +100,47 @@ sealed interface ListEntries<E> {
     }
 
     record Integers(int min, int max) implements ListEntries<Integer> {
+        private static final int MOST_INT_DIGITS = 10;
+
         @Override
         public Parsed<Integer> read(JsonElement element) {
-            return isNumber(element) ? whole(element.getAsDouble()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_LIST));
+            if (!isNumber(element)) {
+                return Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_LIST));
+            }
+            BigDecimal number;
+            try {
+                number = element.getAsBigDecimal().stripTrailingZeros();
+            } catch (NumberFormatException e) {
+                return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
+            }
+            if (number.scale() > 0) {
+                return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
+            }
+            boolean farTooLong = number.precision() - number.scale() > MOST_INT_DIGITS;
+            return farTooLong ? Parsed.refused(outOfBounds()) : withinInt(number.toBigIntegerExact());
         }
 
         @Override
         public Parsed<Integer> readTyped(String text) {
             try {
-                return whole(Double.parseDouble(text));
+                return withinInt(new BigInteger(text.strip()));
             } catch (NumberFormatException e) {
                 return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
             }
         }
 
-        private static Parsed<Integer> whole(double number) {
-            boolean whole = Double.isFinite(number) && number == Math.rint(number);
-            return whole ? Parsed.accepted((int) number) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
+        private Parsed<Integer> withinInt(BigInteger number) {
+            return number.bitLength() >= Integer.SIZE ? Parsed.refused(outOfBounds()) : Parsed.accepted(number.intValue());
+        }
+
+        private Refusal outOfBounds() {
+            return Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, String.valueOf(min), String.valueOf(max));
         }
 
         @Override
         public Optional<Refusal> check(Integer entry) {
             boolean outside = entry < min || entry > max;
-            return outside ? Optional.of(Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, String.valueOf(min), String.valueOf(max))) : Optional.empty();
+            return outside ? Optional.of(outOfBounds()) : Optional.empty();
         }
 
         @Override

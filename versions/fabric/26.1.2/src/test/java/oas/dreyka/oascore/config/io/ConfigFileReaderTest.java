@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.api.option.IdKind;
@@ -140,6 +141,20 @@ class ConfigFileReaderTest {
         Outcome outcome = ConfigFileReader.read(file, settings, Side.RULES);
         assertEquals(Map.of("blocks", List.of("minecraft:stone", "create:gear")), values(outcome));
         assertEquals(List.of("OUT_OF_BOUNDS blocks [\"minecraft:stone\",\"create:gear\"]"), problems(outcome));
+    }
+
+    @Test
+    void anEntryOfTheWrongTypeIsDroppedAndTheOthersKept() throws IOException {
+        ModSettings settings = new ModSettings("demo");
+        OptionGroup general = TestOptions.wrap(settings).rules("general");
+        general.idList("blocks", IdKind.BLOCK, List.of());
+        general.integerList("levels", List.of(), 0, 10);
+        Path file = folder.resolve("demo.json");
+        Files.writeString(file, "{\"general\": {\"blocks\": [\"stone\", 5, \"create:gear\"], \"levels\": [1, \"x\", 3]}}");
+        Outcome outcome = ConfigFileReader.read(file, settings, Side.RULES);
+        assertEquals(Map.of("blocks", List.of("minecraft:stone", "create:gear"), "levels", List.of(1, 3)), values(outcome));
+        assertEquals(List.of("OUT_OF_BOUNDS blocks [\"minecraft:stone\",\"create:gear\"]", "OUT_OF_BOUNDS levels [1,3]"),
+            problems(outcome));
     }
 
     @Test

@@ -78,8 +78,12 @@ public final class ConfigFileReader {
             return Optional.empty();
         }
         T kept = value.get();
-        if (option.check(kept).isPresent()) {
+        boolean entriesDropped = element.isJsonArray() && kept instanceof List<?> list && list.size() < element.getAsJsonArray().size();
+        boolean refused = option.check(kept).isPresent();
+        if (refused) {
             kept = option.clamp(kept);
+        }
+        if (entriesDropped || refused) {
             problems.add(new LoadReport.Problem(LoadReport.Kind.OUT_OF_BOUNDS, option.key(), option.format(kept)));
         }
         return Optional.of(new Found<>(setting, kept));

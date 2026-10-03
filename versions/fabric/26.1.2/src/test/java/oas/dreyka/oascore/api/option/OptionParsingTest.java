@@ -169,6 +169,19 @@ class OptionParsingTest {
     }
 
     @Test
+    void wholeNumbersPastTheIntRangeAreOutOfBoundsAndOddFormsRefused() {
+        ListOption<Integer> whole = ListOption.integers("levels", List.of(), Integer.MIN_VALUE, Integer.MAX_VALUE, 8, new Slot<>(List.of()));
+        Refusal outside = Refusal.of(Reason.OUT_OF_BOUNDS, String.valueOf(Integer.MIN_VALUE), String.valueOf(Integer.MAX_VALUE));
+        assertRefused(outside, whole.accept("[5000000000]"));
+        assertEquals(Optional.of(outside), whole.checkEntry("5000000000"));
+        assertEquals(Optional.of(List.of()), whole.fromJson(JsonParser.parseString("[5000000000]")));
+        for (String odd : List.of("3f", "0x1p3", "1d", "1.5")) {
+            assertEquals(Optional.of(Refusal.of(Reason.NOT_WHOLE_NUMBER)), whole.checkEntry(odd), odd);
+        }
+        assertEquals(List.of(3), whole.accept("[3.0]").value());
+    }
+
+    @Test
     void clampDropsBadEntriesDuplicatesAndTheTail() {
         ListOption<Integer> whole = ListOption.integers("levels", List.of(), 0, 10, 3, new Slot<>(List.of()));
         assertEquals(List.of(1, 2, 3), whole.clamp(List.of(1, 99, 2, 1, 3, 4)));

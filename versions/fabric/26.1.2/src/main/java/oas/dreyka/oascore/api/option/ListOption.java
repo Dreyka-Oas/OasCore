@@ -193,7 +193,13 @@ public final class ListOption<E> extends Option<List<E>> {
         if (!element.isJsonArray()) {
             return Optional.empty();
         }
-        Parsed<List<E>> parsed = parse(element.toString());
-        return parsed.isAccepted() ? Optional.of(parsed.value()) : Optional.empty();
+        List<E> read = new ArrayList<>();
+        for (JsonElement item : element.getAsJsonArray()) {
+            Parsed<E> entry = entries.read(item);
+            if (entry.isAccepted()) {
+                read.add(entry.value());
+            }
+        }
+        return Optional.of(List.copyOf(read));
     }
 }
