@@ -114,8 +114,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
 
     private static void captureTooltip(ClientGameTestContext context, String language) {
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
-        OptionRow row = ScreenSteps.readyRow(context, screen, "particleDensity");
-        context.runOnClient(client -> ScreenSteps.list(screen).scrollTo(DemoOptions.MOD_ID, "display"));
+        OptionRow row = ScreenSteps.scrollToRow(context, screen, "particleDensity", "display");
         TestScreens.pointAt(context, context.computeOnClient(client ->
             new Vector2i(row.getContentX() + 10, row.getContentYMiddle())));
         context.takeScreenshot("oascore-tooltip-" + language);

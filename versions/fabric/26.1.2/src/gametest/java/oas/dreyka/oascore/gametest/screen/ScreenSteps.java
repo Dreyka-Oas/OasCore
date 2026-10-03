@@ -36,14 +36,30 @@ public final class ScreenSteps {
     }
 
     public static OptionRow readyRow(ClientGameTestContext context, ConfigScreen screen, String key) {
+        presentRow(context, screen, key);
+        return drawnRow(context, screen, key);
+    }
+
+    public static OptionRow scrollToRow(ClientGameTestContext context, ConfigScreen screen, String key, String category) {
+        presentRow(context, screen, key);
+        context.runOnClient(client -> list(screen).scrollTo(DemoOptions.MOD_ID, category));
+        return drawnRow(context, screen, key);
+    }
+
+    private static void presentRow(ClientGameTestContext context, ConfigScreen screen, String key) {
         await(context, key + " shows with the server's rules", client -> client.screen == screen
             && screen.model().state() == ScreenModel.State.SERVER && list(screen).row(DemoOptions.MOD_ID, key).isPresent());
+    }
+
+    private static OptionRow drawnRow(ClientGameTestContext context, ConfigScreen screen, String key) {
+        await(context, key + " to be laid out and drawn", client -> list(screen).row(DemoOptions.MOD_ID, key)
+            .filter(ScreenSteps::isLaidOut).isPresent());
         return context.computeOnClient(client -> list(screen).row(DemoOptions.MOD_ID, key).orElseThrow());
     }
 
-    public static void scrollToRow(ClientGameTestContext context, ConfigScreen screen, String key, String category) {
-        readyRow(context, screen, key);
-        context.runOnClient(client -> list(screen).scrollTo(DemoOptions.MOD_ID, category));
+    private static boolean isLaidOut(OptionRow row) {
+        return row.children().stream().map(AbstractWidget.class::cast)
+            .allMatch(control -> control.getX() != 0 || control.getY() != 0);
     }
 
     public static void focus(ClientGameTestContext context, ConfigScreen screen, OptionRow row,
