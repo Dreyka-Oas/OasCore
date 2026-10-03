@@ -8,7 +8,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.config.Slot;
 
-public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOption, TextOption, ChoiceOption {
+public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOption, TextOption, ChoiceOption, ListOption {
     private static final Pattern KEY = Pattern.compile("[a-z][a-zA-Z0-9]*");
     private static final Pattern FORMER_KEY = Pattern.compile("[A-Za-z][A-Za-z0-9_.-]*");
 

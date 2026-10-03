@@ -1,11 +1,14 @@
 package oas.dreyka.oascore.api;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
+import oas.dreyka.oascore.api.option.IdKind;
 import oas.dreyka.oascore.api.option.IntOption;
+import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.TextOption;
 import oas.dreyka.oascore.config.ModSettings;
@@ -56,6 +59,51 @@ public final class OptionGroup {
     public <E extends Enum<E>> ChoiceOption<E> choice(String key, E defaultValue) {
         Slot<E> slot = new Slot<>(requireDefault(key, defaultValue));
         return add(new ChoiceOption<>(key, defaultValue, slot), slot);
+    }
+
+    public ListOption<String> textList(String key, List<String> defaultValue, int maxLength) {
+        return textList(key, defaultValue, maxLength, ListOption.DEFAULT_MAX_ENTRIES);
+    }
+
+    public ListOption<String> textList(String key, List<String> defaultValue, int maxLength, int maxEntries) {
+        Slot<List<String>> slot = listSlot(key, defaultValue);
+        return addList(ListOption.texts(key, defaultValue, maxLength, maxEntries, slot), slot);
+    }
+
+    public ListOption<Integer> integerList(String key, List<Integer> defaultValue, int min, int max) {
+        return integerList(key, defaultValue, min, max, ListOption.DEFAULT_MAX_ENTRIES);
+    }
+
+    public ListOption<Integer> integerList(String key, List<Integer> defaultValue, int min, int max, int maxEntries) {
+        Slot<List<Integer>> slot = listSlot(key, defaultValue);
+        return addList(ListOption.integers(key, defaultValue, min, max, maxEntries, slot), slot);
+    }
+
+    public ListOption<Double> decimalList(String key, List<Double> defaultValue, double min, double max) {
+        return decimalList(key, defaultValue, min, max, ListOption.DEFAULT_MAX_ENTRIES);
+    }
+
+    public ListOption<Double> decimalList(String key, List<Double> defaultValue, double min, double max, int maxEntries) {
+        Slot<List<Double>> slot = listSlot(key, defaultValue);
+        return addList(ListOption.decimals(key, defaultValue, min, max, maxEntries, slot), slot);
+    }
+
+    public ListOption<String> idList(String key, IdKind kind, List<String> defaultValue) {
+        return idList(key, kind, defaultValue, ListOption.DEFAULT_MAX_ENTRIES);
+    }
+
+    public ListOption<String> idList(String key, IdKind kind, List<String> defaultValue, int maxEntries) {
+        Slot<List<String>> slot = listSlot(key, defaultValue);
+        return addList(ListOption.ids(key, Objects.requireNonNull(kind), defaultValue, maxEntries, slot), slot);
+    }
+
+    private <E> Slot<List<E>> listSlot(String key, List<E> defaultValue) {
+        return new Slot<>(List.copyOf(requireDefault(key, defaultValue)));
+    }
+
+    private <E> ListOption<E> addList(ListOption<E> option, Slot<List<E>> slot) {
+        slot.setLocal(option.defaultValue());
+        return add(option, slot);
     }
 
     private <T> T requireDefault(String key, T defaultValue) {

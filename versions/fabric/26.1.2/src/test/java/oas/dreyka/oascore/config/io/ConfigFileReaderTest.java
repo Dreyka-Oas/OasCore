@@ -13,6 +13,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.TestOptions;
+import oas.dreyka.oascore.api.option.IdKind;
+import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Outcome;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Status;
@@ -126,6 +129,26 @@ class ConfigFileReaderTest {
         String detail = read("{\n  \"general\": {\n    \"enabled\": true\n    \"sleepDistance\": 100\n  }\n}").report().problems().getFirst().detail();
         assertTrue(detail.matches("it is not valid JSON near line 4, column \\d+.*"), detail);
         assertFalse(detail.contains("Exception") || detail.contains("http") || detail.contains("$"), detail);
+    }
+
+    @Test
+    void aHandEditedListKeepsItsValidEntriesAndReportsTheRest() throws IOException {
+        ModSettings settings = new ModSettings("demo");
+        TestOptions.wrap(settings).rules("general").idList("blocks", IdKind.BLOCK, List.of());
+        Path file = folder.resolve("demo.json");
+        Files.writeString(file, "{\"general\": {\"blocks\": [\"stone\", \"Bad Id\", \"create:gear\", \"stone\"]}}");
+        Outcome outcome = ConfigFileReader.read(file, settings, Side.RULES);
+        assertEquals(Map.of("blocks", List.of("minecraft:stone", "create:gear")), values(outcome));
+        assertEquals(List.of("OUT_OF_BOUNDS blocks [\"minecraft:stone\",\"create:gear\"]"), problems(outcome));
+    }
+
+    @Test
+    void aListOfTheWrongTypeNamesWhatWasExpected() throws IOException {
+        ModSettings settings = new ModSettings("demo");
+        TestOptions.wrap(settings).rules("general").integerList("levels", List.of(), 0, 10);
+        Path file = folder.resolve("demo.json");
+        Files.writeString(file, "{\"general\": {\"levels\": 3}}");
+        assertEquals(List.of("WRONG_TYPE levels a list of whole numbers"), problems(ConfigFileReader.read(file, settings, Side.RULES)));
     }
 
     private Outcome read(String json) throws IOException {

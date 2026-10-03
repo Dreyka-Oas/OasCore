@@ -17,6 +17,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.TestOptions;
+import oas.dreyka.oascore.api.option.IdKind;
+import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -41,6 +44,22 @@ class ConfigFileWriterTest {
               }
             }
             """, ConfigFileWriter.render(DemoSettings.standalone().settings, Side.RULES));
+    }
+
+    @Test
+    void aListIsWrittenAsAJsonArray() {
+        ModSettings settings = new ModSettings("demo");
+        TestOptions.wrap(settings).rules("general").idList("blocks", IdKind.BLOCK, List.of("stone", "create:gear"));
+        assertEquals("""
+            {
+              "general": {
+                "blocks": [
+                  "minecraft:stone",
+                  "create:gear"
+                ]
+              }
+            }
+            """, ConfigFileWriter.render(settings, Side.RULES));
     }
 
     @Test

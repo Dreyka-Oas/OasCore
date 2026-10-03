@@ -17,6 +17,7 @@ import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
 import oas.dreyka.oascore.api.option.IntOption;
+import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.TextOption;
 import oas.dreyka.oascore.config.ModSettings;
@@ -91,6 +92,12 @@ public final class ConfigFileReader {
             case DoubleOption _ -> "a number";
             case TextOption _ -> "a text";
             case ChoiceOption<?> choice -> "one of " + String.join(", ", choice.names());
+            case ListOption<?> list -> switch (list.flavour()) {
+                case TEXT -> "a list of texts";
+                case INTEGER -> "a list of whole numbers";
+                case DECIMAL -> "a list of numbers";
+                case ID -> "a list of ids";
+            };
         };
     }
 

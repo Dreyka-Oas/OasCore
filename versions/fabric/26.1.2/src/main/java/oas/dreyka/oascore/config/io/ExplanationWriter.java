@@ -9,6 +9,7 @@ import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
 import oas.dreyka.oascore.api.option.IntOption;
+import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.TextOption;
 import oas.dreyka.oascore.config.ModSettings;
@@ -60,6 +61,16 @@ public final class ExplanationWriter {
             case DoubleOption _ -> texts.oas("oascore.explain.type.decimal");
             case TextOption text -> texts.oas("oascore.explain.type.text", text.maxLength());
             case ChoiceOption<?> choice -> texts.oas("oascore.explain.type.choice", String.join(", ", choice.names()));
+            case ListOption<?> list -> listType(list, texts);
+        };
+    }
+
+    private static String listType(ListOption<?> list, Texts texts) {
+        return switch (list.flavour()) {
+            case TEXT -> texts.oas("oascore.explain.type.list.text", list.maxLength(), list.maxEntries());
+            case INTEGER -> texts.oas("oascore.explain.type.list.integer", list.entryRange().min(), list.entryRange().max(), list.maxEntries());
+            case DECIMAL -> texts.oas("oascore.explain.type.list.decimal", list.entryRange().min(), list.entryRange().max(), list.maxEntries());
+            case ID -> texts.oas("oascore.explain.type.list." + list.idKind().orElseThrow().name().toLowerCase(Locale.ROOT), list.maxEntries());
         };
     }
 

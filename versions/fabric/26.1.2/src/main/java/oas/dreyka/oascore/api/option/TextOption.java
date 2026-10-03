@@ -6,7 +6,7 @@ import java.util.Optional;
 import oas.dreyka.oascore.config.Slot;
 
 public final class TextOption extends Option<String> {
-    private static final int LONGEST_SENDABLE = 8192;
+    static final int LONGEST_SENDABLE = 8192;
 
     private final int maxLength;
 

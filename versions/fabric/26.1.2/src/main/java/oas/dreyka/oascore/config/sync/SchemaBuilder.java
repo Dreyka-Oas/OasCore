@@ -13,6 +13,7 @@ import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
 import oas.dreyka.oascore.api.option.IntOption;
+import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.TextOption;
 import oas.dreyka.oascore.config.ModSettings;
@@ -37,6 +38,7 @@ public final class SchemaBuilder {
         Map<String, String> lang = texts.lang(modId, languageCode);
         List<OptionSchema> options = sides.stream()
             .flatMap(side -> settings.settings(side).stream())
+            .filter(setting -> !(setting.option() instanceof ListOption<?>))
             .map(setting -> option(modId, setting, lang))
             .toList();
         return new ModSchema(modId, texts.name(modId), options);
@@ -111,6 +113,7 @@ public final class SchemaBuilder {
             case DoubleOption _ -> OptionSchema.Kind.DECIMAL;
             case TextOption _ -> OptionSchema.Kind.TEXT;
             case ChoiceOption<?> _ -> OptionSchema.Kind.CHOICE;
+            case ListOption<?> _ -> throw new IllegalStateException(option.key() + ": list options are not sent to clients yet");
         };
     }
 }

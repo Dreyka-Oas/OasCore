@@ -9,7 +9,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import oas.dreyka.oascore.api.option.ChoiceOption;
+import oas.dreyka.oascore.api.option.IdKind;
 import oas.dreyka.oascore.api.option.IntOption;
+import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.TextOption;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.ModSettings;
@@ -113,6 +115,35 @@ class OptionDeclarationTest {
         OptionGroup general = options.rules("general");
         assertThrows(IllegalArgumentException.class, () -> general.text("t", "", 8193));
         assertEquals(8192, general.text("t", "", 8192).maxLength());
+    }
+
+    @Test
+    void listCapsAreCheckedAtDeclaration() {
+        OptionGroup general = options.rules("general");
+        assertThrows(IllegalArgumentException.class, () -> general.textList("a", List.of(), 257));
+        assertThrows(IllegalArgumentException.class, () -> general.textList("b", List.of(), 16, 257));
+        assertThrows(IllegalArgumentException.class, () -> general.textList("c", List.of("toolong"), 4));
+        assertThrows(IllegalArgumentException.class, () -> general.integerList("d", List.of(20), 0, 10));
+        assertThrows(IllegalArgumentException.class, () -> general.integerList("e", List.of(1, 1), 0, 10));
+        assertThrows(IllegalArgumentException.class, () -> general.decimalList("f", List.of(), 1, 0));
+        assertThrows(IllegalArgumentException.class, () -> general.idList("g", IdKind.BLOCK, List.of("Bad Id")));
+        assertThrows(IllegalArgumentException.class, () -> general.idList("h", IdKind.BLOCK, List.of(), 0));
+        assertEquals(64, general.textList("i", List.of(), 16).maxEntries());
+        assertEquals(256, general.idList("j", IdKind.BIOME, List.of("plains"), 256).maxEntries());
+        assertEquals(List.of("minecraft:plains"), general.idList("k", IdKind.BIOME, List.of("plains")).get());
+    }
+
+    @Test
+    void aRenamedListKeepsItsStoredValue(@TempDir Path folder) throws IOException {
+        ModSettings settings = new ModSettings("demo");
+        ListOption<Integer> levels = TestOptions.wrap(settings).rules("limits").integerList("levels", List.of(1), 0, 10)
+            .renamedFrom("oldLevels", "olderLevels");
+        assertEquals(List.of("oldLevels", "olderLevels"), levels.formerKeys());
+        Path file = folder.resolve("demo.json");
+        Files.writeString(file, "{\"limits\": {\"olderLevels\": [4, 5]}}");
+        Found<?> found = ConfigFileReader.read(file, settings, Side.RULES).found().getFirst();
+        assertEquals("levels", found.setting().key());
+        assertEquals(List.of(4, 5), found.value());
     }
 
     @Test

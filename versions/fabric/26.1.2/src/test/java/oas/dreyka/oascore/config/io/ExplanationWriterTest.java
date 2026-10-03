@@ -5,8 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.api.TestOptions;
+import oas.dreyka.oascore.api.option.IdKind;
 import oas.dreyka.oascore.boot.text.LangFile;
+import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import org.junit.jupiter.api.Test;
 
@@ -29,5 +33,20 @@ class ExplanationWriterTest {
         assertTrue(lines.contains("- `nameTag`: nameTag. Text, 16 characters at most. Default: Sleepy."), text);
         assertTrue(lines.contains("## limits, in demo.json"), text);
         assertTrue(lines.contains("## Display, in demo-client.json"), text);
+    }
+
+    @Test
+    void aListNamesWhatItHoldsAndHowManyEntries() {
+        ModSettings settings = new ModSettings("demo");
+        OptionGroup general = TestOptions.wrap(settings).rules("general");
+        general.idList("blocks", IdKind.BLOCK, List.of("stone"));
+        general.integerList("levels", List.of(), 0, 10, 8);
+        general.textList("names", List.of(), 16);
+        general.decimalList("chances", List.of(), 0, 1);
+        List<String> lines = ExplanationWriter.render(settings, List.of(Side.RULES), "Demo", ENGLISH, LangFile.read("en_us")).lines().toList();
+        assertTrue(lines.contains("- `blocks`: blocks. List of block ids, 64 at most. Default: [\"minecraft:stone\"]."), lines.toString());
+        assertTrue(lines.contains("- `levels`: levels. List of whole numbers between 0 and 10, 8 at most. Default: []."), lines.toString());
+        assertTrue(lines.contains("- `names`: names. List of texts of 16 characters at most, 64 at most. Default: []."), lines.toString());
+        assertTrue(lines.contains("- `chances`: chances. List of numbers between 0 and 1, 64 at most. Default: []."), lines.toString());
     }
 }
