@@ -2,6 +2,7 @@ package oas.dreyka.oascore.gametest.screen;
 
 import oas.dreyka.oascore.gametest.demo.DemoOptions;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
@@ -36,30 +37,29 @@ public final class ScreenSteps {
     }
 
     public static OptionRow readyRow(ClientGameTestContext context, ConfigScreen screen, String key) {
-        presentRow(context, screen, key);
-        return drawnRow(context, screen, key);
+        return reveal(context, screen, key, row -> list(screen).setScrollAmount(list(screen).children().indexOf(row) * row.getHeight()));
     }
 
     public static OptionRow scrollToRow(ClientGameTestContext context, ConfigScreen screen, String key, String category) {
-        presentRow(context, screen, key);
-        context.runOnClient(client -> list(screen).scrollTo(DemoOptions.MOD_ID, category));
-        return drawnRow(context, screen, key);
+        return reveal(context, screen, key, row -> list(screen).scrollTo(DemoOptions.MOD_ID, category));
     }
 
-    private static void presentRow(ClientGameTestContext context, ConfigScreen screen, String key) {
+    private static OptionRow reveal(ClientGameTestContext context, ConfigScreen screen, String key,
+                                    Consumer<OptionRow> scroll) {
         await(context, key + " shows with the server's rules", client -> client.screen == screen
             && screen.model().state() == ScreenModel.State.SERVER && list(screen).row(DemoOptions.MOD_ID, key).isPresent());
-    }
-
-    private static OptionRow drawnRow(ClientGameTestContext context, ConfigScreen screen, String key) {
-        await(context, key + " to be laid out and drawn", client -> list(screen).row(DemoOptions.MOD_ID, key)
-            .filter(ScreenSteps::isLaidOut).isPresent());
+        context.runOnClient(client -> scroll.accept(list(screen).row(DemoOptions.MOD_ID, key).orElseThrow()));
+        context.waitTick();
+        await(context, key + " to be scrolled into view and drawn", client -> list(screen).row(DemoOptions.MOD_ID, key)
+            .filter(row -> isDrawnInside(row, list(screen))).isPresent());
         return context.computeOnClient(client -> list(screen).row(DemoOptions.MOD_ID, key).orElseThrow());
     }
 
-    private static boolean isLaidOut(OptionRow row) {
-        return row.children().stream().map(AbstractWidget.class::cast)
-            .allMatch(control -> control.getX() != 0 || control.getY() != 0);
+    private static boolean isDrawnInside(OptionRow row, OptionList list) {
+        List<AbstractWidget> controls = row.children().stream().map(AbstractWidget.class::cast).toList();
+        return row.getY() >= list.getY() && row.getY() + row.getHeight() <= list.getBottom() && !controls.isEmpty()
+            && controls.stream().allMatch(control -> control.getY() >= row.getY()
+                && control.getBottom() <= row.getY() + row.getHeight() && control.getX() > 0);
     }
 
     public static void focus(ClientGameTestContext context, ConfigScreen screen, OptionRow row,
