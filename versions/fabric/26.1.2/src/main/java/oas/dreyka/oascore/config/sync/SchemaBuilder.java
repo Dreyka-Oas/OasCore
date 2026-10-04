@@ -5,6 +5,7 @@ import io.netty.handler.codec.EncoderException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
 import net.minecraft.network.FriendlyByteBuf;
@@ -38,7 +39,6 @@ public final class SchemaBuilder {
         Map<String, String> lang = texts.lang(modId, languageCode);
         List<OptionSchema> options = sides.stream()
             .flatMap(side -> settings.settings(side).stream())
-            .filter(setting -> !(setting.option() instanceof ListOption<?>))
             .map(setting -> option(modId, setting, lang))
             .toList();
         return new ModSchema(modId, texts.name(modId), options);
@@ -86,7 +86,8 @@ public final class SchemaBuilder {
             .map(option -> new OptionSchema(option.key(), option.category(), cut(option.categoryTitle()),
                 option.display(), option.kind(), cut(option.name()), cut(option.tooltip()), option.defaultText(),
                 option.currentText(), option.min(), option.max(), option.maxLength(), option.choices(),
-                option.choiceNames().stream().map(SchemaBuilder::cut).toList()))
+                option.choiceNames().stream().map(SchemaBuilder::cut).toList(), option.listFlavour(), option.idKind(),
+                option.maxEntries()))
             .toList());
     }
 
@@ -94,6 +95,10 @@ public final class SchemaBuilder {
         Option<?> option = setting.option();
         String key = option.key();
         String prefix = modId + ".config." + key;
+        Optional<ListOption<?>> list = option instanceof ListOption<?> listOption ? Optional.<ListOption<?>>of(listOption) : Optional.empty();
+        Optional<Option.Range> range = list.map(ListOption::entryRange)
+            .filter(entries -> !entries.min().isEmpty())
+            .or(option::range);
         List<String> choices = option instanceof ChoiceOption<?> choice ? choice.names() : List.of();
         List<String> choiceNames = choices.stream()
             .map(name -> lang.getOrDefault(prefix + "." + name, name))
@@ -102,8 +107,16 @@ public final class SchemaBuilder {
             lang.getOrDefault(modId + ".category." + setting.category(), setting.category()),
             setting.side() != Side.RULES, kind(option), lang.getOrDefault(prefix, key),
             lang.getOrDefault(prefix + ".tooltip", ""), option.defaultText(), setting.currentText(),
-            option.range().map(Option.Range::min).orElse(""), option.range().map(Option.Range::max).orElse(""),
-            option instanceof TextOption text ? text.maxLength() : 0, choices, choiceNames);
+            range.map(Option.Range::min).orElse(""), range.map(Option.Range::max).orElse(""), maxLength(option), choices,
+            choiceNames, list.map(ListOption::flavour), list.flatMap(ListOption::idKind), list.map(ListOption::maxEntries).orElse(0));
+    }
+
+    private static int maxLength(Option<?> option) {
+        return switch (option) {
+            case TextOption text -> text.maxLength();
+            case ListOption<?> list -> list.maxLength();
+            default -> 0;
+        };
     }
 
     private static OptionSchema.Kind kind(Option<?> option) {
@@ -113,7 +126,7 @@ public final class SchemaBuilder {
             case DoubleOption _ -> OptionSchema.Kind.DECIMAL;
             case TextOption _ -> OptionSchema.Kind.TEXT;
             case ChoiceOption<?> _ -> OptionSchema.Kind.CHOICE;
-            case ListOption<?> _ -> throw new IllegalStateException(option.key() + ": list options are not sent to clients yet");
+            case ListOption<?> _ -> OptionSchema.Kind.LIST;
         };
     }
 }

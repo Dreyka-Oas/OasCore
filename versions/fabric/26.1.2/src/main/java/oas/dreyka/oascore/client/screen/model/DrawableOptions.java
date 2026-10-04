@@ -15,16 +15,21 @@ final class DrawableOptions {
     }
 
     static ModSchema keep(ModSchema mod) {
+        return new ModSchema(mod.modId(), mod.name(), drawn(mod).options().stream()
+            .map(DrawableOptions::asRule)
+            .toList());
+    }
+
+    static ModSchema drawn(ModSchema mod) {
         return new ModSchema(mod.modId(), mod.name(), mod.options().stream()
             .filter(option -> kept(mod.modId(), option))
-            .map(DrawableOptions::asRule)
             .toList());
     }
 
     private static OptionSchema asRule(OptionSchema option) {
         return new OptionSchema(option.key(), option.category(), option.categoryTitle(), false, option.kind(),
             option.name(), option.tooltip(), option.defaultText(), option.currentText(), option.min(), option.max(),
-            option.maxLength(), option.choices(), option.choiceNames());
+            option.maxLength(), option.choices(), option.choiceNames(), option.listFlavour(), option.idKind(), option.maxEntries());
     }
 
     private static boolean kept(String modId, OptionSchema option) {
@@ -39,6 +44,7 @@ final class DrawableOptions {
     private static boolean drawable(OptionSchema option) {
         return switch (option.kind()) {
             case BOOL -> true;
+            case LIST -> false;
             case TEXT -> option.maxLength() >= 1;
             case CHOICE -> !option.choices().isEmpty() && option.choiceNames().size() == option.choices().size();
             case INTEGER, DECIMAL -> Stream.of(option.min(), option.max()).allMatch(text -> text.isEmpty() || isNumber(text))

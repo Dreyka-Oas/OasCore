@@ -1,5 +1,10 @@
 package oas.dreyka.oascore.client.screen;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.option.Refusal;
@@ -29,6 +34,7 @@ public final class ScreenTexts {
                 yield index < 0 ? Component.literal(text) : choiceName(modId, option, index);
             }
             case INTEGER, DECIMAL, TEXT -> Component.literal(text);
+            case LIST -> Component.literal(listEntries(text));
         };
     }
 
@@ -45,5 +51,19 @@ public final class ScreenTexts {
     public static Component notSent(String modName, Component optionName) {
         return Component.translatable("oascore.refusal.line", modName, optionName,
             Component.translatable("oascore.screen.not_sent"));
+    }
+
+    private static String listEntries(String text) {
+        try {
+            JsonElement element = JsonParser.parseString(text);
+            if (!element.isJsonArray()) {
+                return text;
+            }
+            List<String> entries = new ArrayList<>();
+            element.getAsJsonArray().forEach(entry -> entries.add(entry.isJsonPrimitive() ? entry.getAsString() : entry.toString()));
+            return String.join(", ", entries);
+        } catch (JsonParseException e) {
+            return text;
+        }
     }
 }

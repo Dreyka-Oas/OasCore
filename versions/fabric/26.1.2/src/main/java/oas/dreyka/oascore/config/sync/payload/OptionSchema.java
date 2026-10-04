@@ -8,10 +8,13 @@ import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import oas.dreyka.oascore.api.option.IdKind;
+import oas.dreyka.oascore.api.option.ListFlavour;
 
 public record OptionSchema(String key, String category, String categoryTitle, boolean display, Kind kind,
                            String name, String tooltip, String defaultText, String currentText, String min,
-                           String max, int maxLength, List<String> choices, List<String> choiceNames) {
+                           String max, int maxLength, List<String> choices, List<String> choiceNames,
+                           Optional<ListFlavour> listFlavour, Optional<IdKind> idKind, int maxEntries) {
     public static final StreamCodec<FriendlyByteBuf, List<OptionSchema>> KNOWN_LIST_CODEC =
         StreamCodec.of(OptionSchema::writeAll, OptionSchema::readKnown);
     private static final StreamCodec<ByteBuf, List<String>> TEXTS =
@@ -22,13 +25,20 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         choiceNames = List.copyOf(choiceNames);
     }
 
+    public OptionSchema(String key, String category, String categoryTitle, boolean display, Kind kind, String name,
+                        String tooltip, String defaultText, String currentText, String min, String max, int maxLength,
+                        List<String> choices, List<String> choiceNames) {
+        this(key, category, categoryTitle, display, kind, name, tooltip, defaultText, currentText, min, max, maxLength,
+            choices, choiceNames, Optional.empty(), Optional.empty(), 0);
+    }
+
     public boolean bounded() {
         return !min.isEmpty() && !max.isEmpty();
     }
 
     public OptionSchema withCurrent(String text) {
         return new OptionSchema(key, category, categoryTitle, display, kind, name, tooltip, defaultText, text, min,
-            max, maxLength, choices, choiceNames);
+            max, maxLength, choices, choiceNames, listFlavour, idKind, maxEntries);
     }
 
     private void write(FriendlyByteBuf buffer) {
@@ -44,8 +54,12 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         buffer.writeUtf(min);
         buffer.writeUtf(max);
         buffer.writeVarInt(maxLength);
-        TEXTS.encode(buffer, choices);
+        TEXTS.encode(buffer, kind == Kind.LIST ? listShape() : choices);
         TEXTS.encode(buffer, choiceNames);
+    }
+
+    private List<String> listShape() {
+        return List.of(listFlavour.map(Enum::name).orElse(""), idKind.map(Enum::name).orElse(""), Integer.toString(maxEntries));
     }
 
     private static void writeAll(FriendlyByteBuf buffer, List<OptionSchema> options) {
@@ -77,8 +91,33 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         int maxLength = buffer.readVarInt();
         List<String> choices = TEXTS.decode(buffer);
         List<String> choiceNames = TEXTS.decode(buffer);
-        return kind.map(known -> new OptionSchema(key, category, categoryTitle, display, known, name, tooltip,
-            defaultText, currentText, min, max, maxLength, choices, choiceNames));
+        if (kind.isEmpty()) {
+            return Optional.empty();
+        }
+        OptionSchema read = new OptionSchema(key, category, categoryTitle, display, kind.get(), name, tooltip,
+            defaultText, currentText, min, max, maxLength, choices, choiceNames);
+        return kind.get() == Kind.LIST ? read.withListShape(choices) : Optional.of(read);
+    }
+
+    private Optional<OptionSchema> withListShape(List<String> shape) {
+        if (shape.size() != 3) {
+            return Optional.empty();
+        }
+        Optional<ListFlavour> flavour = named(ListFlavour.values(), shape.get(0));
+        Optional<IdKind> ids = shape.get(1).isEmpty() ? Optional.empty() : named(IdKind.values(), shape.get(1));
+        if (flavour.isEmpty() || (!shape.get(1).isEmpty() && ids.isEmpty())) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(new OptionSchema(key, category, categoryTitle, display, kind, name, tooltip, defaultText,
+                currentText, min, max, maxLength, List.of(), choiceNames, flavour, ids, Integer.parseInt(shape.get(2))));
+        } catch (NumberFormatException e) {
+            return Optional.empty();
+        }
+    }
+
+    private static <E extends Enum<E>> Optional<E> named(E[] values, String name) {
+        return Arrays.stream(values).filter(value -> value.name().equals(name)).findFirst();
     }
 
     public enum Kind {
@@ -86,10 +125,11 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         INTEGER,
         DECIMAL,
         TEXT,
-        CHOICE;
+        CHOICE,
+        LIST;
 
         private static Optional<Kind> named(String name) {
-            return Arrays.stream(values()).filter(kind -> kind.name().equals(name)).findFirst();
+            return OptionSchema.named(values(), name);
         }
     }
 }

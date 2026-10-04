@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class ProtocolTest {
     private static final Map<Integer, List<String>> KINDS_BY_PROTOCOL = Map.of(
-        1, List.of("BOOL", "INTEGER", "DECIMAL", "TEXT", "CHOICE"));
+        1, List.of("BOOL", "INTEGER", "DECIMAL", "TEXT", "CHOICE", "LIST"));
     private static final Map<Integer, List<String>> REASONS_BY_PROTOCOL = Map.of(
         1, List.of("OUT_OF_BOUNDS", "NOT_WHOLE_NUMBER", "NOT_A_NUMBER", "NOT_TRUE_OR_FALSE", "TOO_LONG",
             "UNKNOWN_CHOICE", "UNKNOWN_OPTION", "NOT_ALLOWED", "NOT_SAVED", "DUPLICATE", "TOO_MANY", "NOT_A_LIST", "BAD_ID"));

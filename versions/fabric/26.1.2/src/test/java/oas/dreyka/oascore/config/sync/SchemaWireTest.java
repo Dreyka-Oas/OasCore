@@ -7,7 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.IntStream;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
+import oas.dreyka.oascore.api.option.IdKind;
+import oas.dreyka.oascore.api.option.ListFlavour;
+import oas.dreyka.oascore.config.fixture.ListSettings;
+import oas.dreyka.oascore.config.fixture.TestTexts;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.Side;
@@ -15,6 +22,7 @@ import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.Release110SchemaReader;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -68,6 +76,48 @@ class SchemaWireTest {
 
         assertEquals(List.of("demo"), kept.stream().map(ModSchema::modId).toList());
         assertEquals(List.of("motd"), leftOut);
+    }
+
+    @Test
+    void aListSchemaCrossesTheWireWithItsFlavourIdKindAndCap() {
+        ModSchema sent = SchemaBuilder.build(ListSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us");
+
+        ModSchema received = roundTrip(sent);
+
+        assertEquals(sent, received);
+        OptionSchema blocks = option(received, "blocks");
+        assertEquals(List.of(OptionSchema.Kind.LIST, Optional.of(ListFlavour.ID), Optional.of(IdKind.BLOCK), 8, "[\"minecraft:stone\"]"),
+            List.of(blocks.kind(), blocks.listFlavour(), blocks.idKind(), blocks.maxEntries(), blocks.currentText()));
+        OptionSchema heights = option(received, "heights");
+        assertEquals(List.of(Optional.of(ListFlavour.INTEGER), Optional.empty(), 64, "0", "320", "[64]"),
+            List.of(heights.listFlavour(), heights.idKind(), heights.maxEntries(), heights.min(), heights.max(), heights.currentText()));
+        OptionSchema words = option(received, "bannedWords");
+        assertEquals(List.of(Optional.of(ListFlavour.TEXT), 16, List.of()), List.of(words.listFlavour(), words.maxLength(), words.choices()));
+    }
+
+    @Test
+    void aReaderFromBeforeListsSkipsAListOptionAndReadsTheRest() {
+        ModSchema demo = SchemaBuilder.build(DemoSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us");
+        ModSchema lists = SchemaBuilder.build(ListSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us");
+        List<OptionSchema> mixed = new ArrayList<>(lists.options());
+        mixed.addAll(1, demo.options());
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        ModSchema.CODEC.encode(buffer, new ModSchema("mixed", "Mixed", mixed));
+
+        List<String> kept = Release110SchemaReader.keptKeys(buffer);
+
+        assertEquals(demo.options().stream().map(OptionSchema::key).toList(), kept);
+        assertEquals(0, buffer.readableBytes());
+    }
+
+    private static ModSchema roundTrip(ModSchema schema) {
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        ModSchema.CODEC.encode(buffer, schema);
+        return ModSchema.CODEC.decode(buffer);
+    }
+
+    private static OptionSchema option(ModSchema schema, String key) {
+        return schema.options().stream().filter(option -> option.key().equals(key)).findFirst().orElseThrow();
     }
 
     private static ModSchema heavy(String modId) {

@@ -92,6 +92,7 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
             case INTEGER, DECIMAL -> SliderScale.fits(option)
                 ? new SliderRow(host, modId, option)
                 : new FieldRow(host, modId, option);
+            case LIST -> throw new IllegalStateException(modId + " " + option.key() + ": the settings screen has no row for lists yet");
         };
     }
 }
