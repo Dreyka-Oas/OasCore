@@ -14,6 +14,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
@@ -66,6 +67,11 @@ public abstract class OptionRow extends ListRow {
 
     protected void showRefused(String current) {
         showValue(current);
+    }
+
+    /** A refusal with its reason; empty when the edit could not be sent at all. */
+    protected void showRefused(String current, Optional<Refusal> refusal) {
+        showRefused(current);
     }
 
     public Optional<CommitBox> valueBox() {
@@ -139,7 +145,7 @@ public abstract class OptionRow extends ListRow {
         try {
             host.model().editorFor(option).submit(modId, option.key(), text, this::receive);
         } catch (IllegalStateException notConnected) {
-            showRefused(option.currentText());
+            showRefused(option.currentText(), Optional.empty());
             host.showRefusal(ScreenTexts.notSent(host.model().modName(modId), ScreenTexts.optionName(modId, option)));
         }
     }
@@ -155,7 +161,7 @@ public abstract class OptionRow extends ListRow {
             host.clearRefusal();
             return;
         }
-        showRefused(option.currentText());
+        showRefused(option.currentText(), outcome.refusal());
         outcome.refusal().ifPresent(refusal -> host.showRefusal(
             ScreenTexts.refusal(host.model().modName(modId), ScreenTexts.optionName(modId, option), refusal)));
     }

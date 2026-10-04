@@ -8,7 +8,7 @@ import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ScreenTexts {
-    private static final int EMPTY_COLOR = 0xA0A0A0;
+    public static final int GREY = 0xFFA0A0A0;
 
     private ScreenTexts() {
     }
@@ -58,7 +58,7 @@ public final class ScreenTexts {
     /** The entries' short names, the whole list, for narration and the reset tooltip. */
     public static Component listSummary(List<String> entries) {
         return entries.isEmpty()
-            ? Component.translatable("oascore.screen.list.empty").withColor(EMPTY_COLOR)
+            ? Component.translatable("oascore.screen.list.empty").withColor(GREY)
             : Component.literal(ListEdit.summary(entries, Integer.MAX_VALUE, String::length));
     }
 }

@@ -5,10 +5,12 @@ import java.util.Optional;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.IdLookup;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
+import oas.dreyka.oascore.client.screen.model.PendingEntries;
 import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
 import oas.dreyka.oascore.client.screen.widget.EntriesPopup;
 import oas.dreyka.oascore.client.screen.widget.IdSuggestions;
@@ -21,7 +23,9 @@ public final class EntriesRow extends OptionRow {
 
     private final ListEdit edit;
     private final ChoiceButton button;
+    private final PendingEntries pending = new PendingEntries();
     private List<String> entries = List.of();
+    private Optional<EntriesPopup> panel = Optional.empty();
 
     public EntriesRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
@@ -34,14 +38,22 @@ public final class EntriesRow extends OptionRow {
 
     @Override
     public Optional<Popup> reopen(Popup previous) {
-        EntriesPopup panel = panel();
-        panel.keepPlace(previous);
-        return Optional.of(panel);
+        EntriesPopup reopened = panel();
+        reopened.keepPlace(previous);
+        return Optional.of(reopened);
     }
 
     private EntriesPopup panel() {
         IdSuggestions ids = edit.idKind().map(kind -> IdSuggestions.of(IdLookup.game(), kind)).orElseGet(IdSuggestions::none);
-        return new EntriesPopup(modId, key(), button, host.getFont(), edit, () -> entries, this::submit, ids);
+        EntriesPopup opened = new EntriesPopup(modId, key(), button, host.getFont(), edit, () -> pending.shown(entries),
+            this::send, ids);
+        panel = Optional.of(opened);
+        return opened;
+    }
+
+    private void send(String json) {
+        pending.sent(json);
+        submit(json);
     }
 
     @Override
@@ -60,12 +72,25 @@ public final class EntriesRow extends OptionRow {
 
     @Override
     protected void showValue(String text) {
+        show(text);
+        panel.ifPresent(open -> open.answered(true, Optional.empty()));
+    }
+
+    @Override
+    protected void showRefused(String current, Optional<Refusal> refusal) {
+        show(current);
+        panel.ifPresent(open -> open.answered(false, refusal));
+    }
+
+    private void show(String text) {
+        pending.answered();
         entries = ListEdit.entries(text);
         showSummary();
     }
 
     private void showSummary() {
-        button.setMessage(entries.isEmpty() ? ScreenTexts.listSummary(entries)
-            : Component.literal(ListEdit.summary(entries, button.getWidth() - TEXT_ROOM, host.getFont()::width)));
+        List<String> shown = pending.shown(entries);
+        button.setMessage(shown.isEmpty() ? ScreenTexts.listSummary(shown)
+            : Component.literal(ListEdit.summary(shown, button.getWidth() - TEXT_ROOM, host.getFont()::width)));
     }
 }
