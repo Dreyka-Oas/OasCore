@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.input.KeyEvent;
 import oas.dreyka.oascore.api.option.Refusal;
@@ -81,6 +82,19 @@ class RowAnswerTest {
         assertEquals(1, sent.size());
         assertEquals("48", slider.getMessage().getString());
         assertEquals(0xFF5555, slider.getMessage().getStyle().getColor().getValue());
+    }
+
+    @Test
+    void aResetFromTheKeyboardHandsTheFocusBackToTheControl() {
+        OptionSchema changed = ENABLED.withCurrent("true");
+        ToggleRow row = new ToggleRow(new TestHost(model(changed,
+            (modId, key, text, done) -> done.accept(EditOutcome.accepted(text)))), "demo", changed);
+        AbstractWidget reset = (AbstractWidget) row.children().getLast();
+        row.setFocused(reset);
+
+        ((Button) reset).onPress(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
+
+        assertEquals(row.children().getFirst(), row.getFocused());
     }
 
     private ScreenModel model(OptionSchema option, SettingEditor editor) {

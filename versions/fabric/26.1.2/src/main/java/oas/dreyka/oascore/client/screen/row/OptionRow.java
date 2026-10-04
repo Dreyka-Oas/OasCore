@@ -29,7 +29,7 @@ public abstract class OptionRow extends ListRow {
     protected static final int NUMBER_LENGTH = 32;
     private static final int NAME_COLOR = 0xFFFFFFFF;
     private static final int CONTROL_HEIGHT = 20;
-    private static final int HOVER_FILL = 0x1AFFFFFF;
+    private static final int HOVER_FILL = ScreenTexts.HIGHLIGHT_FILL;
     private static final int RESET_GAP = 4;
     private static final int RESET_ICON = 13;
     private static final Identifier RESET_SPRITE = Identifier.fromNamespaceAndPath("oascore", "widget/reset");
@@ -168,6 +168,9 @@ public abstract class OptionRow extends ListRow {
 
     private void updateReset() {
         reset.visible = !option.currentText().equals(option.defaultText());
+        if (!reset.visible && getFocused() == reset) {
+            setFocused(controls().getFirst());
+        }
     }
 
     protected void controlsChanged() {
