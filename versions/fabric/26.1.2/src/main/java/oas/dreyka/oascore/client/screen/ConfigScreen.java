@@ -21,6 +21,9 @@ import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 
 public final class ConfigScreen extends Screen implements RowHost, SchemaReceiver {
     private static final Component SEARCH_HINT = Component.translatable("oascore.screen.search");
+    private static final int TITLE_Y = 7;
+    private static final int SEARCH_Y = 19;
+    private static final int SEPARATOR_COLOR = 0x33FFFFFF;
 
     private final Screen parent;
     private final ScreenModel model;
@@ -41,12 +44,13 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     @Override
     protected void init() {
-        search = addRenderableWidget(new EditBox(font, width / 2 - 100, 22, 200, 18, search, SEARCH_HINT));
+        search = addRenderableWidget(new EditBox(font, width / 2 - 100, SEARCH_Y, 200, 20, search, SEARCH_HINT));
         search.setResponder(text -> refresh());
         ScreenLayout layout = ScreenLayout.of(width);
         column = addRenderableWidget(new ModColumn(minecraft, layout.columnWidth(), this::selectMod,
-            (modId, category) -> list.scrollTo(modId, category)));
-        column.updateSizeAndPosition(layout.columnWidth(), layout.listHeight(height), 8, ScreenLayout.TOP);
+            (modId, category) -> list.scrollTo(modId, category),
+            (modId, category) -> list.showsSection(modId, category)));
+        column.updateSizeAndPosition(layout.columnWidth(), layout.listHeight(height), 0, ScreenLayout.TOP);
         list = addRenderableWidget(new OptionList(minecraft, this, layout.rowHeight()));
         list.updateSizeAndPosition(layout.listWidth(), layout.listHeight(height), layout.listX(), ScreenLayout.TOP);
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, done -> onClose()).bounds(width / 2 - 100, height - 26, 200, 20).build());
@@ -67,8 +71,9 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         int pointerX = popups.isOpen() ? -1 : mouseX;
         super.extractRenderState(graphics, pointerX, mouseY, a);
-        graphics.centeredText(font, title, width / 2, 8, CommonColors.WHITE);
-        status.extract(graphics, font, height - 42, pointerX, mouseY);
+        graphics.centeredText(font, title, width / 2, TITLE_Y, CommonColors.WHITE);
+        graphics.fill(column.getRight(), ScreenLayout.TOP, list.getX(), height - ScreenLayout.BOTTOM, SEPARATOR_COLOR);
+        status.extract(graphics, font, height - ScreenLayout.BOTTOM + 4, pointerX, mouseY);
         popups.extract(graphics, font, mouseX, mouseY);
     }
 

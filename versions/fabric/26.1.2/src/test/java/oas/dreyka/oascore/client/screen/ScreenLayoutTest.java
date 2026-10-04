@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.client.screen;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,5 +32,15 @@ class ScreenLayoutTest {
 
         assertFalse(usual.stacked());
         assertTrue(usual.columnWidth() == ModColumn.WIDTH);
+    }
+
+    @Test
+    void theListStartsOnePixelAfterTheColumnAndRunsToTheRightEdge() {
+        for (int width : new int[] {320, 480, 640, 1200}) {
+            ScreenLayout layout = ScreenLayout.of(width);
+
+            assertEquals(layout.columnWidth() + 1, layout.listX(), "list start at " + width);
+            assertEquals(width, layout.listX() + layout.listWidth(), "list end at " + width);
+        }
     }
 }

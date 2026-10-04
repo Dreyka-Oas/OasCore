@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.input.KeyEvent;
@@ -22,12 +24,26 @@ public final class ModColumn extends ObjectSelectionList<ColumnItem> {
     private static final int ITEM_HEIGHT = 20;
 
     private final Consumer<String> onMod;
-    private final BiConsumer<String, String> onCategory;
+    private static final int SELECTED_FILL = 0x1AFFFFFF;
 
-    public ModColumn(Minecraft minecraft, int width, Consumer<String> onMod, BiConsumer<String, String> onCategory) {
+    private final BiConsumer<String, String> onCategory;
+    private final BiPredicate<String, String> inView;
+
+    public ModColumn(Minecraft minecraft, int width, Consumer<String> onMod, BiConsumer<String, String> onCategory,
+                     BiPredicate<String, String> inView) {
         super(minecraft, width, 0, 0, ITEM_HEIGHT);
         this.onMod = onMod;
         this.onCategory = onCategory;
+        this.inView = inView;
+    }
+
+    @Override
+    protected void extractSelection(GuiGraphicsExtractor graphics, ColumnItem item, int outlineColor) {
+        if (isFocused() && minecraft.getLastInputType().isKeyboard()) {
+            super.extractSelection(graphics, item, outlineColor);
+            return;
+        }
+        graphics.fill(item.getX(), item.getY(), item.getX() + item.getWidth(), item.getY() + item.getHeight(), SELECTED_FILL);
     }
 
     @Override
@@ -41,7 +57,7 @@ public final class ModColumn extends ObjectSelectionList<ColumnItem> {
             items.add(new ModItem(modId, model.modName(modId), "", onMod));
             if (modId.equals(selectedMod) && width >= WIDTH) {
                 categories(model, modId).forEach((category, title) ->
-                    items.add(new CategoryItem(modId, category, title, onCategory)));
+                    items.add(new CategoryItem(modId, category, title, onCategory, inView)));
             }
         }
         replaceEntries(items);

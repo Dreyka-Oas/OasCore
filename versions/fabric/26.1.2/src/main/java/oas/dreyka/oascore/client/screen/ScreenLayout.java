@@ -6,14 +6,14 @@ import oas.dreyka.oascore.client.screen.row.OptionRow;
 public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) {
     public static final int CONTROLS_WIDTH = OptionRow.CONTROL_WIDTH + 24;
     public static final int NAME_GAP = 8;
-    public static final int NAME_FLOOR = 90;
+    public static final int NAME_FLOOR = 100;
     static final int TOP = 48;
-    private static final int BOTTOM = 52;
-    private static final int LIST_MARGIN = 24;
+    static final int BOTTOM = 52;
+    private static final int SEPARATOR = 1;
 
     public static ScreenLayout of(int screenWidth) {
         ScreenLayout full = at(screenWidth, ModColumn.WIDTH);
-        return full.rowContentWidth() >= CONTROLS_WIDTH ? full : at(screenWidth, ModColumn.COMPACT_WIDTH);
+        return full.stacked() ? at(screenWidth, ModColumn.COMPACT_WIDTH) : full;
     }
 
     public static boolean stacks(int contentWidth) {
@@ -25,7 +25,7 @@ public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) 
     }
 
     private static ScreenLayout at(int screenWidth, int columnWidth) {
-        int listWidth = screenWidth - columnWidth - LIST_MARGIN;
+        int listWidth = screenWidth - columnWidth - SEPARATOR;
         return new ScreenLayout(columnWidth, listWidth, OptionList.rowContentWidth(listWidth));
     }
 
@@ -46,6 +46,6 @@ public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) 
     }
 
     int listX() {
-        return columnWidth + 16;
+        return columnWidth + SEPARATOR;
     }
 }
