@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "oas.dreyka.oascore.client.boot.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["GuiExtractMixin", "MinecraftSetScreenMixin", "QuickPlayConnectMixin"],
+  "client": ["MinecraftSetScreenMixin", "QuickPlayConnectMixin"],
   "injectors": { "defaultRequire": 1 }
 }
