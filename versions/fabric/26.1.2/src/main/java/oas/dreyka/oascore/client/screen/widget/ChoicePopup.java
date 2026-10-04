@@ -144,7 +144,7 @@ public final class ChoicePopup implements Popup {
         } else if (event.isUp() || event.isDown()) {
             move(event.isDown() ? 1 : -1);
         }
-        return true;
+        return !event.isCycleFocus();
     }
 
     @Override

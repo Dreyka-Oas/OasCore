@@ -71,5 +71,8 @@
   "oascore.command.unknown_mod": "No OAS mod is called %s.",
   "oascore.command.reserved": "This screen is for server operators only.",
   "oascore.command.no_oascore": "This server does not use OasCore, so there is nothing to change here.",
-  "oascore.pause.button": "OAS mod settings"
+  "oascore.pause.button": "OAS mod settings",
+  "oascore.screen.list.empty": "(empty)",
+  "oascore.screen.list.add": "Add...",
+  "oascore.screen.list.unknown": "Unknown in this game"
 }

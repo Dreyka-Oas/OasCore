@@ -1,16 +1,15 @@
 package oas.dreyka.oascore.client.screen;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ScreenTexts {
+    private static final int EMPTY_COLOR = 0xA0A0A0;
+
     private ScreenTexts() {
     }
 
@@ -34,7 +33,7 @@ public final class ScreenTexts {
                 yield index < 0 ? Component.literal(text) : choiceName(modId, option, index);
             }
             case INTEGER, DECIMAL, TEXT -> Component.literal(text);
-            case LIST -> Component.literal(listEntries(text));
+            case LIST -> listSummary(ListEdit.entries(text));
         };
     }
 
@@ -44,8 +43,11 @@ public final class ScreenTexts {
     }
 
     public static Component refusal(String modName, Component optionName, Refusal refusal) {
-        Component reason = Component.translatable(refusal.translationKey(), refusal.arguments().toArray());
-        return Component.translatable("oascore.refusal.line", modName, optionName, reason);
+        return Component.translatable("oascore.refusal.line", modName, optionName, reason(refusal));
+    }
+
+    public static Component reason(Refusal refusal) {
+        return Component.translatable(refusal.translationKey(), refusal.arguments().toArray());
     }
 
     public static Component notSent(String modName, Component optionName) {
@@ -53,17 +55,10 @@ public final class ScreenTexts {
             Component.translatable("oascore.screen.not_sent"));
     }
 
-    private static String listEntries(String text) {
-        try {
-            JsonElement element = JsonParser.parseString(text);
-            if (!element.isJsonArray()) {
-                return text;
-            }
-            List<String> entries = new ArrayList<>();
-            element.getAsJsonArray().forEach(entry -> entries.add(entry.isJsonPrimitive() ? entry.getAsString() : entry.toString()));
-            return String.join(", ", entries);
-        } catch (JsonParseException e) {
-            return text;
-        }
+    /** The entries' short names, the whole list, for narration and the reset tooltip. */
+    public static Component listSummary(List<String> entries) {
+        return entries.isEmpty()
+            ? Component.translatable("oascore.screen.list.empty").withColor(EMPTY_COLOR)
+            : Component.literal(ListEdit.summary(entries, Integer.MAX_VALUE, String::length));
     }
 }

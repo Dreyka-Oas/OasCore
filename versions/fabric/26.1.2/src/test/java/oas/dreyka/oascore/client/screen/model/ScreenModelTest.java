@@ -108,19 +108,20 @@ class ScreenModelTest {
     }
 
     @Test
-    void aListTheScreenCannotDrawYetIsLeftOutOnEveryPath() {
-        ScreenModel local = ScreenModel.local(List.of(mod("zeta", "Zeta", rule("speed"), list("words"))), List.of(), RULES, DISPLAY);
+    void aListIsDrawnOnEveryPathUnlessItsCapIsOutOfReach() {
+        ScreenModel local = ScreenModel.local(List.of(mod("zeta", "Zeta", rule("speed"), list("words", 64))), List.of(), RULES, DISPLAY);
         ScreenModel server = ScreenModel.awaitingServer(List.of(), RULES, DISPLAY);
 
-        server.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta", rule("speed"), list("words")))));
+        server.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta", rule("speed"), list("words", 64),
+            list("huge", 100_000), list("none", 0)))));
 
-        assertEquals(List.of("speed"), keys(local.options("zeta")));
-        assertEquals(List.of("speed"), keys(server.options("zeta")));
+        assertEquals(List.of("speed", "words"), keys(local.options("zeta")));
+        assertEquals(List.of("speed", "words"), keys(server.options("zeta")));
     }
 
-    private static OptionSchema list(String key) {
+    private static OptionSchema list(String key, int maxEntries) {
         return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.LIST, key, "", "[]", "[]", "", "", 16,
-            List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), 64);
+            List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), maxEntries);
     }
 
     static ModSchema mod(String modId, String name, OptionSchema... options) {

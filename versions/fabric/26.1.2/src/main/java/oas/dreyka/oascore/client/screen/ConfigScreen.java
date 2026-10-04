@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.client.screen;
 
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -159,6 +160,10 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     public boolean showsPopup() {
         return popups.isOpen();
+    }
+
+    public Optional<Popup> popup() {
+        return popups.current();
     }
 
     private void refresh(double scroll) {

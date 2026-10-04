@@ -18,6 +18,10 @@ public final class PopupLayer {
         open = Optional.of(popup);
     }
 
+    public Optional<Popup> current() {
+        return open;
+    }
+
     public boolean isOpen() {
         return open.isPresent();
     }
@@ -63,11 +67,10 @@ public final class PopupLayer {
         if (open.isEmpty()) {
             return false;
         }
-        if (event.isEscape() || event.isCycleFocus()) {
+        if (event.isEscape() || !open.get().keyPressed(event) && event.isCycleFocus()) {
             close();
             return true;
         }
-        open.get().keyPressed(event);
         dropClosed();
         return true;
     }

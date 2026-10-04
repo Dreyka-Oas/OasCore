@@ -44,7 +44,7 @@ final class DrawableOptions {
     private static boolean drawable(OptionSchema option) {
         return switch (option.kind()) {
             case BOOL -> true;
-            case LIST -> false;
+            case LIST -> ListEdit.of(option).isPresent();
             case TEXT -> option.maxLength() >= 1;
             case CHOICE -> !option.choices().isEmpty() && option.choiceNames().size() == option.choices().size();
             case INTEGER, DECIMAL -> Stream.of(option.min(), option.max()).allMatch(text -> text.isEmpty() || isNumber(text))

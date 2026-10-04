@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.row.ChoiceRow;
+import oas.dreyka.oascore.client.screen.row.EntriesRow;
 import oas.dreyka.oascore.client.screen.row.FieldRow;
 import oas.dreyka.oascore.client.screen.row.HeadingRow;
 import oas.dreyka.oascore.client.screen.row.ListRow;
@@ -152,7 +153,7 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
             case INTEGER, DECIMAL -> SliderScale.fits(option)
                 ? new SliderRow(host, modId, option)
                 : new FieldRow(host, modId, option);
-            case LIST -> throw new IllegalStateException(modId + " " + option.key() + ": the settings screen has no row for lists yet");
+            case LIST -> new EntriesRow(host, modId, option);
         };
     }
 }
