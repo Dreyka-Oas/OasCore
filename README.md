@@ -126,9 +126,21 @@ computer rather than to the world. They load everywhere, a dedicated server incl
 client. A player changes them in the settings screen, a server owner in the file. `local` arrived
 in OasCore 1.1.0: a mod that uses it asks for `"oascore": ">=1.1.0"` in `depends`. The types are
 `bool`, then `integer` and `decimal` with or without limits, `text` with a maximum length, and
-`choice` over any enum. Keys and category names are camelCase. A default outside its limits, a key
+`choice` over any enum. Lists arrived in OasCore 1.2.0: `textList`, `integerList`, `decimalList`
+and `idList`, on rules, display and local alike. A list is stored as a JSON array, and the settings
+screen edits it from a field that opens a panel with suggestions. An `idList` takes an `IdKind`
+(`BLOCK`, `ITEM`, `ENTITY`, `DIMENSION` or `BIOME`), and every list takes an optional maximum
+number of entries as its last argument. A mod that uses lists asks for `"oascore": ">=1.2.0"` in
+`depends`. A 1.1.0 client connected to a server simply does not show the list rules. Keys and category names are camelCase. A default outside its limits, a key
 declared twice or a key that is not camelCase throws while the class loads, so the first launch
 fails on the mistake before it can reach a player's file.
+
+```java
+public static final ListOption<String> IGNORED_BLOCKS =
+    GENERAL.idList("ignoredBlocks", IdKind.BLOCK, List.of("minecraft:bedrock"), 32);
+public static final ListOption<Integer> LEVELS =
+    GENERAL.integerList("levels", List.of(1, 5, 10), 1, 100);
+```
 
 `get()` returns the current value without allocating, as an `int`, a `double` or a `boolean` for
 those types. On a client connected to a server, a rule returns the server's value once it has
