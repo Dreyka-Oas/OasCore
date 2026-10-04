@@ -159,6 +159,7 @@ class OptionParsingTest {
         ListOption<String> ids = ListOption.ids("blocks", IdKind.ITEM, List.of(), 8, new Slot<>(List.of()));
         assertEquals("minecraft:stone", ids.normaliseEntry("  stone "));
         assertEquals("create:gear", ids.normaliseEntry("create:gear"));
+        assertEquals("minecraft:zombie", ids.normaliseEntry("Zombie"));
         assertEquals(Optional.empty(), ids.checkEntry("mymod:not_registered_yet"));
         assertEquals(Optional.of(Refusal.of(Reason.BAD_ID)), ids.checkEntry("Stone Block"));
         assertRefused(Refusal.of(Reason.BAD_ID), ids.accept("[\"a:b:c\"]"));
@@ -166,6 +167,12 @@ class OptionParsingTest {
         assertEquals(Optional.of(IdKind.ITEM), ids.idKind());
         assertEquals(ListFlavour.ID, ids.flavour());
         assertEquals(Optional.empty(), ListOption.texts("names", List.of(), 4, 8, new Slot<>(List.of())).idKind());
+    }
+
+    @Test
+    void idsNeedAKind() {
+        assertThrows(NullPointerException.class,
+            () -> ListOption.ids("blocks", null, List.of(), 8, new Slot<>(List.of())));
     }
 
     @Test

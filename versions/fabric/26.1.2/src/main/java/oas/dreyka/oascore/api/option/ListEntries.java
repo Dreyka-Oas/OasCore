@@ -5,6 +5,7 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.internal.LazilyParsedNumber;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -70,7 +71,7 @@ sealed interface ListEntries<E> {
 
         @Override
         public String normalise(String text) {
-            String id = text.strip();
+            String id = text.strip().toLowerCase(Locale.ROOT);
             return id.contains(":") ? id : DEFAULT_NAMESPACE + id;
         }
 

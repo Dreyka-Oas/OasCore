@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import oas.dreyka.oascore.config.Slot;
@@ -63,6 +64,7 @@ public final class ListOption<E> extends Option<List<E>> {
     }
 
     public static ListOption<String> ids(String key, IdKind kind, List<String> defaultValue, int maxEntries, Slot<List<String>> slot) {
+        Objects.requireNonNull(kind, key + " needs an id kind");
         ListEntries.Ids entries = new ListEntries.Ids(LONGEST_ENTRY);
         return new ListOption<>(key, normalised(entries, defaultValue), ListFlavour.ID, kind, maxEntries, LONGEST_ENTRY, entries, slot);
     }
