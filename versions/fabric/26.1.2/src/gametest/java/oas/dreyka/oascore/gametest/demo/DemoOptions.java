@@ -29,6 +29,7 @@ public final class DemoOptions {
     private static final OptionGroup DISPLAY = OPTIONS.display("display");
     public static final BoolOption SHOW_PARTICLES = DISPLAY.bool("showParticles", true);
     public static final IntOption PARTICLE_DENSITY = DISPLAY.integer("particleDensity", 50, 0, 100);
+    public static final ChoiceOption<WakeSound> WAKE_SOUND = DISPLAY.choice("wakeSound", WakeSound.HARP);
 
     private static final OptionGroup MACHINE = OPTIONS.local("machine");
     public static final IntOption WORKER_THREADS = MACHINE.integer("workerThreads", 2, 1, 16);
@@ -39,5 +40,30 @@ public final class DemoOptions {
     public enum SendMode {
         GROUPED,
         ONE_BY_ONE
+    }
+
+    public enum WakeSound {
+        HARP,
+        BASEDRUM,
+        SNARE,
+        HAT,
+        BASS,
+        FLUTE,
+        BELL,
+        GUITAR,
+        CHIME,
+        XYLOPHONE,
+        IRON_XYLOPHONE,
+        COW_BELL,
+        DIDGERIDOO,
+        BIT,
+        BANJO,
+        PLING,
+        ZOMBIE,
+        SKELETON,
+        CREEPER,
+        DRAGON,
+        WITHER_SKELETON,
+        PIGLIN
     }
 }

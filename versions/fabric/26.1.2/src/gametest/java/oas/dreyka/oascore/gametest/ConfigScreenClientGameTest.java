@@ -131,7 +131,10 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
 
     private static void captureControls(ClientGameTestContext context, TestSingleplayerContext world, String language) {
         useSleepDistance(world, "100");
+        useRule(world, "enabled", "false");
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
+        ScreenSteps.scrollToRow(context, screen, "enabled", "general");
+        context.takeScreenshot("oascore-toggle-off-" + language);
         OptionRow sendMode = ScreenSteps.readyRow(context, screen, "sendMode");
         TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(sendMode.children().getFirst())));
         TestScreens.pointAt(context, context.computeOnClient(client -> {
@@ -157,6 +160,32 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         context.getInput().pressKey(GLFW.GLFW_KEY_TAB);
         context.takeScreenshot("oascore-column-keyboard-" + language);
         useSleepDistance(world, "48");
+        useRule(world, "enabled", "true");
+        captureLongPopup(context, language);
+    }
+
+    private static void captureLongPopup(ClientGameTestContext context, String language) {
+        ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
+        OptionRow sound = ScreenSteps.scrollToRow(context, screen, "wakeSound", "display");
+        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(sound.children().getFirst())));
+        TestScreens.pointAt(context, context.computeOnClient(client -> {
+            Vector2i button = TestScreens.center(sound.children().getFirst());
+            return new Vector2i(button.x(), button.y() - 30);
+        }));
+        context.takeScreenshot("oascore-popup-above-" + language);
+        double scroll = context.computeOnClient(client -> ScreenSteps.list(screen).scrollAmount());
+        context.runOnClient(client -> screen.resize(screen.width, screen.height));
+        context.waitTick();
+        context.runOnClient(client -> {
+            ScreenSteps.check(screen.showsPopup(), "the popup kept open across a rebuild of the rows");
+            ScreenSteps.check(ScreenSteps.list(screen).scrollAmount() == scroll, "the scroll kept across a rebuild");
+        });
+        context.takeScreenshot("oascore-popup-rebuilt-" + language);
+        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+    }
+
+    private static void useRule(TestSingleplayerContext world, String key, String text) {
+        world.getServer().runOnServer(server -> ConfigRegistry.global().edit(DemoOptions.MOD_ID, key, text, Side.RULES));
     }
 
     private static void useSleepDistance(TestSingleplayerContext world, String text) {
@@ -199,5 +228,14 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         ScreenSteps.refuse(context, screen, "sleepDistance", "999");
         context.takeScreenshot("oascore-config-narrow-" + language);
         ScreenSteps.checkNothingOverlaps(context, screen);
+        OptionRow sendMode = ScreenSteps.readyRow(context, screen, "sendMode");
+        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(sendMode.children().getFirst())));
+        context.takeScreenshot("oascore-popup-narrow-" + language);
+        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+        OptionRow sleep = ScreenSteps.readyRow(context, screen, "sleepDistance");
+        ScreenSteps.openBox(context, screen, sleep);
+        context.getInput().typeChars("64");
+        context.takeScreenshot("oascore-exact-narrow-" + language);
+        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
     }
 }
