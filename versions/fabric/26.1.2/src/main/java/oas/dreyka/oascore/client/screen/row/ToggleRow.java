@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.screen.row;
 import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
 import oas.dreyka.oascore.client.screen.RowHost;
+import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.ToggleSwitch;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
@@ -22,8 +23,9 @@ public final class ToggleRow extends OptionRow {
     }
 
     @Override
-    protected void placeControls(int x, int y) {
-        toggle.setPosition(x + CONTROL_WIDTH - ToggleSwitch.WIDTH, y + (20 - ToggleSwitch.HEIGHT) / 2);
+    protected void placeControls(int x, int y, int width) {
+        int toggleX = ScreenLayout.stacks(getContentWidth()) ? x : x + width - ToggleSwitch.WIDTH;
+        toggle.setPosition(toggleX, y + (20 - ToggleSwitch.HEIGHT) / 2);
     }
 
     @Override

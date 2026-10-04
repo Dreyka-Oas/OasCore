@@ -31,9 +31,10 @@ public final class SliderRow extends OptionRow {
     }
 
     @Override
-    protected void placeControls(int x, int y) {
+    protected void placeControls(int x, int y, int width) {
         slider.setPosition(x, y);
-        box.setPosition(x + SLIDER_WIDTH + GAP, y);
+        slider.setWidth(width - box.getWidth() - GAP);
+        box.setPosition(x + width - box.getWidth(), y);
     }
 
     @Override

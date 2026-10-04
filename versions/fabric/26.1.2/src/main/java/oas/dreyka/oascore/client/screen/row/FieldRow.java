@@ -24,8 +24,9 @@ public final class FieldRow extends OptionRow {
     }
 
     @Override
-    protected void placeControls(int x, int y) {
+    protected void placeControls(int x, int y, int width) {
         box.setPosition(x, y);
+        box.setWidth(width);
     }
 
     @Override

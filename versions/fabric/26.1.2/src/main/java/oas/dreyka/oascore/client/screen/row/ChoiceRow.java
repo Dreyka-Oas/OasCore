@@ -47,8 +47,9 @@ public final class ChoiceRow extends OptionRow {
     }
 
     @Override
-    protected void placeControls(int x, int y) {
+    protected void placeControls(int x, int y, int width) {
         button.setPosition(x, y);
+        button.setWidth(width);
     }
 
     @Override

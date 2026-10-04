@@ -26,6 +26,8 @@ public abstract class OptionRow extends ListRow {
     protected static final int NUMBER_LENGTH = 32;
     private static final int NAME_COLOR = 0xFFFFFFFF;
     private static final int CONTROL_HEIGHT = 20;
+    private static final int HOVER_FILL = 0x1AFFFFFF;
+    private static final int RESET_GAP = 4;
     private static final Component RESET = Component.translatable("oascore.screen.reset");
 
     protected final RowHost host;
@@ -52,7 +54,7 @@ public abstract class OptionRow extends ListRow {
 
     protected abstract List<AbstractWidget> controls();
 
-    protected abstract void placeControls(int x, int y);
+    protected abstract void placeControls(int x, int y, int width);
 
     protected abstract void showValue(String text);
 
@@ -98,8 +100,12 @@ public abstract class OptionRow extends ListRow {
         boolean stacked = ScreenLayout.stacks(getContentWidth());
         int controlsY = stacked ? getContentBottom() - CONTROL_HEIGHT : getContentYMiddle() - CONTROL_HEIGHT / 2;
         int nameY = stacked ? getContentY() + 1 : getContentYMiddle() - 4;
+        if (hovered) {
+            graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), HOVER_FILL);
+        }
         graphics.text(font, name.shown(), getContentX(), nameY, NAME_COLOR);
-        placeControls(getContentRight() - ScreenLayout.CONTROLS_WIDTH, controlsY);
+        int controlsX = stacked ? getContentX() : getContentRight() - ScreenLayout.CONTROLS_WIDTH;
+        placeControls(controlsX, controlsY, getContentRight() - CONTROL_HEIGHT - RESET_GAP - controlsX);
         reset.setPosition(getContentRight() - CONTROL_HEIGHT, controlsY);
         for (AbstractWidget widget : widgets()) {
             widget.extractRenderState(graphics, mouseX, mouseY, a);
