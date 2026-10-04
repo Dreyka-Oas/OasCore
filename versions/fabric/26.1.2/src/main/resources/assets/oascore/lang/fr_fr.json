@@ -80,7 +80,7 @@
   "oascore.entries.duplicate": "%s est déjà dans la liste.",
   "oascore.entries.too_many": "Cette liste contient %s entrées au plus.",
   "oascore.entries.not_a_list": "Ce réglage doit être une liste.",
-  "oascore.entries.bad_id": "Tapez un identifiant comme minecraft:stone.",
+  "oascore.entries.bad_id": "Tape un identifiant comme minecraft:stone.",
   "oascore.command.unknown_mod": "Aucun mod OAS ne s'appelle %s.",
   "oascore.command.reserved": "Cet écran est réservé aux opérateurs du serveur.",
   "oascore.command.no_oascore": "Ce serveur n'utilise pas OasCore, il n'y a donc rien à changer ici.",
