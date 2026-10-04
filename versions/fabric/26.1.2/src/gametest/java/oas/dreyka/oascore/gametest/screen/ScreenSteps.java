@@ -37,7 +37,7 @@ public final class ScreenSteps {
     }
 
     public static OptionRow readyRow(ClientGameTestContext context, ConfigScreen screen, String key) {
-        return reveal(context, screen, key, row -> list(screen).setScrollAmount(list(screen).children().indexOf(row) * row.getHeight()));
+        return reveal(context, screen, key, row -> list(screen).scrollTo(row));
     }
 
     public static OptionRow scrollToRow(ClientGameTestContext context, ConfigScreen screen, String key, String category) {

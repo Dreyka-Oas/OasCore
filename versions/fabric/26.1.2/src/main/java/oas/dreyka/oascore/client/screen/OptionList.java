@@ -7,6 +7,7 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.row.ChoiceRow;
 import oas.dreyka.oascore.client.screen.row.FieldRow;
 import oas.dreyka.oascore.client.screen.row.HeadingRow;
@@ -15,6 +16,8 @@ import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.row.SliderRow;
 import oas.dreyka.oascore.client.screen.row.ToggleRow;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;
+import oas.dreyka.oascore.config.ConfigRegistry;
+import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class OptionList extends ContainerObjectSelectionList<ListRow> {
@@ -50,18 +53,37 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
             }
             addOptionRows(rows, modId, modOptions);
         });
-        replaceEntries(rows);
+        clearEntries();
+        rows.forEach(row -> addEntry(row, row instanceof HeadingRow heading ? heading.height() : defaultEntryHeight));
         setScrollAmount(0);
     }
 
     public void scrollTo(String modId, String category) {
-        List<ListRow> rows = children();
-        for (int index = 0; index < rows.size(); index++) {
-            if (rows.get(index).isHeading(modId, category)) {
-                setScrollAmount(index * defaultEntryHeight);
+        children().stream().filter(row -> row.isHeading(modId, category)).findFirst().ifPresent(this::scrollTo);
+    }
+
+    public void scrollTo(ListRow target) {
+        int above = 0;
+        for (ListRow row : children()) {
+            if (row == target) {
+                setScrollAmount(above);
                 return;
             }
+            above += row.getHeight();
         }
+    }
+
+    public boolean showsSection(String modId, String category) {
+        HeadingRow current = null;
+        for (ListRow row : children()) {
+            if (row.getY() > getY() + getHeight() / 3) {
+                break;
+            }
+            if (row instanceof HeadingRow heading) {
+                current = heading;
+            }
+        }
+        return current != null && current.isHeading(modId, category);
     }
 
     public Optional<OptionRow> row(String modId, String key) {
@@ -78,10 +100,18 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
             if (!option.category().equals(category)) {
                 category = option.category();
                 rows.add(HeadingRow.category(modId, category, ScreenTexts.categoryTitle(modId, option),
-                    minecraft.font::width));
+                    side(modId, option), minecraft.font::width));
             }
             rows.add(rowFor(modId, option));
         }
+    }
+
+    private static Side side(String modId, OptionSchema option) {
+        if (!option.display()) {
+            return Side.RULES;
+        }
+        return ConfigRegistry.global().find(modId).flatMap(settings -> settings.find(option.key()))
+            .map(Setting::side).orElse(Side.LOCAL);
     }
 
     private ListRow rowFor(String modId, OptionSchema option) {
