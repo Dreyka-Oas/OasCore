@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.CommonComponents;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
@@ -45,6 +46,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
                 captureTooltip(context, language);
                 captureRefusal(context, language);
                 captureSearch(context, language);
+                captureControls(context, world, language);
             }
             for (String language : LANGUAGES) {
                 TestScreens.useLanguage(context, language);
@@ -125,6 +127,36 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         });
         context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
         ScreenSteps.await(context, "the next Escape closes the screen", client -> client.screen != screen);
+    }
+
+    private static void captureControls(ClientGameTestContext context, TestSingleplayerContext world, String language) {
+        useSleepDistance(world, "100");
+        ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
+        OptionRow sendMode = ScreenSteps.readyRow(context, screen, "sendMode");
+        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(sendMode.children().getFirst())));
+        TestScreens.pointAt(context, context.computeOnClient(client -> {
+            Vector2i button = TestScreens.center(sendMode.children().getFirst());
+            return new Vector2i(button.x(), button.y() + 22);
+        }));
+        context.takeScreenshot("oascore-popup-" + language);
+        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+
+        OptionRow sleep = ScreenSteps.readyRow(context, screen, "sleepDistance");
+        ScreenSteps.check(context.computeOnClient(client -> ((AbstractWidget) sleep.children().getLast()).visible),
+            "the reset button shown on a changed value");
+        TestScreens.pointAt(context, context.computeOnClient(client -> TestScreens.center(sleep.children().getFirst())));
+        context.takeScreenshot("oascore-hover-" + language);
+        CommitBox box = ScreenSteps.openBox(context, screen, sleep);
+        context.getInput().typeChars("5");
+        context.takeScreenshot("oascore-exact-" + language);
+        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+        ScreenSteps.await(context, "Escape to put the slider back", client -> sleep.children().getFirst() != box);
+
+        ConfigScreen fresh = TestScreens.openSettings(context, DemoOptions.MOD_ID);
+        ScreenSteps.readyRow(context, fresh, "sleepDistance");
+        context.getInput().pressKey(GLFW.GLFW_KEY_TAB);
+        context.takeScreenshot("oascore-column-keyboard-" + language);
+        useSleepDistance(world, "48");
     }
 
     private static void useSleepDistance(TestSingleplayerContext world, String text) {
