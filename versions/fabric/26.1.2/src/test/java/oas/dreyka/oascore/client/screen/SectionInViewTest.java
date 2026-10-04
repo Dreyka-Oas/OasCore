@@ -10,16 +10,21 @@ class SectionInViewTest {
 
     @Test
     void midwayTheLastHeadingAboveTheUpperThirdWins() {
-        assertEquals(1, OptionList.sectionInView(TOPS, 48, 300, false));
+        assertEquals(1, OptionList.sectionInView(TOPS, 48, 300, 100, 500));
     }
 
     @Test
     void atTheEndTheLastVisibleHeadingWins() {
-        assertEquals(3, OptionList.sectionInView(TOPS, 48, 300, true));
+        assertEquals(3, OptionList.sectionInView(TOPS, 48, 300, 500, 500));
     }
 
     @Test
     void noHeadingAboveTheThirdLineMeansNoSection() {
-        assertEquals(-1, OptionList.sectionInView(List.of(200), 48, 300, false));
+        assertEquals(-1, OptionList.sectionInView(List.of(200), 48, 300, 0, 500));
+    }
+
+    @Test
+    void aListThatFitsWithoutScrollingMarksTheHeadingAtTheTop() {
+        assertEquals(0, OptionList.sectionInView(List.of(60, 200, 300), 48, 300, 0, 0));
     }
 }
