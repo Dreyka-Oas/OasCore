@@ -88,6 +88,8 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
         context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
         ScreenSteps.await(context, key + " holds " + added, client -> value.get().contains(added));
         EntriesPopup kept = current(context, screen);
+        ScreenSteps.await(context, "the box of " + key + " emptied once " + added + " is accepted", client ->
+            kept.typedText().isEmpty());
         context.getInput().typeChars(typed);
         context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
         ScreenSteps.await(context, typed + " refused twice in " + key, client ->
