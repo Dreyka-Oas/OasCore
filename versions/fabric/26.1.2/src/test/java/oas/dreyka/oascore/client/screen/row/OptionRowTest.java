@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import oas.dreyka.oascore.client.screen.EnglishScreen;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
+import oas.dreyka.oascore.client.screen.widget.Popup;
 import oas.dreyka.oascore.client.sync.SettingEditor;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
@@ -99,6 +100,21 @@ class OptionRowTest {
         ((Button) row.children().getFirst()).onPress(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
 
         host.popup.orElseThrow().keyPressed(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
+
+        assertEquals(List.of(), sent);
+    }
+
+    @Test
+    void aReopenedPopupKeepsItsHighlightAndReadsTheNewValue() {
+        List<String> sent = new ArrayList<>();
+        SettingEditor editor = (modId, key, text, done) -> sent.add(text);
+        TestHost host = new TestHost(ScreenModel.awaitingServer(List.of(), editor, editor));
+        ((Button) new ChoiceRow(host, "demo", SEND_MODE).children().getFirst()).onPress(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
+        Popup before = host.popup.orElseThrow();
+        before.keyPressed(new KeyEvent(GLFW.GLFW_KEY_DOWN, 0, 0));
+
+        Popup after = new ChoiceRow(host, "demo", SEND_MODE.withCurrent("one_by_one")).reopen(before).orElseThrow();
+        after.keyPressed(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
 
         assertEquals(List.of(), sent);
     }

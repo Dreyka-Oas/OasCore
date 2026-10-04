@@ -44,6 +44,20 @@ class ChoicePopupTest {
     }
 
     @Test
+    void aLongListNearTheBottomOpensAboveAndKeepsClearOfItsButton() {
+        Button anchor = Button.builder(Component.empty(), pressed -> {
+        }).bounds(10, 180, 140, 20).build();
+        List<Component> names = IntStream.range(0, 30).mapToObj(index -> (Component) Component.literal("Choice " + index))
+            .toList();
+        ChoicePopup popup = new ChoicePopup("demo", "sendMode", anchor, names, 0, picked::add);
+        popup.fit(SCREEN_HEIGHT);
+
+        popup.drawnRows().forEach(index -> assertTrue(popup.rowTop(index) >= 0
+            && popup.rowTop(index) + ChoicePopup.ITEM_HEIGHT <= 180, "row " + index + " at " + popup.rowTop(index)));
+        assertTrue(popup.drawnRows().count() > 1);
+    }
+
+    @Test
     void enterPicksTheRowUnderThePointer() {
         ChoicePopup popup = popup(3);
 

@@ -104,6 +104,19 @@ class PopupLayerTest {
     }
 
     @Test
+    void aRefreshThatKeepsTheSamePopupLeavesItOpen() {
+        Panel panel = new Panel();
+        layer.open(panel, 240);
+
+        layer.refresh(Optional::of, 240);
+
+        assertTrue(layer.isOpen());
+        assertFalse(panel.closed);
+        layer.open(panel, 240);
+        assertFalse(panel.closed);
+    }
+
+    @Test
     void keysGoPastAClosedLayer() {
         assertFalse(layer.keyPressed(key(GLFW.GLFW_KEY_DOWN)));
     }

@@ -11,7 +11,9 @@ public final class PopupLayer {
     private Optional<Popup> open = Optional.empty();
 
     public void open(Popup popup, int screenHeight) {
-        close();
+        if (open.filter(current -> current != popup).isPresent()) {
+            close();
+        }
         popup.fit(screenHeight);
         open = Optional.of(popup);
     }
@@ -29,8 +31,11 @@ public final class PopupLayer {
 
     public void refresh(Function<Popup, Optional<Popup>> reopen, int screenHeight) {
         Optional<Popup> next = open.flatMap(reopen);
-        close();
-        next.ifPresent(popup -> open(popup, screenHeight));
+        if (next.isEmpty()) {
+            close();
+            return;
+        }
+        open(next.get(), screenHeight);
     }
 
     public boolean scroll(double mouseX, double mouseY, double amount) {

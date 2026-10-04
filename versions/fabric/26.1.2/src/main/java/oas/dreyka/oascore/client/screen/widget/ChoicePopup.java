@@ -77,8 +77,6 @@ public final class ChoicePopup implements Popup {
 
     @Override
     public void fit(int screenHeight) {
-        int room = screenHeight == Integer.MAX_VALUE ? screenHeight : screenHeight - 2 * PADDING;
-        rows = Math.clamp(room / ITEM_HEIGHT, 1, Math.max(names.size(), 1));
         this.screenHeight = screenHeight;
         followAnchor();
         move(0);
@@ -86,6 +84,11 @@ public final class ChoicePopup implements Popup {
 
     // A popup reopened after a refresh hangs on a button the list places only when it draws it.
     private void followAnchor() {
+        int below = screenHeight - anchor.getBottom();
+        int whole = names.size() * ITEM_HEIGHT + 2 * PADDING;
+        int room = whole <= below ? below : Math.max(below, anchor.getY());
+        rows = Math.clamp((room - 2 * PADDING) / ITEM_HEIGHT, 1, Math.max(names.size(), 1));
+        first = Math.clamp(first, 0, Math.max(names.size() - rows, 0));
         top = top(anchor.getY(), anchor.getBottom(), height(), screenHeight);
     }
 

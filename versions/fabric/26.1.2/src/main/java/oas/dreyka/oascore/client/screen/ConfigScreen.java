@@ -46,8 +46,9 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     @Override
     protected void init() {
+        double scroll = list == null ? 0 : list.scrollAmount();
         search = addRenderableWidget(new EditBox(font, width / 2 - 100, SEARCH_Y, 200, 20, search, SEARCH_HINT));
-        search.setResponder(text -> refresh());
+        search.setResponder(text -> refresh(0));
         ScreenLayout layout = ScreenLayout.of(width);
         column = addRenderableWidget(new ModColumn(minecraft, layout.columnWidth(), this::selectMod,
             (modId, category) -> list.scrollTo(modId, category),
@@ -56,7 +57,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
         list = addRenderableWidget(new OptionList(minecraft, this, layout.rowHeight()));
         list.updateSizeAndPosition(layout.listWidth(), layout.listHeight(height), layout.listX(), ScreenLayout.TOP);
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, done -> onClose()).bounds(width / 2 - 100, height - 26, 200, 20).build());
-        refresh();
+        refresh(scroll);
     }
 
     @Override
@@ -136,7 +137,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     @Override
     public void acceptServerRules(RulesSchemaPayload payload) {
         model.acceptServer(payload);
-        refresh();
+        refresh(list.scrollAmount());
     }
 
     public String selectedMod() {
@@ -151,11 +152,17 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
         return status.text();
     }
 
-    private void refresh() {
+    public boolean showsPopup() {
+        return popups.isOpen();
+    }
+
+    private void refresh(double scroll) {
         status.clear();
         search.setSuggestion(search.getValue().isEmpty() ? SEARCH_HINT.getString() : null);
         content.show(search.getValue(), column, list);
-        popups.refresh(open -> list.row(open.modId(), open.key()).flatMap(row -> row.reopen(open)), height);
+        list.setScrollAmount(scroll);
+        popups.refresh(open -> list.row(open.modId(), open.key()).filter(list::showsWhole).flatMap(row -> row.reopen(open)),
+            height);
         status.layout(width, list.children().isEmpty());
     }
 

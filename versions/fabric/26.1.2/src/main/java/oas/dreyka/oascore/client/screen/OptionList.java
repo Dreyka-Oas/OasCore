@@ -73,6 +73,18 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
         }
     }
 
+    public boolean showsWhole(ListRow target) {
+        int above = 0;
+        for (ListRow row : children()) {
+            if (row == target) {
+                double top = above - scrollAmount();
+                return top >= 0 && top + row.getHeight() <= getHeight();
+            }
+            above += row.getHeight();
+        }
+        return false;
+    }
+
     public boolean showsSection(String modId, String category) {
         List<HeadingRow> headings = children().stream()
             .filter(HeadingRow.class::isInstance).map(HeadingRow.class::cast).toList();
