@@ -5,6 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import oas.dreyka.oascore.client.screen.model.Remembered;
 import oas.dreyka.oascore.client.screen.model.StatusLine;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
@@ -15,10 +17,12 @@ final class StatusBar {
     private static final int MARGIN = 8;
 
     private final ScreenContent content;
-    private final Remembered<Shown, ShortText> text = new Remembered<>(StatusBar::cut);
+    private static final int LINE_GAP = 1;
+    private static final int TOOLTIP_WIDTH = 220;
+
+    private final Remembered<Shown, Wrapped> text = new Remembered<>(StatusBar::wrap);
     private Optional<Component> refusal = Optional.empty();
-    private ShortText shown = ShortText.whole("");
-    private int shownWidth;
+    private Wrapped shown = new Wrapped("", "", ShortText.whole(""));
     private int width;
     private boolean nothingShown;
 
@@ -58,24 +62,34 @@ final class StatusBar {
     private void update() {
         StatusLine status = content.status(refusal.isPresent(), nothingShown);
         shown = text.get(new Shown(status, refusal, width - 2 * MARGIN));
-        shownWidth = Minecraft.getInstance().font.width(shown.shown());
     }
 
     void extract(GuiGraphicsExtractor graphics, Font font, int y, int mouseX, int mouseY) {
-        graphics.centeredText(font, shown.shown(), width / 2, y, refusal.isPresent() ? REFUSAL_COLOR : STATUS_COLOR);
-        if (mouseY >= y - 1 && mouseY < y + font.lineHeight && Math.abs(mouseX - width / 2) <= shownWidth / 2) {
-            shown.tooltip(graphics, font, mouseX, mouseY);
+        int color = refusal.isPresent() ? REFUSAL_COLOR : STATUS_COLOR;
+        int secondY = y + font.lineHeight + LINE_GAP;
+        graphics.centeredText(font, shown.first(), width / 2, y, color);
+        graphics.centeredText(font, shown.second().shown(), width / 2, secondY, color);
+        if (shown.second().isCut() && mouseY >= y - 1 && mouseY < secondY + font.lineHeight) {
+            graphics.setTooltipForNextFrame(font, font.split(Component.literal(shown.full()), TOOLTIP_WIDTH), mouseX, mouseY);
         }
     }
 
-    private static ShortText cut(Shown line) {
+    private static Wrapped wrap(Shown line) {
         Component full = switch (line.status()) {
             case NONE -> Component.empty();
             case REFUSAL -> line.refusal().orElseThrow();
             case LOADING, NO_ANSWER, NO_MODS, NO_RESULTS, DISPLAY_ONLY, NO_OASCORE ->
                 Component.translatable(line.status().translationKey());
         };
-        return ShortText.of(Minecraft.getInstance().font, full.getString(), line.width());
+        Font font = Minecraft.getInstance().font;
+        String text = full.getString();
+        String first = font.getSplitter().splitLines(text, line.width(), Style.EMPTY).stream()
+            .findFirst().map(FormattedText::getString).orElse("");
+        String rest = text.substring(first.length()).strip();
+        return new Wrapped(text, first, ShortText.of(font, rest, line.width()));
+    }
+
+    private record Wrapped(String full, String first, ShortText second) {
     }
 
     private record Shown(StatusLine status, Optional<Component> refusal, int width) {
