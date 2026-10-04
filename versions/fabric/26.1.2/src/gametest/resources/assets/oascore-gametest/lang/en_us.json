@@ -46,5 +46,13 @@
   "oascore-gametest.config.wakeSound.piglin": "Piglin",
   "oascore-gametest.category.machine": "Machine",
   "oascore-gametest.config.workerThreads": "Worker threads",
-  "oascore-gametest.config.workerThreads.tooltip": "Threads this computer gives to sleeping mobs."
+  "oascore-gametest.config.workerThreads.tooltip": "Threads this computer gives to sleeping mobs.",
+  "oascore-gametest.config.bannedWords": "Banned words",
+  "oascore-gametest.config.bannedWords.tooltip": "Words a sleeping mob's name may not hold.",
+  "oascore-gametest.config.calmMobs": "Calm mobs",
+  "oascore-gametest.config.calmMobs.tooltip": "Mobs that fall asleep sooner.",
+  "oascore-gametest.config.highlightLevels": "Highlighted levels",
+  "oascore-gametest.config.highlightLevels.tooltip": "Sleep levels drawn brighter above a mob.",
+  "oascore-gametest.config.hiddenNames": "Hidden names",
+  "oascore-gametest.config.hiddenNames.tooltip": "Names this computer never shows above a sleeping mob."
 }

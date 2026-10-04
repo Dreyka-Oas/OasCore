@@ -7,6 +7,7 @@ import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
+import oas.dreyka.oascore.api.option.IdKind;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.TextOption;
@@ -25,14 +26,18 @@ public final class DemoOptions {
     public static final IntOption MAX_SLEEPERS = LIMITS.integer("maxSleepers", 64, 1, 512);
     public static final TextOption NAME_TAG = LIMITS.text("nameTag", "Sleepy", 16);
     public static final ListOption<String> BANNED_WORDS = LIMITS.textList("bannedWords", List.of("creeper"), 16);
+    public static final ListOption<String> CALM_MOBS = LIMITS.idList("calmMobs", IdKind.ENTITY,
+        List.of("zombie", "skeleton", "creeper", "spider", "husk"));
 
     private static final OptionGroup DISPLAY = OPTIONS.display("display");
     public static final BoolOption SHOW_PARTICLES = DISPLAY.bool("showParticles", true);
     public static final IntOption PARTICLE_DENSITY = DISPLAY.integer("particleDensity", 50, 0, 100);
     public static final ChoiceOption<WakeSound> WAKE_SOUND = DISPLAY.choice("wakeSound", WakeSound.HARP);
+    public static final ListOption<Integer> HIGHLIGHT_LEVELS = DISPLAY.integerList("highlightLevels", List.of(1, 5), 0, 100, 4);
 
     private static final OptionGroup MACHINE = OPTIONS.local("machine");
     public static final IntOption WORKER_THREADS = MACHINE.integer("workerThreads", 2, 1, 16);
+    public static final ListOption<String> HIDDEN_NAMES = MACHINE.textList("hiddenNames", List.of(), 16);
 
     private DemoOptions() {
     }

@@ -9,7 +9,8 @@
     "fabric-gametest": ["oas.dreyka.oascore.gametest.RuleEditGameTest"],
     "fabric-client-gametest": [
       "oas.dreyka.oascore.gametest.ConfigScreenClientGameTest",
-      "oas.dreyka.oascore.gametest.EntryClientGameTest"
+      "oas.dreyka.oascore.gametest.EntryClientGameTest",
+      "oas.dreyka.oascore.gametest.ListFieldClientGameTest"
     ]
   },
   "mixins": ["oascore-gametest.mixins.json"],
