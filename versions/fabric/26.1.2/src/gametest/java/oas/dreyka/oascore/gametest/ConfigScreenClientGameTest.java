@@ -45,8 +45,11 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
                 captureRefusal(context, language);
                 captureSearch(context, language);
             }
+            for (String language : LANGUAGES) {
+                TestScreens.useLanguage(context, language);
+                captureNarrow(context, language);
+            }
             TestScreens.useLanguage(context, "fr_fr");
-            captureNarrow(context);
             context.getInput().resizeWindow(1920, 1080);
             KeyboardChecks.run(context);
             leaveTheBoxBy(context, world, "Escape", screen -> context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE));
@@ -135,12 +138,12 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("oascore-search-" + language);
     }
 
-    private static void captureNarrow(ClientGameTestContext context) {
+    private static void captureNarrow(ClientGameTestContext context, String language) {
         context.getInput().resizeWindow(640, 480);
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         ScreenSteps.check(context.computeOnClient(client -> screen.width) == 320, "a 320 point wide screen");
         ScreenSteps.refuse(context, screen, "sleepDistance", "999");
-        context.takeScreenshot("oascore-config-narrow-fr_fr");
+        context.takeScreenshot("oascore-config-narrow-" + language);
         ScreenSteps.checkNothingOverlaps(context, screen);
     }
 }
