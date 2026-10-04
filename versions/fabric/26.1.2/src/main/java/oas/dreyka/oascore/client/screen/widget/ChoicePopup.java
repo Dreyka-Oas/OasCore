@@ -16,7 +16,6 @@ import net.minecraft.resources.Identifier;
 public final class ChoicePopup implements Popup {
     static final int ITEM_HEIGHT = 14;
     private static final int PADDING = 3;
-    // The tooltip sprites draw their frame 3 pixels inside the area they are given, plus 9 of margin.
     private static final int FRAME_INSET = 4;
     private static final int SCROLLBAR_WIDTH = 6;
     private static final int SCROLLBAR_INSET = 3;
@@ -82,7 +81,6 @@ public final class ChoicePopup implements Popup {
         move(0);
     }
 
-    // A popup reopened after a refresh hangs on a button the list places only when it draws it.
     private void followAnchor() {
         int below = screenHeight - anchor.getBottom();
         int whole = names.size() * ITEM_HEIGHT + 2 * PADDING;

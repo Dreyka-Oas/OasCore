@@ -2,7 +2,6 @@ package oas.dreyka.oascore.client.screen.model;
 
 import java.util.List;
 
-/** The list as last sent, shown and built on until every edit sent has its answer. */
 public final class PendingEntries {
     private List<String> latest = List.of();
     private int waiting;

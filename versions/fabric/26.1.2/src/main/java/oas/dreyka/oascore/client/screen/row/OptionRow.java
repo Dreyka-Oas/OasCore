@@ -69,7 +69,6 @@ public abstract class OptionRow extends ListRow {
         showValue(current);
     }
 
-    /** A refusal with its reason; empty when the edit could not be sent at all. */
     protected void showRefused(String current, Optional<Refusal> refusal) {
         showRefused(current);
     }
@@ -78,12 +77,10 @@ public abstract class OptionRow extends ListRow {
         return Optional.empty();
     }
 
-    /** Opens the row's popup again after the screen rebuilt its rows, in the place the previous one was. */
     public Optional<Popup> reopen(Popup previous) {
         return Optional.empty();
     }
 
-    /** Sends an edit the row still holds back, before the row is dropped. */
     public void flush() {
     }
 

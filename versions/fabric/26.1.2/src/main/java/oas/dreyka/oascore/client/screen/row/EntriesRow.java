@@ -18,7 +18,6 @@ import oas.dreyka.oascore.client.screen.widget.Popup;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class EntriesRow extends OptionRow {
-    // The choice button keeps room for its arrow on both sides of its text.
     private static final int TEXT_ROOM = 36;
 
     private final ListEdit edit;

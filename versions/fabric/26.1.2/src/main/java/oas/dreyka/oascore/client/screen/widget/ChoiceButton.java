@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 public final class ChoiceButton extends Button {
-    // The down arrow of the statistics screen, cut out of its 18x18 sprite.
     private static final Identifier ARROW = Identifier.withDefaultNamespace("statistics/sort_down");
     private static final int ARROW_SPRITE_SIZE = 18;
     private static final int ARROW_U = 4;

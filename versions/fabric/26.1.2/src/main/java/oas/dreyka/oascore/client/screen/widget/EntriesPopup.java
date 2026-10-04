@@ -25,7 +25,6 @@ import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
 import org.lwjgl.glfw.GLFW;
 
-/** The panel under a list field: its entries with a cross each, then a box to add one, with id suggestions. */
 public final class EntriesPopup implements Popup {
     static final int MOST_LINES = 8;
     private static final int FEWEST_LINES_UNDER = 3;
@@ -38,7 +37,6 @@ public final class EntriesPopup implements Popup {
     private static final int MARGIN = 6;
     private static final int CROSS = 14;
     private static final int SCROLLBAR_WIDTH = 6;
-    // The tooltip sprites draw their frame 3 pixels inside the area they are given, plus 9 of margin.
     private static final int FRAME_INSET = 4;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int RED = 0xFFFF5555;
@@ -102,7 +100,6 @@ public final class EntriesPopup implements Popup {
         return key;
     }
 
-    /** Takes over what the panel showed before the rows were rebuilt: the typed text, the refusal, the scroll. */
     public void keepPlace(Popup previous) {
         if (previous instanceof EntriesPopup panel) {
             box.setValue(panel.box.getValue());
@@ -189,7 +186,6 @@ public final class EntriesPopup implements Popup {
         submit.accept(added.value());
     }
 
-    /** The answer to an edit this panel sent: the typed text goes once accepted, a refusal shows under the box. */
     public void answered(boolean accepted, Optional<Refusal> reason) {
         if (accepted && sentText.filter(box.getValue()::equals).isPresent()) {
             box.setValue("");
@@ -261,7 +257,6 @@ public final class EntriesPopup implements Popup {
         return true;
     }
 
-    // The box takes focus at the first key, so its grey hint shows until then as vanilla only draws it unfocused.
     private void focusBox() {
         if (!full() && !box.isFocused()) {
             box.setFocused(true);
@@ -293,7 +288,6 @@ public final class EntriesPopup implements Popup {
         return refusal;
     }
 
-    /** Where a drawn entry sits, its cross at the right end. */
     public ScreenRectangle line(int index) {
         return new ScreenRectangle(anchor.getX(), top + PADDING + (index - first) * LINE, textRight() - anchor.getX(), LINE);
     }
@@ -368,7 +362,6 @@ public final class EntriesPopup implements Popup {
             }
             return;
         }
-        // Like vanilla's suggestions, the pointer picks only when it moves, so a resting pointer leaves the keys alone.
         int pointed = suggestionAt(mouseX, mouseY);
         if ((mouseX != pointerX || mouseY != pointerY) && pointed >= 0) {
             selected = pointed;

@@ -20,7 +20,6 @@ import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
-/** Adds and removes entries of a list setting the way the game will check them, before the list is sent. */
 public final class ListEdit {
     private static final String DEFAULT_NAMESPACE = "minecraft:";
 
@@ -30,7 +29,6 @@ public final class ListEdit {
         this.option = option;
     }
 
-    /** Empty when the shape the server sent is one no list could be declared with. */
     public static Optional<ListEdit> of(OptionSchema schema) {
         if (schema.kind() != OptionSchema.Kind.LIST || schema.listFlavour().isEmpty()) {
             return Optional.empty();
@@ -75,7 +73,6 @@ public final class ListEdit {
         return entries.size() >= option.maxEntries();
     }
 
-    /** The whole list as it would be sent with the typed entry at its end, or why it would be refused. */
     public Parsed<String> add(List<String> entries, String typed) {
         String entry = option.normaliseEntry(typed);
         Optional<Refusal> refused = option.checkEntry(entry);
@@ -118,7 +115,6 @@ public final class ListEdit {
         return array.toString();
     }
 
-    /** The entries of a list's text form, numbers as written; nothing when the text is not a list. */
     public static List<String> entries(String text) {
         try {
             JsonElement element = JsonParser.parseString(text);
@@ -137,7 +133,6 @@ public final class ListEdit {
         return entry.startsWith(DEFAULT_NAMESPACE) ? entry.substring(DEFAULT_NAMESPACE.length()) : entry;
     }
 
-    /** As many short names as fit in the width, then how many more there are; always at least the first. */
     public static String summary(List<String> entries, int width, ToIntFunction<String> widthOf) {
         String shown = "";
         for (int count = entries.size(); count >= 1; count--) {

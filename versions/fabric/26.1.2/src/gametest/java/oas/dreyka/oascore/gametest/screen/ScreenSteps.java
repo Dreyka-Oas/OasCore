@@ -69,7 +69,6 @@ public final class ScreenSteps {
             ComponentPath.path(list(screen), ComponentPath.path(row, ComponentPath.leaf(control)))).applyFocus(true));
     }
 
-    /** Focuses the row's text box, through Enter on the slider when the row has one. */
     public static CommitBox openBox(ClientGameTestContext context, ConfigScreen screen, OptionRow row) {
         CommitBox box = row.valueBox().orElseThrow();
         GuiEventListener control = context.computeOnClient(client -> row.children().getFirst());

@@ -51,7 +51,6 @@ public final class ScreenTexts {
         return Component.translatable(refusal.translationKey(), refusal.arguments().toArray());
     }
 
-    /** A refusal shown alone under the entries box, where it has to read as a whole sentence. */
     public static Component entryReason(Refusal refusal) {
         return Component.translatable(refusal.translationKey().replace("oascore.refusal.", "oascore.entries."),
             refusal.arguments().toArray());
@@ -62,7 +61,6 @@ public final class ScreenTexts {
             Component.translatable("oascore.screen.not_sent"));
     }
 
-    /** The entries' short names, the whole list, for narration and the reset tooltip. */
     public static Component listSummary(List<String> entries) {
         return entries.isEmpty()
             ? Component.translatable("oascore.screen.list.empty").withColor(GREY)

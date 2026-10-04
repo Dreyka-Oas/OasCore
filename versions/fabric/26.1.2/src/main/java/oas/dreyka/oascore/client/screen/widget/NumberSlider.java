@@ -12,7 +12,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Util;
 
 public final class NumberSlider extends AbstractSliderButton {
-    // Vanilla's MouseHandler counts two presses within 250 ms as a double click.
     static final long DOUBLE_CLICK_MILLIS = 250;
     private static final int REFUSED_COLOR = 0xFF5555;
 
@@ -64,7 +63,6 @@ public final class NumberSlider extends AbstractSliderButton {
         setMessage(refused ? text.withColor(REFUSED_COLOR) : text);
     }
 
-    // The first click of a double click must not send: the release waits out the double click window.
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
         if (doubleClick) {

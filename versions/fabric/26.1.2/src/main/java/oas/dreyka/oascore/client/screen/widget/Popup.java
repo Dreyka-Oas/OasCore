@@ -14,7 +14,6 @@ public interface Popup {
 
     void render(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY);
 
-    /** Returns whether the click landed on the popup; a click elsewhere closes it. */
     boolean mouseClicked(double mouseX, double mouseY);
 
     boolean mouseScrolled(double mouseX, double mouseY, double amount);

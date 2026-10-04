@@ -10,7 +10,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import oas.dreyka.oascore.api.option.IdKind;
 
-/** The ids this game knows for a kind; empty when it cannot tell, as for biomes outside a world. */
 @FunctionalInterface
 public interface IdLookup {
     Set<String> ids(IdKind kind);

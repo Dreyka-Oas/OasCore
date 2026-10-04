@@ -41,7 +41,6 @@ public final class IdSuggestions {
         return !known.isEmpty();
     }
 
-    /** Only a kind the game lists can call an id unknown; a modded id may still register later. */
     public boolean isUnknown(String id) {
         return !known.isEmpty() && !known.contains(id);
     }

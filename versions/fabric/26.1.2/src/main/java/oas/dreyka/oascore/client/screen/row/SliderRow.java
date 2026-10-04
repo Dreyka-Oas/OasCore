@@ -59,7 +59,6 @@ public final class SliderRow extends OptionRow {
         return Optional.of(box);
     }
 
-    // The list focuses the clicked slider once its click returns, which would close a box opened during it.
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         clicking = true;
