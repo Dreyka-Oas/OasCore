@@ -11,7 +11,9 @@ import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.config.ConfigRegistry;
+import java.util.List;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.ListSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import org.junit.jupiter.api.AfterEach;
@@ -28,6 +30,7 @@ class RemoteRulesTest {
 
     private ConfigRegistry registry;
     private DemoSettings demo;
+    private ListSettings lists;
     private RemoteRules rules;
 
     @BeforeAll
@@ -41,6 +44,8 @@ class RemoteRulesTest {
         registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE);
         demo = new DemoSettings(registry.define("demo"));
         registry.register("demo");
+        lists = new ListSettings(registry.define("lists"));
+        registry.register("lists");
         rules = new RemoteRules(registry, Runnable::run);
         rules.connect(SERVER);
     }
@@ -55,6 +60,22 @@ class RemoteRulesTest {
         rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
 
         assertTrue(Files.readString(folder.resolve("demo/demo.json")).contains("\"sleepDistance\": 48"));
+    }
+
+    @Test
+    void aServerListReachesTheClientAndAnUnreadableOneIsLeftAlone() {
+        rules.apply(SERVER, new RuleValuesPayload("lists", Map.of("blocks", "[\"dirt\",\"mymod:ore\"]", "heights", "not a list")));
+
+        assertEquals(List.of("minecraft:dirt", "mymod:ore"), lists.blocks.get());
+        assertEquals(List.of(64), lists.heights.get());
+    }
+
+    @Test
+    void aServerListPastTheLocalCapKeepsItsFirstEntries() {
+        rules.apply(SERVER, new RuleValuesPayload("lists", Map.of("blocks", "[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\",\"h\",\"i\"]")));
+
+        assertEquals(8, lists.blocks.get().size());
+        assertEquals("minecraft:a", lists.blocks.get().getFirst());
     }
 
     @Test

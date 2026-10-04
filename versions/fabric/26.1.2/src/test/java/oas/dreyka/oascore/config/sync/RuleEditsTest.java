@@ -14,6 +14,7 @@ import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.ListSettings;
 import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
@@ -30,6 +31,7 @@ class RuleEditsTest {
 
     private ConfigRegistry registry;
     private MachineSettings machine;
+    private ListSettings lists;
 
     @BeforeAll
     static void bootstrap() {
@@ -44,6 +46,8 @@ class RuleEditsTest {
         registry.register("demo");
         machine = new MachineSettings(registry.define("machine"));
         registry.register("machine");
+        lists = new ListSettings(registry.define("lists"));
+        registry.register("lists");
     }
 
     @AfterEach
@@ -81,6 +85,28 @@ class RuleEditsTest {
         assertEquals(Optional.empty(), RuleEdits.changeLine("Alex", edit, "100", EditOutcome.accepted("100")));
         assertEquals(Optional.empty(), RuleEdits.changeLine("Alex", edit, "48",
             EditOutcome.refused("48", Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, "8", "256"))));
+    }
+
+    @Test
+    void anOperatorSetsAListRuleAndAPlayerWithoutRightsGetsTheListBack() {
+        EditRulePayload edit = new EditRulePayload("lists", "bannedWords", "[\"creeper\",\"ghast\"]");
+
+        EditResultPayload player = RuleEdits.refusedWithoutRights(edit, registry);
+        EditOutcome operator = registry.edit("lists", "bannedWords", edit.text(), Side.RULES);
+
+        assertEquals(List.of("NOT_ALLOWED", "[\"creeper\"]"), List.of(player.reason(), player.currentText()));
+        assertEquals(EditOutcome.accepted("[\"creeper\",\"ghast\"]"), operator);
+        assertEquals(List.of("creeper", "ghast"), lists.bannedWords.get());
+        assertEquals(Optional.of("Alex set lists bannedWords to [\"creeper\",\"ghast\"]"),
+            RuleEdits.changeLine("Alex", edit, "[\"creeper\"]", operator));
+    }
+
+    @Test
+    void anOperatorListWithADuplicateIsRefusedAndChangesNothing() {
+        EditOutcome outcome = registry.edit("lists", "bannedWords", "[\"a\",\"a\"]", Side.RULES);
+
+        assertEquals(EditOutcome.refused("[\"creeper\"]", Refusal.of(Refusal.Reason.DUPLICATE, "a")), outcome);
+        assertEquals(List.of("creeper"), lists.bannedWords.get());
     }
 
     @Test

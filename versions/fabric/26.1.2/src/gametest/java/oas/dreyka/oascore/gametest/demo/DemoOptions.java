@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.gametest.demo;
 
+import java.util.List;
 import oas.dreyka.oascore.api.OasConfig;
 import oas.dreyka.oascore.api.OasOptions;
 import oas.dreyka.oascore.api.OptionGroup;
@@ -7,6 +8,7 @@ import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
 import oas.dreyka.oascore.api.option.IntOption;
+import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.TextOption;
 
 public final class DemoOptions {
@@ -22,6 +24,7 @@ public final class DemoOptions {
     private static final OptionGroup LIMITS = OPTIONS.rules("limits");
     public static final IntOption MAX_SLEEPERS = LIMITS.integer("maxSleepers", 64, 1, 512);
     public static final TextOption NAME_TAG = LIMITS.text("nameTag", "Sleepy", 16);
+    public static final ListOption<String> BANNED_WORDS = LIMITS.textList("bannedWords", List.of("creeper"), 16);
 
     private static final OptionGroup DISPLAY = OPTIONS.display("display");
     public static final BoolOption SHOW_PARTICLES = DISPLAY.bool("showParticles", true);

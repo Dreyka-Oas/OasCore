@@ -16,6 +16,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.ListSettings;
 import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.fixture.TestTexts;
@@ -50,6 +51,24 @@ class EditorsTest {
                 EditOutcome.refused("", Refusal.of(Refusal.Reason.UNKNOWN_OPTION))), outcomes);
             assertEquals(100, demo.sleepDistance.get());
             assertTrue(Files.readString(folder.resolve("demo/demo.json")).contains("\"sleepDistance\": 100"));
+        }
+    }
+
+    @Test
+    void aLocalListEditReachesTheRuleAndTheDisplaySettingAndTheirFiles() throws IOException {
+        try (ConfigRegistry registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE)) {
+            ListSettings lists = new ListSettings(registry.define("lists"));
+            registry.register("lists");
+            List<EditOutcome> outcomes = new ArrayList<>();
+
+            new LocalEditor(registry, Side.RULES).submit("lists", "blocks", "[\"dirt\"]", outcomes::add);
+            new LocalEditor(registry, Side.DISPLAY).submit("lists", "greetings", "[\"hi\",\"hello\"]", outcomes::add);
+
+            assertEquals(List.of(EditOutcome.accepted("[\"minecraft:dirt\"]"), EditOutcome.accepted("[\"hi\",\"hello\"]")),
+                outcomes);
+            assertEquals(List.of("minecraft:dirt"), lists.blocks.get());
+            assertEquals(List.of("hi", "hello"), lists.greetings.get());
+            assertTrue(Files.readString(folder.resolve("lists/lists.json")).contains("minecraft:dirt"));
         }
     }
 

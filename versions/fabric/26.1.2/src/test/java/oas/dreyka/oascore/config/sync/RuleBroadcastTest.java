@@ -12,6 +12,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.TestOptions;
+import oas.dreyka.oascore.config.fixture.ListSettings;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import org.junit.jupiter.api.BeforeAll;
@@ -49,5 +50,13 @@ class RuleBroadcastTest {
 
         assertTrue(sent.size() > 1);
         assertEquals(declared, received);
+    }
+
+    @Test
+    void aListRuleIsSentAsItsJsonText() {
+        ListSettings lists = ListSettings.standalone();
+        Map<String, String> values = RuleBroadcast.values(lists.settings).getFirst().values();
+
+        assertEquals(Map.of("bannedWords", "[\"creeper\"]", "blocks", "[\"minecraft:stone\"]", "heights", "[64]"), values);
     }
 }
