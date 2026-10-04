@@ -45,7 +45,12 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
         return Math.min(listWidth - 16, MAX_ROW_WIDTH);
     }
 
+    public void flush() {
+        children().stream().filter(OptionRow.class::isInstance).map(OptionRow.class::cast).forEach(OptionRow::flush);
+    }
+
     public void show(Map<String, List<OptionSchema>> options) {
+        flush();
         List<ListRow> rows = new ArrayList<>();
         options.forEach((modId, modOptions) -> {
             if (options.size() > 1) {

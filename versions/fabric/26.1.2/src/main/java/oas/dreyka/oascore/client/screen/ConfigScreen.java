@@ -46,7 +46,11 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     @Override
     protected void init() {
-        double scroll = list == null ? 0 : list.scrollAmount();
+        double scroll = 0;
+        if (list != null) {
+            list.flush();
+            scroll = list.scrollAmount();
+        }
         search = addRenderableWidget(new EditBox(font, width / 2 - 100, SEARCH_Y, 200, 20, search, SEARCH_HINT));
         search.setResponder(text -> refresh(0));
         ScreenLayout layout = ScreenLayout.of(width);
@@ -111,6 +115,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     @Override
     public void removed() {
+        list.flush();
         clearFocus();
     }
 

@@ -77,6 +77,10 @@ public abstract class OptionRow extends ListRow {
         return Optional.empty();
     }
 
+    /** Sends an edit the row still holds back, before the row is dropped. */
+    public void flush() {
+    }
+
     public boolean cancelEdit() {
         return false;
     }

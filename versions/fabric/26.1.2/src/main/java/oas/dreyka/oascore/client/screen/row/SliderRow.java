@@ -83,6 +83,11 @@ public final class SliderRow extends OptionRow {
     }
 
     @Override
+    public void flush() {
+        slider.flush();
+    }
+
+    @Override
     public boolean cancelEdit() {
         if (!exact) {
             return false;

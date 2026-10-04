@@ -88,11 +88,17 @@ public final class NumberSlider extends AbstractSliderButton {
 
     @Override
     public void setFocused(boolean focused) {
-        if (!focused && releasedAt >= 0) {
+        if (!focused) {
+            flush();
+        }
+        super.setFocused(focused);
+    }
+
+    public void flush() {
+        if (releasedAt >= 0) {
             releasedAt = -1;
             release();
         }
-        super.setFocused(focused);
     }
 
     void releaseMouse() {
@@ -101,8 +107,7 @@ public final class NumberSlider extends AbstractSliderButton {
 
     void sendDue() {
         if (releasedAt >= 0 && clock.getAsLong() - releasedAt > DOUBLE_CLICK_MILLIS) {
-            releasedAt = -1;
-            release();
+            flush();
         }
     }
 

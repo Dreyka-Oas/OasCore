@@ -88,6 +88,19 @@ class NumberSliderTest {
     }
 
     @Test
+    void flushSendsAReleaseStillInsideTheDoubleClickWindow() {
+        slider.showText("48");
+        slider.onClick(click(80), false);
+        slider.releaseMouse();
+
+        slider.flush();
+        slider.flush();
+
+        assertEquals(1, sent.size());
+        assertNotEquals("48", sent.getFirst());
+    }
+
+    @Test
     void aDoubleClickPutsTheStoredValueBackAndSendsNothing() {
         slider.showText("48");
 
