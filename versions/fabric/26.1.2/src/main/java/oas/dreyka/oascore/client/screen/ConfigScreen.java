@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
@@ -13,7 +14,8 @@ import net.minecraft.util.CommonColors;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ModelSource;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
-import oas.dreyka.oascore.client.screen.widget.ChoicePopup;
+import oas.dreyka.oascore.client.screen.row.OptionRow;
+import oas.dreyka.oascore.client.screen.widget.Popup;
 import oas.dreyka.oascore.client.screen.widget.PopupLayer;
 import oas.dreyka.oascore.client.sync.SchemaReceiver;
 import oas.dreyka.oascore.config.ConfigRegistry;
@@ -89,7 +91,16 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        return popups.keyPressed(event) || super.keyPressed(event);
+        return popups.keyPressed(event) || event.isEscape() && cancelEdit() || super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        return popups.charTyped(event) || super.charTyped(event);
+    }
+
+    private boolean cancelEdit() {
+        return getFocused() == list && list.getFocused() instanceof OptionRow row && row.cancelEdit();
     }
 
     @Override
@@ -118,7 +129,7 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     }
 
     @Override
-    public void openPopup(ChoicePopup popup) {
+    public void openPopup(Popup popup) {
         popups.open(popup, height);
     }
 
@@ -142,9 +153,9 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
 
     private void refresh() {
         status.clear();
-        popups.close();
         search.setSuggestion(search.getValue().isEmpty() ? SEARCH_HINT.getString() : null);
         content.show(search.getValue(), column, list);
+        popups.refresh(open -> list.row(open.modId(), open.key()).flatMap(row -> row.reopen(open)), height);
         status.layout(width, list.children().isEmpty());
     }
 

@@ -1,18 +1,22 @@
 package oas.dreyka.oascore.client.screen.row;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationThunk;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import oas.dreyka.oascore.client.screen.EnglishScreen;
-import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
-import oas.dreyka.oascore.client.screen.widget.ToggleSwitch;
 import oas.dreyka.oascore.client.sync.SettingEditor;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
@@ -39,7 +43,7 @@ class OptionRowTest {
             "Enabled", "", "true", "true", "", "", 0, List.of(), List.of());
         TestHost host = new TestHost(ScreenModel.awaitingServer(List.of(), OFFLINE, OFFLINE));
         ToggleRow row = new ToggleRow(host, "demo", option);
-        ToggleSwitch toggle = (ToggleSwitch) row.children().getFirst();
+        CycleButton<?> toggle = (CycleButton<?>) row.children().getFirst();
 
         toggle.onPress(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
 
@@ -47,7 +51,43 @@ class OptionRowTest {
         assertEquals("oascore.refusal.line", line.getKey());
         Component reason = (Component) line.getArgs()[2];
         assertEquals("oascore.screen.not_sent", ((TranslatableContents) reason.getContents()).getKey());
-        assertEquals(CommonComponents.optionStatus(ScreenTexts.optionName("demo", option), true), toggle.getMessage());
+        assertEquals(true, toggle.getValue());
+    }
+
+    @Test
+    void theToggleReadsOnInWhiteAndOffInGrey() {
+        TestHost host = new TestHost(ScreenModel.awaitingServer(List.of(), OFFLINE, OFFLINE));
+        OptionSchema off = new OptionSchema("enabled", "general", "General", false, OptionSchema.Kind.BOOL,
+            "Enabled", "", "true", "false", "", "", 0, List.of(), List.of());
+        AbstractWidget toggle = (AbstractWidget) new ToggleRow(host, "demo", off).children().getFirst();
+
+        assertEquals("OFF", toggle.getMessage().getString());
+        assertEquals(0xA0A0A0, toggle.getMessage().getStyle().getColor().getValue());
+        assertEquals("Enabled: OFF button", EnglishScreen.title(toggle));
+    }
+
+    @Test
+    void theResetButtonShowsOnlyOnceTheValueLeavesItsDefault() {
+        TestHost host = new TestHost(ScreenModel.awaitingServer(List.of(), OFFLINE, OFFLINE));
+
+        assertFalse(((Button) new ChoiceRow(host, "demo", SEND_MODE).children().getLast()).visible);
+        Button reset = (Button) new ChoiceRow(host, "demo", SEND_MODE.withCurrent("one_by_one")).children().getLast();
+        assertTrue(reset.visible);
+        StringBuilder tooltip = new StringBuilder();
+        reset.updateNarration(new NarrationElementOutput() {
+            @Override
+            public void add(NarratedElementType type, NarrationThunk<?> thunk) {
+                if (type == NarratedElementType.HINT) {
+                    thunk.getText(tooltip::append);
+                }
+            }
+
+            @Override
+            public NarrationElementOutput nest() {
+                return this;
+            }
+        });
+        assertEquals("Back to Grouped", tooltip.toString());
     }
 
     @Test
@@ -58,7 +98,7 @@ class OptionRowTest {
         ChoiceRow row = new ChoiceRow(host, "demo", SEND_MODE);
         ((Button) row.children().getFirst()).onPress(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
 
-        host.popup.orElseThrow().pickHighlighted();
+        host.popup.orElseThrow().keyPressed(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
 
         assertEquals(List.of(), sent);
     }
@@ -69,7 +109,7 @@ class OptionRowTest {
         ChoiceRow row = new ChoiceRow(host, "demo", SEND_MODE.withCurrent("one_by_one"));
 
         assertEquals("Send mode: One by one button", EnglishScreen.title((Button) row.children().getFirst()));
-        assertEquals("Send mode: Back to the default value button",
+        assertEquals("Send mode: Back to Grouped button",
             EnglishScreen.title((Button) row.children().getLast()));
     }
 }

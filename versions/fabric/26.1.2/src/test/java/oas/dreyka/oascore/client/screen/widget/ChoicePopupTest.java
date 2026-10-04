@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.client.screen.widget;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -8,10 +9,12 @@ import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.lwjgl.glfw.GLFW;
 
 class ChoicePopupTest {
     private static final int SCREEN_HEIGHT = 240;
@@ -45,9 +48,48 @@ class ChoicePopupTest {
         ChoicePopup popup = popup(3);
 
         popup.hover(20, popup.rowTop(2) + 1);
-        popup.pickHighlighted();
+        popup.keyPressed(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
 
         assertEquals(List.of(2), picked);
+    }
+
+    @Test
+    void aClickOnAnEntryPicksItAndClosesThePopup() {
+        ChoicePopup popup = popup(3);
+
+        assertTrue(popup.mouseClicked(20, popup.rowTop(1) + 1));
+
+        assertEquals(List.of(1), picked);
+        assertTrue(popup.isClosed());
+    }
+
+    @Test
+    void aClickOnTheScrollbarKeepsThePopupOpen() {
+        ChoicePopup popup = popup(30);
+
+        assertTrue(popup.mouseClicked(145, popup.rowTop(popup.drawnRows().findFirst().orElseThrow()) + 1));
+
+        assertEquals(List.of(), picked);
+        assertFalse(popup.isClosed());
+    }
+
+    @Test
+    void aClickOutsideIsNotThePopups() {
+        ChoicePopup popup = popup(3);
+
+        assertFalse(popup.mouseClicked(200, popup.rowTop(0) + 1));
+        assertEquals(List.of(), picked);
+    }
+
+    @Test
+    void theWheelScrollsALongListWithoutPicking() {
+        ChoicePopup popup = popup(30);
+        int first = popup.drawnRows().findFirst().orElseThrow();
+
+        assertTrue(popup.mouseScrolled(20, popup.rowTop(first) + 1, -1));
+
+        assertEquals(first + 1, popup.drawnRows().findFirst().orElseThrow());
+        assertEquals(List.of(), picked);
     }
 
     @Test
@@ -66,7 +108,7 @@ class ChoicePopupTest {
         }).bounds(10, 100, 140, 20).build();
         List<Component> names = IntStream.range(0, count).mapToObj(index -> (Component) Component.literal("Choice " + index))
             .toList();
-        ChoicePopup popup = new ChoicePopup(anchor, names, 0, picked::add);
+        ChoicePopup popup = new ChoicePopup("demo", "sendMode", anchor, names, 0, picked::add);
         popup.fit(SCREEN_HEIGHT);
         return popup;
     }

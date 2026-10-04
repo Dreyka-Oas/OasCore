@@ -16,6 +16,7 @@ import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import oas.dreyka.oascore.client.screen.widget.NumberSlider;
 import org.lwjgl.glfw.GLFW;
 
 public final class ScreenSteps {
@@ -68,10 +69,22 @@ public final class ScreenSteps {
             ComponentPath.path(list(screen), ComponentPath.path(row, ComponentPath.leaf(control)))).applyFocus(true));
     }
 
+    /** Focuses the row's text box, through Enter on the slider when the row has one. */
+    public static CommitBox openBox(ClientGameTestContext context, ConfigScreen screen, OptionRow row) {
+        CommitBox box = row.valueBox().orElseThrow();
+        GuiEventListener control = context.computeOnClient(client -> row.children().getFirst());
+        focus(context, screen, row, control);
+        if (control instanceof NumberSlider) {
+            context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+            await(context, row.key() + " to swap its slider for the box", client -> row.children().getFirst() == box);
+        }
+        check(context.computeOnClient(client -> box.isFocused()), "the box of " + row.key() + " focused");
+        return box;
+    }
+
     public static void refuse(ClientGameTestContext context, ConfigScreen screen, String key, String text) {
         OptionRow row = readyRow(context, screen, key);
-        CommitBox box = row.valueBox().orElseThrow();
-        focus(context, screen, row, box);
+        CommitBox box = openBox(context, screen, row);
         context.runOnClient(client -> box.setValue(""));
         context.getInput().typeChars(text);
         context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);

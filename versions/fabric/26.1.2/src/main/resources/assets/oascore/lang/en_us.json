@@ -40,7 +40,7 @@
   "oascore.notice.broken_file": "%s: %s cannot be read, the current values stay in place.",
   "oascore.screen.title": "OAS mod settings",
   "oascore.screen.search": "Search a setting",
-  "oascore.screen.reset": "Back to the default value",
+  "oascore.screen.reset": "Back to %s",
   "oascore.screen.default": "Default: %s",
   "oascore.screen.range": "Between %s and %s",
   "oascore.screen.local": "Kept on your computer",

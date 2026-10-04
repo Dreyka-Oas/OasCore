@@ -20,6 +20,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import oas.dreyka.oascore.client.screen.widget.NumberSlider;
 import oas.dreyka.oascore.client.sync.ClientSync;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.io.ConfigPaths;
@@ -52,7 +53,8 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
             TestScreens.useLanguage(context, "fr_fr");
             context.getInput().resizeWindow(1920, 1080);
             KeyboardChecks.run(context);
-            leaveTheBoxBy(context, world, "Escape", screen -> context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE));
+            escapeCancelsTheExactEntry(context, world);
+            leaveTheBoxBy(context, world, "Enter", screen -> context.getInput().pressKey(GLFW.GLFW_KEY_ENTER));
             leaveTheBoxBy(context, world, "a click on Done", screen -> TestScreens.clickAt(context,
                 context.computeOnClient(client -> TestScreens.center(TestScreens.widget(screen, CommonComponents.GUI_DONE)))));
             leaveTheBoxBy(context, world, "a click on the sendMode button", screen -> {
@@ -96,13 +98,33 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         useSleepDistance(world, "48");
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         OptionRow row = ScreenSteps.readyRow(context, screen, "sleepDistance");
-        CommitBox box = row.valueBox().orElseThrow();
-        ScreenSteps.focus(context, screen, row, box);
+        CommitBox box = ScreenSteps.openBox(context, screen, row);
         context.runOnClient(client -> box.setValue(""));
         context.getInput().typeChars("100");
         leave.accept(screen);
         ScreenSteps.await(context, "sleepDistance reads 100 after " + how, client ->
             DemoOptions.SLEEP_DISTANCE.get() == 100);
+        ScreenSteps.check(context.computeOnClient(client -> row.children().getFirst() != box),
+            "the slider back in place of the box after " + how);
+    }
+
+    private static void escapeCancelsTheExactEntry(ClientGameTestContext context, TestSingleplayerContext world) {
+        useSleepDistance(world, "48");
+        ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
+        OptionRow row = ScreenSteps.readyRow(context, screen, "sleepDistance");
+        CommitBox box = ScreenSteps.openBox(context, screen, row);
+        context.getInput().typeChars("0");
+        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+        context.waitTicks(5);
+        context.runOnClient(client -> {
+            ScreenSteps.check(client.screen == screen, "Escape in the box to leave the screen open");
+            ScreenSteps.check(row.children().getFirst() instanceof NumberSlider slider && slider.isFocused()
+                && slider.getMessage().getString().equals("48"), "the slider back, focused and still on 48");
+            ScreenSteps.check(DemoOptions.SLEEP_DISTANCE.get() == 48, "nothing sent after Escape");
+            ScreenSteps.check(!box.isFocused(), "the box left");
+        });
+        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+        ScreenSteps.await(context, "the next Escape closes the screen", client -> client.screen != screen);
     }
 
     private static void useSleepDistance(TestSingleplayerContext world, String text) {

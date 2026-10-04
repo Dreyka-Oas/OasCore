@@ -6,14 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.network.chat.CommonComponents;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.EnglishScreen;
-import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
-import oas.dreyka.oascore.client.screen.widget.ToggleSwitch;
 import oas.dreyka.oascore.client.sync.SettingEditor;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
@@ -44,18 +42,18 @@ class RowAnswerTest {
 
         assertEquals("100", row.option().currentText());
         assertEquals("100", model.options("demo").getFirst().currentText());
-        assertTrue(((AbstractWidget) row.children().getLast()).active);
+        assertTrue(((AbstractWidget) row.children().getLast()).visible);
     }
 
     @Test
     void aRefusedToggleShowsTheValueTheServerAnswered() {
         ToggleRow row = new ToggleRow(new TestHost(model(ENABLED, refusing("true", Refusal.Reason.NOT_SAVED))), "demo",
             ENABLED);
-        ToggleSwitch toggle = (ToggleSwitch) row.children().getFirst();
+        CycleButton<?> toggle = (CycleButton<?>) row.children().getFirst();
 
         toggle.onPress(key(GLFW.GLFW_KEY_ENTER));
 
-        assertEquals(CommonComponents.optionStatus(ScreenTexts.optionName("demo", ENABLED), true), toggle.getMessage());
+        assertEquals(true, toggle.getValue());
     }
 
     @Test
@@ -75,7 +73,7 @@ class RowAnswerTest {
         SliderRow row = new SliderRow(new TestHost(model(SLEEP_DISTANCE, refusing("48", Refusal.Reason.NOT_ALLOWED))),
             "demo", SLEEP_DISTANCE);
         AbstractWidget slider = (AbstractWidget) row.children().getFirst();
-        slider.keyPressed(key(GLFW.GLFW_KEY_ENTER));
+        slider.keyPressed(key(GLFW.GLFW_KEY_SPACE));
         slider.keyPressed(key(GLFW.GLFW_KEY_RIGHT));
 
         slider.keyReleased(key(GLFW.GLFW_KEY_RIGHT));

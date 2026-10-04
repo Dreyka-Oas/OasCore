@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.gametest.demo.DemoOptions.SendMode;
+import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import org.joml.Vector2i;
 import org.lwjgl.glfw.GLFW;
 
 final class KeyboardChecks {
@@ -19,6 +21,21 @@ final class KeyboardChecks {
         pickAChoice(context, GLFW.GLFW_KEY_UP, SendMode.GROUPED);
         theWheelClosesThePopup(context);
         escapeClosesThePopupThenTheScreen(context);
+        aDoubleClickOpensTheExactEntry(context);
+    }
+
+    private static void aDoubleClickOpensTheExactEntry(ClientGameTestContext context) {
+        ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
+        OptionRow row = ScreenSteps.readyRow(context, screen, "wakeChance");
+        Vector2i slider = context.computeOnClient(client -> TestScreens.center(row.children().getFirst()));
+        TestScreens.pointAt(context, slider);
+        context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ScreenSteps.await(context, "a double click to swap the slider for the box", client ->
+            row.children().getFirst() instanceof CommitBox box && box.isFocused());
+        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+        ScreenSteps.await(context, "Escape to bring the slider back", client ->
+            !(row.children().getFirst() instanceof CommitBox));
     }
 
     private static void arrowsInTheColumnReachACategory(ClientGameTestContext context) {

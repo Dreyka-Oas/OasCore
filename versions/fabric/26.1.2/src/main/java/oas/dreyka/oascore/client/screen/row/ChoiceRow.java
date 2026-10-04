@@ -1,38 +1,43 @@
 package oas.dreyka.oascore.client.screen.row;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
+import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
 import oas.dreyka.oascore.client.screen.widget.ChoicePopup;
+import oas.dreyka.oascore.client.screen.widget.Popup;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ChoiceRow extends OptionRow {
-    private static final String ARROW = " ▼";
-
-    private final Button button;
+    private final ChoiceButton button;
 
     public ChoiceRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
-        this.button = Button.builder(Component.empty(), pressed -> openChoices())
-            .size(CONTROL_WIDTH, 20)
-            .createNarration(message -> AbstractWidget.wrapDefaultNarrationMessage(CommonComponents.optionNameValue(
-                ScreenTexts.optionName(modId, option()), ScreenTexts.value(modId, option(), option().currentText()))))
-            .build();
+        this.button = new ChoiceButton(CONTROL_WIDTH, pressed -> host.openPopup(choices()),
+            message -> AbstractWidget.wrapDefaultNarrationMessage(CommonComponents.optionNameValue(
+                ScreenTexts.optionName(modId, option()), ScreenTexts.value(modId, option(), option().currentText()))));
         showValue(option.currentText());
     }
 
-    private void openChoices() {
+    @Override
+    public Optional<Popup> reopen(Popup previous) {
+        ChoicePopup popup = choices();
+        popup.keepPlace(previous);
+        return Optional.of(popup);
+    }
+
+    private ChoicePopup choices() {
         OptionSchema option = option();
         List<Component> names = IntStream.range(0, option.choices().size())
             .mapToObj(index -> ScreenTexts.choiceName(modId, option, index))
             .toList();
         int selected = option.choices().indexOf(option.currentText());
-        host.openPopup(new ChoicePopup(button, names, selected, index -> pick(option.choices().get(index))));
+        return new ChoicePopup(modId, option.key(), button, names, selected, index -> pick(option.choices().get(index)));
     }
 
     private void pick(String choice) {
@@ -54,6 +59,6 @@ public final class ChoiceRow extends OptionRow {
 
     @Override
     protected void showValue(String text) {
-        button.setMessage(ScreenTexts.value(modId, option(), text).copy().append(ARROW));
+        button.setMessage(ScreenTexts.value(modId, option(), text));
     }
 }

@@ -8,15 +8,17 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import oas.dreyka.oascore.client.screen.widget.Popup;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
@@ -28,7 +30,8 @@ public abstract class OptionRow extends ListRow {
     private static final int CONTROL_HEIGHT = 20;
     private static final int HOVER_FILL = 0x1AFFFFFF;
     private static final int RESET_GAP = 4;
-    private static final Component RESET = Component.translatable("oascore.screen.reset");
+    private static final int RESET_ICON = 13;
+    private static final Identifier RESET_SPRITE = Identifier.fromNamespaceAndPath("oascore", "widget/reset");
 
     protected final RowHost host;
     protected final String modId;
@@ -43,11 +46,14 @@ public abstract class OptionRow extends ListRow {
         this.modId = modId;
         this.option = option;
         this.text = new RowText(modId, option);
-        this.reset = Button.builder(Component.literal("↺"), button -> submit(this.option.defaultText()))
-            .size(20, 20)
-            .tooltip(Tooltip.create(RESET))
-            .createNarration(message -> AbstractWidget.wrapDefaultNarrationMessage(
-                CommonComponents.optionNameValue(ScreenTexts.optionName(modId, this.option), RESET)))
+        Component back = Component.translatable("oascore.screen.reset",
+            ScreenTexts.value(modId, option, option.defaultText()));
+        this.reset = SpriteIconButton.builder(back, button -> submit(this.option.defaultText()), true)
+            .sprite(RESET_SPRITE, RESET_ICON, RESET_ICON)
+            .size(CONTROL_HEIGHT, CONTROL_HEIGHT)
+            .withTootip()
+            .narration(message -> AbstractWidget.wrapDefaultNarrationMessage(
+                CommonComponents.optionNameValue(ScreenTexts.optionName(modId, this.option), back)))
             .build();
         updateReset();
     }
@@ -64,6 +70,15 @@ public abstract class OptionRow extends ListRow {
 
     public Optional<CommitBox> valueBox() {
         return Optional.empty();
+    }
+
+    /** Opens the row's popup again after the screen rebuilt its rows, in the place the previous one was. */
+    public Optional<Popup> reopen(Popup previous) {
+        return Optional.empty();
+    }
+
+    public boolean cancelEdit() {
+        return false;
     }
 
     public String modId() {
@@ -142,7 +157,11 @@ public abstract class OptionRow extends ListRow {
     }
 
     private void updateReset() {
-        reset.active = !option.currentText().equals(option.defaultText());
+        reset.visible = !option.currentText().equals(option.defaultText());
+    }
+
+    protected void controlsChanged() {
+        widgets = List.of();
     }
 
     private List<AbstractWidget> widgets() {

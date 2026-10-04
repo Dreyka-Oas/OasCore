@@ -5,12 +5,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
-import oas.dreyka.oascore.client.screen.widget.ChoicePopup;
+import oas.dreyka.oascore.client.screen.widget.Popup;
 
 final class TestHost implements RowHost {
     private final ScreenModel model;
     Optional<Component> refusal = Optional.empty();
-    Optional<ChoicePopup> popup = Optional.empty();
+    Optional<Popup> popup = Optional.empty();
 
     TestHost(ScreenModel model) {
         this.model = model;
@@ -37,7 +37,7 @@ final class TestHost implements RowHost {
     }
 
     @Override
-    public void openPopup(ChoicePopup popup) {
+    public void openPopup(Popup popup) {
         this.popup = Optional.of(popup);
     }
 }

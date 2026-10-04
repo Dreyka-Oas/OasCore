@@ -40,7 +40,7 @@
   "oascore.notice.broken_file": "%s : %s est illisible, les valeurs en cours restent en place.",
   "oascore.screen.title": "Réglages des mods OAS",
   "oascore.screen.search": "Chercher un réglage",
-  "oascore.screen.reset": "Revenir à la valeur par défaut",
+  "oascore.screen.reset": "Revenir à %s",
   "oascore.screen.default": "Par défaut : %s",
   "oascore.screen.range": "Entre %s et %s",
   "oascore.screen.local": "Gardé sur ta machine",

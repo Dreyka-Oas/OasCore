@@ -2,19 +2,25 @@ package oas.dreyka.oascore.client.screen.row;
 
 import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
-import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
-import oas.dreyka.oascore.client.screen.widget.ToggleSwitch;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ToggleRow extends OptionRow {
-    private final ToggleSwitch toggle;
+    private static final int OFF_COLOR = 0xA0A0A0;
+    private static final Component OFF = CommonComponents.OPTION_OFF.copy().withColor(OFF_COLOR);
+
+    private final CycleButton<Boolean> toggle;
 
     public ToggleRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
-        this.toggle = new ToggleSwitch(ScreenTexts.optionName(modId, option),
-            Boolean.parseBoolean(option.currentText()), on -> submit(Boolean.toString(on)));
+        this.toggle = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, OFF, Boolean.parseBoolean(option.currentText()))
+            .displayOnlyValue()
+            .create(0, 0, CONTROL_WIDTH, 20, ScreenTexts.optionName(modId, option),
+                (button, on) -> submit(Boolean.toString(on)));
     }
 
     @Override
@@ -24,12 +30,12 @@ public final class ToggleRow extends OptionRow {
 
     @Override
     protected void placeControls(int x, int y, int width) {
-        int toggleX = ScreenLayout.stacks(getContentWidth()) ? x : x + width - ToggleSwitch.WIDTH;
-        toggle.setPosition(toggleX, y + (20 - ToggleSwitch.HEIGHT) / 2);
+        toggle.setPosition(x, y);
+        toggle.setWidth(width);
     }
 
     @Override
     protected void showValue(String text) {
-        toggle.setOn(Boolean.parseBoolean(text));
+        toggle.setValue(Boolean.parseBoolean(text));
     }
 }

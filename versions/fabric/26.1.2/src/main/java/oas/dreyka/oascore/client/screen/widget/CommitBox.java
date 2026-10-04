@@ -13,6 +13,8 @@ public final class CommitBox extends EditBox {
     private final Consumer<String> commit;
     private final SentValue sent = new SentValue();
     private boolean refused;
+    private Runnable focusLost = () -> {
+    };
 
     public CommitBox(Font font, Component name, int width, int maxLength, Consumer<String> commit) {
         super(font, width, 20, name);
@@ -36,6 +38,10 @@ public final class CommitBox extends EditBox {
         markRefused(true);
     }
 
+    public void whenFocusLost(Runnable action) {
+        focusLost = action;
+    }
+
     public boolean isRefused() {
         return refused;
     }
@@ -51,10 +57,14 @@ public final class CommitBox extends EditBox {
 
     @Override
     public void setFocused(boolean focused) {
-        if (isFocused() && !focused) {
+        boolean leaving = isFocused() && !focused;
+        if (leaving) {
             send(sent.leave(getValue()));
         }
         super.setFocused(focused);
+        if (leaving) {
+            focusLost.run();
+        }
     }
 
     private void markRefused(boolean refused) {
