@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.List;
+import java.util.Optional;
+import oas.dreyka.oascore.api.option.ListFlavour;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;
@@ -103,6 +105,22 @@ class ScreenModelTest {
             number("arabicCurrent", "\u0664\u0668", "8", "256")))));
 
         assertEquals(List.of("good"), keys(model.options("zeta")));
+    }
+
+    @Test
+    void aListTheScreenCannotDrawYetIsLeftOutOnEveryPath() {
+        ScreenModel local = ScreenModel.local(List.of(mod("zeta", "Zeta", rule("speed"), list("words"))), List.of(), RULES, DISPLAY);
+        ScreenModel server = ScreenModel.awaitingServer(List.of(), RULES, DISPLAY);
+
+        server.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta", rule("speed"), list("words")))));
+
+        assertEquals(List.of("speed"), keys(local.options("zeta")));
+        assertEquals(List.of("speed"), keys(server.options("zeta")));
+    }
+
+    private static OptionSchema list(String key) {
+        return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.LIST, key, "", "[]", "[]", "", "", 16,
+            List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), 64);
     }
 
     static ModSchema mod(String modId, String name, OptionSchema... options) {

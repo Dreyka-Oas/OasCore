@@ -31,8 +31,8 @@ public final class ScreenModel {
         this.state = state;
         this.rulesEditor = rulesEditor;
         this.displayEditor = displayEditor;
-        rules.forEach(mod -> this.rules.put(mod.modId(), mod));
-        display.forEach(mod -> this.display.put(mod.modId(), mod));
+        rules.forEach(mod -> this.rules.put(mod.modId(), DrawableOptions.drawn(mod)));
+        display.forEach(mod -> this.display.put(mod.modId(), DrawableOptions.drawn(mod)));
     }
 
     public static ScreenModel local(List<ModSchema> rules, List<ModSchema> display, SettingEditor rulesEditor,
