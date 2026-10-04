@@ -6,10 +6,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 
 final class CategoryItem extends ColumnItem {
-    private static final int CATEGORY_COLOR = 0xFFA0A0A0;
+    private static final int CATEGORY_COLOR = ScreenTexts.GREY;
     private static final int ACTIVE_COLOR = 0xFFFFFFFF;
     private static final int INDENT = 10;
     private static final int MARKER_WIDTH = 2;

@@ -9,6 +9,7 @@ import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ScreenTexts {
     public static final int GREY = 0xFFA0A0A0;
+    public static final int HIGHLIGHT_FILL = 0x1AFFFFFF;
 
     private ScreenTexts() {
     }

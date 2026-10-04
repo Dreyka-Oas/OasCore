@@ -10,7 +10,7 @@ import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ToggleRow extends OptionRow {
-    private static final int OFF_COLOR = 0xA0A0A0;
+    private static final int OFF_COLOR = ScreenTexts.GREY & 0xFFFFFF;
     private static final Component OFF = CommonComponents.OPTION_OFF.copy().withColor(OFF_COLOR);
 
     private final CycleButton<Boolean> toggle;

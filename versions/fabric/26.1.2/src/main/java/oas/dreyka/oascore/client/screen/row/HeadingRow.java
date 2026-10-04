@@ -10,12 +10,13 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.column.ModIcons;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 
 public final class HeadingRow extends ListRow {
     private static final int TITLE_COLOR = 0xFFFFFFFF;
-    private static final int SUBTITLE_COLOR = 0xFFA0A0A0;
+    private static final int SUBTITLE_COLOR = ScreenTexts.GREY;
     private static final int CATEGORY_HEIGHT = 44;
     private static final int MOD_HEIGHT = 52;
     private static final int ICON_GAP = 4;

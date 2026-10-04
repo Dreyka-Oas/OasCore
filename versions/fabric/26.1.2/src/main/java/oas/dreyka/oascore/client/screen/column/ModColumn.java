@@ -24,7 +24,7 @@ public final class ModColumn extends ObjectSelectionList<ColumnItem> {
     private static final int ITEM_HEIGHT = 20;
 
     private final Consumer<String> onMod;
-    private static final int SELECTED_FILL = 0x1AFFFFFF;
+    private static final int SELECTED_FILL = ScreenTexts.HIGHLIGHT_FILL;
 
     private final BiConsumer<String, String> onCategory;
     private final BiPredicate<String, String> inView;

@@ -12,7 +12,7 @@ import oas.dreyka.oascore.client.screen.model.StatusLine;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 
 final class StatusBar {
-    private static final int STATUS_COLOR = 0xFFA0A0A0;
+    private static final int STATUS_COLOR = ScreenTexts.GREY;
     private static final int REFUSAL_COLOR = 0xFFFF5555;
     private static final int MARGIN = 8;
 
