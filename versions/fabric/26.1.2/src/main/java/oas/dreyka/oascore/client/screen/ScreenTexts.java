@@ -50,6 +50,12 @@ public final class ScreenTexts {
         return Component.translatable(refusal.translationKey(), refusal.arguments().toArray());
     }
 
+    /** A refusal shown alone under the entries box, where it has to read as a whole sentence. */
+    public static Component entryReason(Refusal refusal) {
+        return Component.translatable(refusal.translationKey().replace("oascore.refusal.", "oascore.entries."),
+            refusal.arguments().toArray());
+    }
+
     public static Component notSent(String modName, Component optionName) {
         return Component.translatable("oascore.refusal.line", modName, optionName,
             Component.translatable("oascore.screen.not_sent"));

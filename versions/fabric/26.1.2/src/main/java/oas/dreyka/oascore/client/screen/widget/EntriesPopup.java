@@ -194,13 +194,13 @@ public final class EntriesPopup implements Popup {
         if (accepted && sentText.filter(box.getValue()::equals).isPresent()) {
             box.setValue("");
         } else if (!accepted) {
-            show(reason, reason.map(ScreenTexts::reason).orElse(NOT_SENT));
+            show(reason, reason.map(ScreenTexts::entryReason).orElse(NOT_SENT));
         }
         sentText = Optional.empty();
     }
 
     private void refuse(Optional<Refusal> reason) {
-        reason.ifPresentOrElse(why -> show(reason, ScreenTexts.reason(why)), () -> {
+        reason.ifPresentOrElse(why -> show(reason, ScreenTexts.entryReason(why)), () -> {
             refusal = Optional.empty();
             refusalLines = List.of();
         });
