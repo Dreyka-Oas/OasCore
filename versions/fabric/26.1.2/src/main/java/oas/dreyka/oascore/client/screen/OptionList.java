@@ -74,16 +74,25 @@ public final class OptionList extends ContainerObjectSelectionList<ListRow> {
     }
 
     public boolean showsSection(String modId, String category) {
-        HeadingRow current = null;
-        for (ListRow row : children()) {
-            if (row.getY() > getY() + getHeight() / 3) {
-                break;
-            }
-            if (row instanceof HeadingRow heading) {
-                current = heading;
+        List<HeadingRow> headings = children().stream()
+            .filter(HeadingRow.class::isInstance).map(HeadingRow.class::cast).toList();
+        int index = sectionInView(headings.stream().map(HeadingRow::getY).toList(), getY(), getHeight(),
+            scrollAmount() >= maxScrollAmount());
+        return index >= 0 && headings.get(index).isHeading(modId, category);
+    }
+
+    static int sectionInView(List<Integer> headingTops, int listTop, int listHeight, boolean atEnd) {
+        int chosen = -1;
+        for (int index = 0; index < headingTops.size(); index++) {
+            int top = headingTops.get(index);
+            boolean counts = atEnd
+                ? top >= listTop && top < listTop + listHeight
+                : top <= listTop + listHeight / 3;
+            if (counts) {
+                chosen = index;
             }
         }
-        return current != null && current.isHeading(modId, category);
+        return atEnd && chosen < 0 ? sectionInView(headingTops, listTop, listHeight, false) : chosen;
     }
 
     public Optional<OptionRow> row(String modId, String key) {
