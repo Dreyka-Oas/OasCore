@@ -8,6 +8,7 @@ import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.gametest.demo.DemoOptions.SendMode;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
+import net.minecraft.client.gui.components.AbstractWidget;
 import org.joml.Vector2i;
 import org.lwjgl.glfw.GLFW;
 
@@ -36,6 +37,13 @@ final class KeyboardChecks {
         context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
         ScreenSteps.await(context, "Escape to bring the slider back", client ->
             !(row.children().getFirst() instanceof CommitBox));
+        context.waitTicks(10);
+        context.runOnClient(client -> {
+            ScreenSteps.check(DemoOptions.WAKE_CHANCE.get() == 0.25, "the double click to send nothing, wakeChance "
+                + DemoOptions.WAKE_CHANCE.get());
+            ScreenSteps.check(((AbstractWidget) row.children().getFirst()).getMessage().getString().equals("0.25"),
+                "the slider back on its stored value");
+        });
     }
 
     private static void arrowsInTheColumnReachACategory(ClientGameTestContext context) {

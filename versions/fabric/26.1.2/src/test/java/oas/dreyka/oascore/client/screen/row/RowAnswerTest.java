@@ -69,7 +69,7 @@ class RowAnswerTest {
     }
 
     @Test
-    void theSliderSendsARefusedValueAgain() {
+    void aRefusedSliderGoesBackToTheValueTheServerKept() {
         SliderRow row = new SliderRow(new TestHost(model(SLEEP_DISTANCE, refusing("48", Refusal.Reason.NOT_ALLOWED))),
             "demo", SLEEP_DISTANCE);
         AbstractWidget slider = (AbstractWidget) row.children().getFirst();
@@ -77,10 +77,10 @@ class RowAnswerTest {
         slider.keyPressed(key(GLFW.GLFW_KEY_RIGHT));
 
         slider.keyReleased(key(GLFW.GLFW_KEY_RIGHT));
-        slider.keyReleased(key(GLFW.GLFW_KEY_RIGHT));
 
-        assertEquals(2, sent.size());
-        assertEquals(sent.getFirst(), sent.getLast());
+        assertEquals(1, sent.size());
+        assertEquals("48", slider.getMessage().getString());
+        assertEquals(0xFF5555, slider.getMessage().getStyle().getColor().getValue());
     }
 
     private ScreenModel model(OptionSchema option, SettingEditor editor) {

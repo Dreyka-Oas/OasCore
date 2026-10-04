@@ -17,8 +17,9 @@ import org.lwjgl.glfw.GLFW;
 class NumberSliderTest {
     private final List<String> sent = new ArrayList<>();
     private int exactEntries;
+    private long now = 1000;
     private final NumberSlider slider = new NumberSlider(Component.literal("Sleep distance"), new SliderScale(8, 256, 0),
-        90, sent::add, () -> exactEntries++);
+        90, sent::add, () -> exactEntries++, () -> now);
 
     @BeforeAll
     static void bootstrap() {
@@ -72,10 +73,62 @@ class NumberSliderTest {
     }
 
     @Test
+    void aClickSendsOnceTheDoubleClickWindowHasPassed() {
+        slider.showText("48");
+
+        slider.onClick(click(80), false);
+        slider.releaseMouse();
+        slider.sendDue();
+        assertEquals(List.of(), sent);
+
+        now += NumberSlider.DOUBLE_CLICK_MILLIS + 1;
+        slider.sendDue();
+        assertEquals(1, sent.size());
+        assertNotEquals("48", sent.getFirst());
+    }
+
+    @Test
+    void aDoubleClickPutsTheStoredValueBackAndSendsNothing() {
+        slider.showText("48");
+
+        slider.onClick(click(80), false);
+        slider.releaseMouse();
+        now += 100;
+        slider.onClick(click(80), true);
+        slider.releaseMouse();
+        now += NumberSlider.DOUBLE_CLICK_MILLIS + 1;
+        slider.sendDue();
+
+        assertEquals(List.of(), sent);
+        assertEquals("48", slider.getMessage().getString());
+        assertEquals(1, exactEntries);
+    }
+
+    @Test
+    void aRefusedValueSnapsBackInRedUntilTheNextChange() {
+        slider.showText("48");
+        slider.keyPressed(key(GLFW.GLFW_KEY_SPACE));
+        slider.keyPressed(key(GLFW.GLFW_KEY_RIGHT));
+        slider.keyReleased(key(GLFW.GLFW_KEY_RIGHT));
+
+        slider.refuse("48");
+
+        assertEquals("48", slider.getMessage().getString());
+        assertEquals(0xFF5555, slider.getMessage().getStyle().getColor().getValue());
+
+        slider.keyPressed(key(GLFW.GLFW_KEY_RIGHT));
+        assertEquals(null, slider.getMessage().getStyle().getColor());
+    }
+
+    @Test
     void theNarratorNamesTheSettingAndItsValue() {
         slider.showText("48");
 
         assertEquals("Sleep distance: 48 slider", EnglishScreen.title(slider));
+    }
+
+    private MouseButtonEvent click(int offset) {
+        return new MouseButtonEvent(slider.getX() + offset, slider.getY() + 10, new MouseButtonInfo(0, 0));
     }
 
     private static KeyEvent key(int key) {
