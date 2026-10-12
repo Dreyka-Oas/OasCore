@@ -13,9 +13,9 @@ import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.client.screen.model.PendingEntries;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
-import oas.dreyka.oascore.client.screen.widget.popup.EntriesPopup;
-import oas.dreyka.oascore.client.screen.widget.popup.IdSuggestions;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
+import oas.dreyka.oascore.client.screen.widget.popup.entries.EntriesPopup;
+import oas.dreyka.oascore.client.screen.widget.popup.entries.IdSuggestions;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class EntriesRow extends OptionRow {

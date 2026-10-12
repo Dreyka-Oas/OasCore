@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.widget.popup;
+package oas.dreyka.oascore.client.screen.widget.popup.entries;
 
 import java.util.List;
 import java.util.Locale;
