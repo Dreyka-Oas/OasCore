@@ -9,11 +9,9 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.WritableByteChannel;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.FileSystemLoopException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.UUID;
@@ -25,6 +23,7 @@ import oas.dreyka.oascore.config.Setting;
 public final class ConfigFileWriter {
     private static final int MAX_LINKS = 40;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final FileReplace REPLACE = FileReplace.onDisk();
 
     private ConfigFileWriter() {
     }
@@ -55,16 +54,17 @@ public final class ConfigFileWriter {
     }
 
     static void write(Path file, String content, Function<FileChannel, WritableByteChannel> view) throws IOException {
+        write(file, content, view, REPLACE);
+    }
+
+    static void write(Path file, String content, Function<FileChannel, WritableByteChannel> view, FileReplace replace)
+            throws IOException {
         Files.createDirectories(file.getParent());
         Path destination = followLinks(file);
         Path temporary = destination.resolveSibling(destination.getFileName() + "." + UUID.randomUUID() + ".tmp");
         try {
             writeDurably(temporary, content, view);
-            try {
-                Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
-            }
+            replace.replace(temporary, destination);
         } catch (IOException e) {
             Files.deleteIfExists(temporary);
             throw e;
