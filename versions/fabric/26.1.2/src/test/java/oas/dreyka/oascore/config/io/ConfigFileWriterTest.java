@@ -21,6 +21,7 @@ import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.api.option.IdKind;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.FileSystemSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -117,7 +118,7 @@ class ConfigFileWriterTest {
         Path shared = Files.createDirectories(folder.resolve("shared")).resolve("demo.json");
         Files.writeString(shared, "{}\n");
         Path file = Files.createDirectories(folder.resolve("demo")).resolve("demo.json");
-        Files.createSymbolicLink(file, Path.of("../shared/demo.json"));
+        FileSystemSupport.linkOrSkip(file, Path.of("../shared/demo.json"));
         ConfigFileWriter.write(file, "{\"a\": 1}\n");
         assertTrue(Files.isSymbolicLink(file));
         assertEquals("{\"a\": 1}\n", Files.readString(shared));

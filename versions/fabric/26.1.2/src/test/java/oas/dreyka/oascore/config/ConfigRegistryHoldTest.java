@@ -21,6 +21,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.config.fixture.FileSystemSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -84,6 +85,7 @@ class ConfigRegistryHoldTest {
     void anOldFileThatCouldNotMoveStaysForTheNextStart() throws IOException {
         Files.createDirectories(oasRoot.resolve("demo"));
         Files.writeString(oasRoot.resolve("demo.json"), LEGACY);
+        FileSystemSupport.assumePosix(oasRoot);
         Set<PosixFilePermission> open = Files.getPosixFilePermissions(oasRoot);
         Files.setPosixFilePermissions(oasRoot, PosixFilePermissions.fromString("r-xr-xr-x"));
         try {

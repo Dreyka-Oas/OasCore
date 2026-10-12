@@ -18,6 +18,7 @@ import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.EditOutcome;
+import oas.dreyka.oascore.config.fixture.FileSystemSupport;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,6 +71,7 @@ class ConfigSaveTest {
 
     @Test
     void anOldFileThatCannotMoveInLeavesTheDefaultsUnwritten() throws IOException {
+        FileSystemSupport.assumePosix(oasRoot);
         Files.writeString(oasRoot.resolve("demo.json"), "{\"general\": {\"sleepDistance\": 90}}");
         Set<PosixFilePermission> open = Files.getPosixFilePermissions(oasRoot);
         Files.setPosixFilePermissions(oasRoot, PosixFilePermissions.fromString("r-xr-xr-x"));
@@ -87,7 +89,7 @@ class ConfigSaveTest {
     void aLinkedBrokenFileIsCopiedAsideAndStaysALink() throws IOException {
         Path shared = Files.createDirectories(oasRoot.resolve("shared")).resolve("demo.json");
         Files.writeString(shared, "{ broken");
-        Files.createSymbolicLink(rules(), Path.of("../shared/demo.json"));
+        FileSystemSupport.linkOrSkip(rules(), Path.of("../shared/demo.json"));
         registry.register("demo");
         assertEquals("{ broken", Files.readString(oasRoot.resolve("demo/backup/demo-20260928-100000-000.json")));
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
@@ -97,7 +99,7 @@ class ConfigSaveTest {
 
     @Test
     void aLinkIntoAMissingFolderCreatesNoFolderAndIsNotSaved() throws IOException {
-        Files.createSymbolicLink(rules(), oasRoot.resolve("share/oas/demo.json"));
+        FileSystemSupport.linkOrSkip(rules(), oasRoot.resolve("share/oas/demo.json"));
         registry.register("demo");
         assertEquals(EditOutcome.refused("64", Refusal.of(Refusal.Reason.NOT_SAVED)),
             registry.edit("demo", "sleepDistance", "64", Side.RULES));

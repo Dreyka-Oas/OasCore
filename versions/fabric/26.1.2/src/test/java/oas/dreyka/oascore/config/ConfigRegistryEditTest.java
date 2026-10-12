@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.config.fixture.FileSystemSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,7 @@ class ConfigRegistryEditTest {
         AtomicInteger heard = new AtomicInteger();
         demo.sleepDistance.onChange(heard::incrementAndGet);
         Path folder = oasRoot.resolve("demo");
+        FileSystemSupport.assumePosix(folder);
         Set<PosixFilePermission> open = Files.getPosixFilePermissions(folder);
         Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("r-xr-xr-x"));
         try {

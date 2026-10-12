@@ -29,7 +29,7 @@ class LegacyConfigTest {
         Optional<LoadReport.Problem> moved = LegacyConfig.moveIntoFolder(paths, clock);
         assertEquals("{\"sleepDistance\": 70}", Files.readString(paths.file(Side.RULES)));
         assertFalse(Files.exists(paths.legacy()));
-        assertEquals(new LoadReport.Problem(LoadReport.Kind.LEGACY_MOVED, "demo.json", "demo/demo.json"), moved.orElseThrow());
+        assertEquals(new LoadReport.Problem(LoadReport.Kind.LEGACY_MOVED, "demo.json", Path.of("demo", "demo.json").toString()), moved.orElseThrow());
     }
 
     @Test
