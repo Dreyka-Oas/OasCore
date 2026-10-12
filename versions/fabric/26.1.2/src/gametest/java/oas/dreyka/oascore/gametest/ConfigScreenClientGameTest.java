@@ -216,8 +216,8 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         ScreenSteps.readyRow(context, screen, "sleepDistance");
         context.getInput().typeChars("part");
-        ScreenSteps.await(context, "the search shows the two particle settings only", client ->
-            ScreenSteps.shownKeys(screen).equals(PARTICLE_KEYS));
+        ScreenSteps.await(context, "the search shows the two demo particle settings only", client ->
+            ScreenSteps.shownKeys(screen, DemoOptions.MOD_ID).equals(PARTICLE_KEYS));
         context.takeScreenshot("oascore-search-" + language);
     }
 

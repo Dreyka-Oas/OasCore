@@ -97,10 +97,12 @@ public final class ScreenSteps {
         });
     }
 
-    public static List<String> shownKeys(ConfigScreen screen) {
+    public static List<String> shownKeys(ConfigScreen screen, String modId) {
         return list(screen).children().stream()
             .filter(OptionRow.class::isInstance)
-            .map(row -> ((OptionRow) row).key())
+            .map(OptionRow.class::cast)
+            .filter(row -> row.modId().equals(modId))
+            .map(OptionRow::key)
             .toList();
     }
 
