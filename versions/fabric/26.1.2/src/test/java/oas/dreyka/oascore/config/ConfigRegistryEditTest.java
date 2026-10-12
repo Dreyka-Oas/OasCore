@@ -87,6 +87,16 @@ class ConfigRegistryEditTest {
     }
 
     @Test
+    void anEditOfOneOptionLeavesAPickedChoiceAlone() throws IOException {
+        assertEquals(EditOutcome.accepted("single"), registry.edit("demo", "sendMode", "single", Side.RULES));
+        AtomicInteger heard = new AtomicInteger();
+        demo.sendMode.onChange(heard::incrementAndGet);
+        assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
+        assertEquals(List.of(DemoSettings.Mode.SINGLE, 0), List.of(demo.sendMode.get(), heard.get()));
+        assertTrue(Files.readString(rules()).contains("\"sendMode\": \"single\""));
+    }
+
+    @Test
     void anEditThatChangesNothingIsNeitherSavedNorAnnounced() throws IOException {
         List<String> announced = new ArrayList<>();
         registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
