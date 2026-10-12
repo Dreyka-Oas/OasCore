@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.widget;
+package oas.dreyka.oascore.client.screen.widget.popup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

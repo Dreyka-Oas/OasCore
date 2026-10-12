@@ -8,7 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import oas.dreyka.oascore.api.option.IdKind;
+import oas.dreyka.oascore.api.option.list.IdKind;
 
 @FunctionalInterface
 public interface IdLookup {

@@ -12,6 +12,8 @@ import net.minecraft.client.input.KeyEvent;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.EnglishScreen;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
+import oas.dreyka.oascore.client.screen.row.control.SliderRow;
+import oas.dreyka.oascore.client.screen.row.control.ToggleRow;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import oas.dreyka.oascore.client.sync.SettingEditor;
 import oas.dreyka.oascore.config.EditOutcome;

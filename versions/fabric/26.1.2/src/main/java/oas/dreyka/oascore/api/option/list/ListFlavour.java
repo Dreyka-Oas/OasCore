@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.api.option;
+package oas.dreyka.oascore.api.option.list;
 
 public enum ListFlavour {
     TEXT,

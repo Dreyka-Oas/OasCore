@@ -4,8 +4,8 @@ import java.util.List;
 import oas.dreyka.oascore.api.OasOptions;
 import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.TestOptions;
-import oas.dreyka.oascore.api.option.IdKind;
 import oas.dreyka.oascore.api.option.ListOption;
+import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.config.ModSettings;
 
 public final class ListSettings {

@@ -6,10 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Optional;
-import oas.dreyka.oascore.api.option.IdKind;
-import oas.dreyka.oascore.api.option.ListFlavour;
-import oas.dreyka.oascore.api.option.Parsed;
+import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.api.option.list.IdKind;
+import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import org.junit.jupiter.api.Test;
 

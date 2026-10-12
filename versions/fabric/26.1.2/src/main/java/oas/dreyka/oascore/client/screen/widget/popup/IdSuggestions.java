@@ -1,9 +1,9 @@
-package oas.dreyka.oascore.client.screen.widget;
+package oas.dreyka.oascore.client.screen.widget.popup;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import oas.dreyka.oascore.api.option.IdKind;
+import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.client.screen.IdLookup;
 
 public final class IdSuggestions {

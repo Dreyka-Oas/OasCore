@@ -18,7 +18,7 @@ import java.util.concurrent.Future;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.TestOptions;
-import oas.dreyka.oascore.api.option.IdKind;
+import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.fixture.FileSystemSupport;

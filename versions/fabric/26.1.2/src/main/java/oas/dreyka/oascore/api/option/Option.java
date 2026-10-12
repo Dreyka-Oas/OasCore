@@ -92,4 +92,18 @@ public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOpti
 
     public record Range(String min, String max) {
     }
+
+    public record Parsed<T>(T value, Refusal refusal) {
+        public static <T> Parsed<T> accepted(T value) {
+            return new Parsed<>(value, null);
+        }
+
+        public static <T> Parsed<T> refused(Refusal refusal) {
+            return new Parsed<>(null, refusal);
+        }
+
+        public boolean isAccepted() {
+            return refusal == null;
+        }
+    }
 }

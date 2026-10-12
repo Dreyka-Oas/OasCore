@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.row;
+package oas.dreyka.oascore.client.screen.row.control;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,10 +11,11 @@ import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.client.screen.model.PendingEntries;
+import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
-import oas.dreyka.oascore.client.screen.widget.EntriesPopup;
-import oas.dreyka.oascore.client.screen.widget.IdSuggestions;
-import oas.dreyka.oascore.client.screen.widget.Popup;
+import oas.dreyka.oascore.client.screen.widget.popup.EntriesPopup;
+import oas.dreyka.oascore.client.screen.widget.popup.IdSuggestions;
+import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class EntriesRow extends OptionRow {

@@ -12,11 +12,11 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.function.ToIntFunction;
-import oas.dreyka.oascore.api.option.IdKind;
-import oas.dreyka.oascore.api.option.ListFlavour;
 import oas.dreyka.oascore.api.option.ListOption;
-import oas.dreyka.oascore.api.option.Parsed;
+import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.api.option.list.IdKind;
+import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 

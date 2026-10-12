@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.widget;
+package oas.dreyka.oascore.client.screen.widget.popup;
 
 import java.util.Optional;
 import java.util.function.Function;

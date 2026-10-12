@@ -3,7 +3,7 @@ package oas.dreyka.oascore.config;
 import java.util.function.BooleanSupplier;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Option;
-import oas.dreyka.oascore.api.option.Parsed;
+import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 
 public record Setting<T>(String category, Side side, Option<T> option, Slot<T> slot) {

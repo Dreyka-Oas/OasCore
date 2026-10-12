@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.widget;
+package oas.dreyka.oascore.client.screen.widget.popup;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,10 +19,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import oas.dreyka.oascore.api.option.ListOption;
-import oas.dreyka.oascore.api.option.Parsed;
+import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
+import oas.dreyka.oascore.client.screen.widget.ShortText;
 import org.lwjgl.glfw.GLFW;
 
 public final class EntriesPopup implements Popup {

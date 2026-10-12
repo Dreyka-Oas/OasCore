@@ -8,8 +8,8 @@ import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import oas.dreyka.oascore.api.option.IdKind;
-import oas.dreyka.oascore.api.option.ListFlavour;
+import oas.dreyka.oascore.api.option.list.IdKind;
+import oas.dreyka.oascore.api.option.list.ListFlavour;
 
 public record OptionSchema(String key, String category, String categoryTitle, boolean display, Kind kind,
                            String name, String tooltip, String defaultText, String currentText, String min,

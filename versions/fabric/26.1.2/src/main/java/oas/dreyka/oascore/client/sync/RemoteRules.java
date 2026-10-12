@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.concurrent.Executor;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Option;
-import oas.dreyka.oascore.api.option.Parsed;
+import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.Slot;

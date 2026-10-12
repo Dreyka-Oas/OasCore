@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.widget;
+package oas.dreyka.oascore.client.screen.widget.popup;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

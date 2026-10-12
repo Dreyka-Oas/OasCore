@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.widget;
+package oas.dreyka.oascore.client.screen.widget.popup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
-import oas.dreyka.oascore.api.option.IdKind;
+import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.client.screen.IdLookup;
 import org.junit.jupiter.api.Test;
 

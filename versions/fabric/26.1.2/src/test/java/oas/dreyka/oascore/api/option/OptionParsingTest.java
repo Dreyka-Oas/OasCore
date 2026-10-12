@@ -9,7 +9,10 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import java.util.List;
 import java.util.Optional;
+import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal.Reason;
+import oas.dreyka.oascore.api.option.list.IdKind;
+import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
 

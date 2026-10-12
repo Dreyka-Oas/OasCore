@@ -19,8 +19,8 @@ import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
-import oas.dreyka.oascore.client.screen.widget.Popup;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
+import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 

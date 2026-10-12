@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.List;
 import java.util.Optional;
-import oas.dreyka.oascore.api.option.ListFlavour;
+import oas.dreyka.oascore.api.option.list.ListFlavour;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;

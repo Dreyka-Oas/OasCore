@@ -10,7 +10,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
-import oas.dreyka.oascore.client.screen.widget.EntriesPopup;
+import oas.dreyka.oascore.client.screen.widget.popup.EntriesPopup;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.gametest.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;

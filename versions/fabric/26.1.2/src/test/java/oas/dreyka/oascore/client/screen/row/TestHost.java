@@ -5,7 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
-import oas.dreyka.oascore.client.screen.widget.Popup;
+import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 
 final class TestHost implements RowHost {
     private final ScreenModel model;

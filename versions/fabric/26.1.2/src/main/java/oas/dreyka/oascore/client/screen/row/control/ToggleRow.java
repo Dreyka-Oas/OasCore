@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.row;
+package oas.dreyka.oascore.client.screen.row.control;
 
 import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -7,6 +7,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
+import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ToggleRow extends OptionRow {

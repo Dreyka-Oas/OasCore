@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.row;
+package oas.dreyka.oascore.client.screen.row.control;
 
 import java.util.List;
 import java.util.Optional;
@@ -7,6 +7,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
+import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import oas.dreyka.oascore.client.screen.widget.NumberSlider;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;

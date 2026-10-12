@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.api.option;
+package oas.dreyka.oascore.api.option.list;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -8,8 +8,11 @@ import java.math.BigInteger;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import oas.dreyka.oascore.api.option.Option;
+import oas.dreyka.oascore.api.option.Option.Parsed;
+import oas.dreyka.oascore.api.option.Refusal;
 
-sealed interface ListEntries<E> {
+public sealed interface ListEntries<E> {
     Parsed<E> read(JsonElement element);
 
     Parsed<E> readTyped(String text);

@@ -3,7 +3,7 @@ package oas.dreyka.oascore.client.screen;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
-import oas.dreyka.oascore.client.screen.widget.Popup;
+import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 
 public interface RowHost {
     ScreenModel model();

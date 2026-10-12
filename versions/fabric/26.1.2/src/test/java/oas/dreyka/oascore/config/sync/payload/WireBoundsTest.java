@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import oas.dreyka.oascore.api.option.ListFlavour;
+import oas.dreyka.oascore.api.option.list.ListFlavour;
 import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.FriendlyByteBuf;

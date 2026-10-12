@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.widget;
+package oas.dreyka.oascore.client.screen.widget.popup;
 
 import java.util.List;
 import java.util.function.IntConsumer;
@@ -12,6 +12,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import oas.dreyka.oascore.client.screen.widget.ShortText;
 
 public final class ChoicePopup implements Popup {
     static final int ITEM_HEIGHT = 14;

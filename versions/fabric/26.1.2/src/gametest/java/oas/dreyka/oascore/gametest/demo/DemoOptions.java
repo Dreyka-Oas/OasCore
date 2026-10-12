@@ -7,10 +7,10 @@ import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
-import oas.dreyka.oascore.api.option.IdKind;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.TextOption;
+import oas.dreyka.oascore.api.option.list.IdKind;
 
 public final class DemoOptions {
     public static final String MOD_ID = "oascore-gametest";

@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.row;
+package oas.dreyka.oascore.client.screen.row.control;
 
 import java.util.List;
 import java.util.Optional;
@@ -8,9 +8,10 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
+import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
-import oas.dreyka.oascore.client.screen.widget.ChoicePopup;
-import oas.dreyka.oascore.client.screen.widget.Popup;
+import oas.dreyka.oascore.client.screen.widget.popup.ChoicePopup;
+import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ChoiceRow extends OptionRow {
