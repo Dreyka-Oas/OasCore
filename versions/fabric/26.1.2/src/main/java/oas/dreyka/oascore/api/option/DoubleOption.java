@@ -4,12 +4,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import java.math.BigDecimal;
 import java.util.Optional;
-import java.util.regex.Pattern;
+import java.util.OptionalDouble;
+import oas.dreyka.oascore.config.InputForms;
 import oas.dreyka.oascore.config.Slot;
 
 public final class DoubleOption extends Option<Double> {
-    private static final Pattern PLAIN_DECIMAL = Pattern.compile("[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");
-
     private final double min;
     private final double max;
 
@@ -51,9 +50,8 @@ public final class DoubleOption extends Option<Double> {
 
     @Override
     public Parsed<Double> parse(String text) {
-        String plain = text.strip().replace(',', '.');
-        double number = PLAIN_DECIMAL.matcher(plain).matches() ? Double.parseDouble(plain) : Double.NaN;
-        return Double.isFinite(number) ? Parsed.accepted(number) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_NUMBER));
+        OptionalDouble number = InputForms.plainDecimal(text);
+        return number.isPresent() ? Parsed.accepted(number.getAsDouble()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_NUMBER));
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import java.math.BigInteger;
 import java.util.Optional;
+import oas.dreyka.oascore.config.InputForms;
 import oas.dreyka.oascore.config.Slot;
 
 public final class IntOption extends Option<Integer> {
@@ -51,7 +52,7 @@ public final class IntOption extends Option<Integer> {
 
     @Override
     public Parsed<Integer> parse(String text) {
-        Optional<BigInteger> number = wholeNumber(text);
+        Optional<BigInteger> number = InputForms.wholeNumber(text);
         if (number.isEmpty()) {
             return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
         }
@@ -86,15 +87,7 @@ public final class IntOption extends Option<Integer> {
         if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
             return Optional.empty();
         }
-        return wholeNumber(element.getAsString()).map(number -> number.max(LOWEST).min(HIGHEST).intValue());
-    }
-
-    private static Optional<BigInteger> wholeNumber(String text) {
-        try {
-            return Optional.of(new BigInteger(text.strip()));
-        } catch (NumberFormatException e) {
-            return Optional.empty();
-        }
+        return InputForms.wholeNumber(element.getAsString()).map(number -> number.max(LOWEST).min(HIGHEST).intValue());
     }
 
     private Refusal outOfBounds() {
