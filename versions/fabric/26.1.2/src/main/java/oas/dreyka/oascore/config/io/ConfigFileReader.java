@@ -9,17 +9,9 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import oas.dreyka.oascore.api.Side;
-import oas.dreyka.oascore.api.option.BoolOption;
-import oas.dreyka.oascore.api.option.ChoiceOption;
-import oas.dreyka.oascore.api.option.DoubleOption;
-import oas.dreyka.oascore.api.option.IntOption;
-import oas.dreyka.oascore.api.option.ListOption;
-import oas.dreyka.oascore.api.option.Option;
-import oas.dreyka.oascore.api.option.TextOption;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
 
@@ -68,45 +60,10 @@ public final class ConfigFileReader {
         for (Setting<?> setting : sideSettings) {
             JsonElement element = byOption.get(setting.key());
             if (element != null) {
-                readValue(setting, element, problems).ifPresent(found::add);
+                ValueReader.read(setting, element, problems).ifPresent(found::add);
             }
         }
         return new Outcome(Status.READ, found, new LoadReport(file, problems));
-    }
-
-    private static <T> Optional<Found<?>> readValue(Setting<T> setting, JsonElement element, List<LoadReport.Problem> problems) {
-        Option<T> option = setting.option();
-        Optional<T> value = option.fromJson(element);
-        if (value.isEmpty()) {
-            problems.add(new LoadReport.Problem(LoadReport.Kind.WRONG_TYPE, option.key(), expected(option)));
-            return Optional.empty();
-        }
-        T kept = value.get();
-        boolean entriesDropped = element.isJsonArray() && kept instanceof List<?> list && list.size() < element.getAsJsonArray().size();
-        boolean refused = option.check(kept).isPresent();
-        if (refused) {
-            kept = option.clamp(kept);
-        }
-        if (entriesDropped || refused) {
-            problems.add(new LoadReport.Problem(LoadReport.Kind.OUT_OF_BOUNDS, option.key(), option.format(kept)));
-        }
-        return Optional.of(new Found<>(setting, kept));
-    }
-
-    private static String expected(Option<?> option) {
-        return switch (option) {
-            case BoolOption _ -> "true or false";
-            case IntOption _ -> "a whole number";
-            case DoubleOption _ -> "a number";
-            case TextOption _ -> "a text";
-            case ChoiceOption<?> choice -> "one of " + String.join(", ", choice.names());
-            case ListOption<?> list -> switch (list.flavour()) {
-                case TEXT -> "a list of texts";
-                case INTEGER -> "a list of whole numbers";
-                case DECIMAL -> "a list of numbers";
-                case ID -> "a list of ids";
-            };
-        };
     }
 
     private static Map<String, JsonElement> flatten(JsonObject root) {
