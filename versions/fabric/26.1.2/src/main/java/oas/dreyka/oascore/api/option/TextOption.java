@@ -12,7 +12,7 @@ public final class TextOption extends Option<String> {
 
     public TextOption(String key, String defaultValue, int maxLength, Slot<String> slot) {
         super(key, defaultValue, slot);
-        if (maxLength < 1 || defaultValue.length() > maxLength) {
+        if (maxLength < 1 || length(defaultValue) > maxLength) {
             throw new IllegalArgumentException(key + ": default " + defaultValue + " does not fit in " + maxLength + " characters");
         }
         if (maxLength > LONGEST_SENDABLE) {
@@ -47,17 +47,13 @@ public final class TextOption extends Option<String> {
 
     @Override
     public Optional<Refusal> check(String value) {
-        boolean tooLong = value.length() > maxLength;
+        boolean tooLong = length(value) > maxLength;
         return tooLong ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(maxLength))) : Optional.empty();
     }
 
     @Override
     public String clamp(String value) {
-        if (value.length() <= maxLength) {
-            return value;
-        }
-        int cut = maxLength > 0 && Character.isHighSurrogate(value.charAt(maxLength - 1)) ? maxLength - 1 : maxLength;
-        return value.substring(0, cut);
+        return length(value) <= maxLength ? value : value.substring(0, value.offsetByCodePoints(0, maxLength));
     }
 
     @Override
@@ -69,5 +65,9 @@ public final class TextOption extends Option<String> {
     public Optional<String> fromJson(JsonElement element) {
         boolean isText = element.isJsonPrimitive() && element.getAsJsonPrimitive().isString();
         return isText ? Optional.of(element.getAsString()) : Optional.empty();
+    }
+
+    private static int length(String text) {
+        return text.codePointCount(0, text.length());
     }
 }

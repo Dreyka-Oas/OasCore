@@ -59,9 +59,9 @@ class OptionParsingTest {
 
     @Test
     void clampNeverSplitsASurrogatePair() {
-        String emoji = "😀";
+        String pair = Character.toString(0x1F600);
         TextOption option = new TextOption("nameTag", "x", 5, new Slot<>("x"));
-        assertEquals("abcd", option.clamp("abcd" + emoji));
+        assertEquals("abcd" + pair, option.clamp("abcd" + pair + "e"));
     }
 
     @Test
