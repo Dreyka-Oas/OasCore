@@ -107,7 +107,7 @@ public final class ConfigRegistry implements AutoCloseable {
         }
         ModSettings owner = settings.get();
         Path file = ConfigPaths.of(home.oasRoot(), modId).file(side);
-        return setting.get().submit(text, () -> save.upToDate(file), () -> saveEdit(owner, side));
+        return setting.get().submit(text, () -> save.upToDate(file), changed -> saveEdit(owner, side, changed));
     }
 
     public ConfigEvents events() {
@@ -123,9 +123,9 @@ public final class ConfigRegistry implements AutoCloseable {
         handEdits.close();
     }
 
-    private boolean saveEdit(ModSettings settings, Side side) {
+    private boolean saveEdit(ModSettings settings, Side side, boolean changed) {
         boolean saved = save.save(ConfigPaths.of(home.oasRoot(), settings.modId()), settings, side);
-        if (side == Side.RULES) {
+        if (changed && side == Side.RULES) {
             events.rulesChanged(settings);
         }
         return saved;

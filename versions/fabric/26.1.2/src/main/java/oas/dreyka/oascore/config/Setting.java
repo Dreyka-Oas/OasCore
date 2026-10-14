@@ -15,13 +15,16 @@ public record Setting<T>(String category, Side side, Option<T> option, Slot<T> s
         return option.format(slot.current());
     }
 
-    public EditOutcome submit(String text, BooleanSupplier fileUpToDate, BooleanSupplier saveChange) {
+    public EditOutcome submit(String text, BooleanSupplier fileUpToDate, Save save) {
         Parsed<T> parsed = option.accept(text);
         if (!parsed.isAccepted()) {
             return EditOutcome.refused(currentText(), parsed.refusal());
         }
         boolean changed = store(parsed.value());
-        if ((changed || !fileUpToDate.getAsBoolean()) && !saveChange.getAsBoolean()) {
+        if (!changed && fileUpToDate.getAsBoolean()) {
+            return EditOutcome.accepted(currentText());
+        }
+        if (!save.write(changed) && changed) {
             return EditOutcome.refused(currentText(), Refusal.of(Refusal.Reason.NOT_SAVED));
         }
         return EditOutcome.accepted(currentText());
@@ -37,5 +40,10 @@ public record Setting<T>(String category, Side side, Option<T> option, Slot<T> s
             slot.notifyListeners();
         }
         return true;
+    }
+
+    @FunctionalInterface
+    public interface Save {
+        boolean write(boolean changed);
     }
 }
