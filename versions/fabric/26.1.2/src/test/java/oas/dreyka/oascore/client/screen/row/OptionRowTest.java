@@ -20,7 +20,9 @@ import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.row.control.ChoiceRow;
 import oas.dreyka.oascore.client.screen.row.control.ToggleRow;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
+import oas.dreyka.oascore.client.sync.RemoteEditor;
 import oas.dreyka.oascore.client.sync.SettingEditor;
+import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -42,9 +44,22 @@ class OptionRowTest {
 
     @Test
     void anEditThatCannotLeaveIsShownOnTheStatusLineAndUndone() {
+        assertShownAsNotSent(OFFLINE);
+    }
+
+    @Test
+    void aRuleEditWithNoServerIsShownAsNotSent() {
+        List<EditRulePayload> sent = new ArrayList<>();
+
+        assertShownAsNotSent(new RemoteEditor(sent::add));
+
+        assertTrue(sent.isEmpty());
+    }
+
+    private static void assertShownAsNotSent(SettingEditor editor) {
         OptionSchema option = new OptionSchema("enabled", "general", "General", false, OptionSchema.Kind.BOOL,
             "Enabled", "", "true", "true", "", "", 0, List.of(), List.of());
-        TestHost host = new TestHost(ScreenModel.awaitingServer(List.of(), OFFLINE, OFFLINE));
+        TestHost host = new TestHost(ScreenModel.awaitingServer(List.of(), editor, editor));
         ToggleRow row = new ToggleRow(host, "demo", option);
         CycleButton<?> toggle = (CycleButton<?>) row.children().getFirst();
 

@@ -78,6 +78,7 @@ class EditorsTest {
         List<EditOutcome> outcomes = new ArrayList<>();
         RemoteEditor editor = new RemoteEditor(sent::add);
         EditOutcome refused = EditOutcome.refused("48", Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, "8", "256"));
+        editor.connect(new Object());
 
         editor.submit("demo", "sleepDistance", "999", outcomes::add);
         assertEquals(List.of(new EditRulePayload("demo", "sleepDistance", "999")), sent);
@@ -93,6 +94,7 @@ class EditorsTest {
         List<String> outcomes = new ArrayList<>();
         RemoteEditor editor = new RemoteEditor(payload -> {
         });
+        editor.connect(new Object());
 
         editor.submit("demo", "sleepDistance", "100", outcome -> outcomes.add("first " + outcome.currentText()));
         editor.submit("demo", "sleepDistance", "120", outcome -> outcomes.add("second " + outcome.currentText()));
@@ -108,6 +110,7 @@ class EditorsTest {
         RemoteEditor editor = new RemoteEditor(payload -> {
             throw new IllegalStateException("not connected");
         });
+        editor.connect(new Object());
 
         assertThrows(IllegalStateException.class, () -> editor.submit("demo", "sleepDistance", "100", outcomes::add));
         editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100")));
@@ -120,6 +123,7 @@ class EditorsTest {
         List<String> outcomes = new ArrayList<>();
         RemoteEditor editor = new RemoteEditor(payload -> {
         });
+        editor.connect(new Object());
 
         editor.submit("demo", "sleepDistance", "100", outcome -> {
             throw new RuntimeException("boom");
@@ -135,6 +139,7 @@ class EditorsTest {
     void aMachineErrorInACallbackStillEndsTheProgram() {
         RemoteEditor editor = new RemoteEditor(payload -> {
         });
+        editor.connect(new Object());
 
         editor.submit("demo", "sleepDistance", "100", outcome -> {
             throw new OutOfMemoryError("test");

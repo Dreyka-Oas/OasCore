@@ -25,7 +25,10 @@ public final class RemoteEditor implements SettingEditor {
     }
 
     @Override
-    public void submit(String modId, String key, String text, Consumer<EditOutcome> done) {
+    public synchronized void submit(String modId, String key, String text, Consumer<EditOutcome> done) {
+        if (connection == null) {
+            throw new IllegalStateException("No server connection to send " + modId + "/" + key + " to");
+        }
         sender.accept(new EditRulePayload(modId, key, text));
         waiting.compute(modId + "/" + key, (id, queue) -> {
             Queue<Consumer<EditOutcome>> kept = queue != null ? queue : new ArrayDeque<>();

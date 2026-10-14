@@ -1,12 +1,14 @@
 package oas.dreyka.oascore.client.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
+import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 import org.junit.jupiter.api.Test;
 
 class RemoteEditorConnectionTest {
@@ -14,8 +16,31 @@ class RemoteEditorConnectionTest {
         EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100"));
 
     private final List<EditOutcome> outcomes = new ArrayList<>();
-    private final RemoteEditor editor = new RemoteEditor(payload -> {
-    });
+    private final List<EditRulePayload> sent = new ArrayList<>();
+    private final RemoteEditor editor = new RemoteEditor(sent::add);
+
+    @Test
+    void submitWithoutConnectionIsRefused() {
+        assertThrows(IllegalStateException.class,
+            () -> editor.submit("demo", "sleepDistance", "100", outcomes::add));
+        editor.connect(new Object());
+        editor.complete(ACCEPTED);
+
+        assertTrue(sent.isEmpty());
+        assertTrue(outcomes.isEmpty());
+    }
+
+    @Test
+    void submitAfterTheServerLeftIsRefused() {
+        Object connection = new Object();
+
+        editor.connect(connection);
+        editor.disconnect(connection);
+
+        assertThrows(IllegalStateException.class,
+            () -> editor.submit("demo", "sleepDistance", "100", outcomes::add));
+        assertTrue(sent.isEmpty());
+    }
 
     @Test
     void aDisconnectDropsTheWaitingEdits() {
