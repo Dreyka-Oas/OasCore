@@ -7,10 +7,11 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import oas.dreyka.oascore.api.option.ListOption;
 
 public final class Payloads {
     public static final int PROTOCOL = 1;
-    static final int MAX_ENTRIES = 100_000;
+    static final int MAX_ENTRIES = ListOption.MOST_ENTRIES;
 
     private Payloads() {
     }

@@ -109,8 +109,12 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
             return Optional.empty();
         }
         try {
+            int most = Integer.parseInt(shape.get(2));
+            if (most < 1 || most > Payloads.MAX_ENTRIES) {
+                return Optional.empty();
+            }
             return Optional.of(new OptionSchema(key, category, categoryTitle, display, kind, name, tooltip, defaultText,
-                currentText, min, max, maxLength, List.of(), choiceNames, flavour, ids, Integer.parseInt(shape.get(2))));
+                currentText, min, max, maxLength, List.of(), choiceNames, flavour, ids, most));
         } catch (NumberFormatException e) {
             return Optional.empty();
         }
