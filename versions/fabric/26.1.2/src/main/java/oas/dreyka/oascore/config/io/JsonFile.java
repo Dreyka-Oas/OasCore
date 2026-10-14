@@ -42,12 +42,25 @@ final class JsonFile {
     }
 
     private static String decode(byte[] bytes, List<LoadReport.Problem> decoding) {
+        if (hasUtf16Mark(bytes)) {
+            decoding.add(new LoadReport.Problem(LoadReport.Kind.READ_AS_UTF_16, "", ""));
+            return new String(bytes, StandardCharsets.UTF_16);
+        }
         try {
             return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
         } catch (CharacterCodingException e) {
             decoding.add(new LoadReport.Problem(LoadReport.Kind.READ_AS_WINDOWS_1252, "", ""));
             return new String(bytes, WINDOWS_1252);
         }
+    }
+
+    private static boolean hasUtf16Mark(byte[] bytes) {
+        if (bytes.length < 2) {
+            return false;
+        }
+        int first = bytes[0] & 0xFF;
+        int second = bytes[1] & 0xFF;
+        return first == 0xFF && second == 0xFE || first == 0xFE && second == 0xFF;
     }
 
     private static String explain(JsonParseException failure) {

@@ -101,6 +101,10 @@ public final class ConfigSave {
     }
 
     private void moveBrokenAside(ConfigPaths paths, Path file) {
+        if (Files.isDirectory(file)) {
+            hold(file);
+            return;
+        }
         try {
             if (Files.exists(file)) {
                 Path backup = ConfigBackup.moveAside(file, paths.backups(), clock);

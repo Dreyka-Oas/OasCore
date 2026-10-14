@@ -31,6 +31,10 @@ public final class ConfigFileReader {
         if (!Files.exists(file)) {
             return new Outcome(Status.ABSENT, List.of(), new LoadReport(file, List.of()));
         }
+        if (Files.isDirectory(file)) {
+            LoadReport.Problem folder = new LoadReport.Problem(LoadReport.Kind.FOLDER_IN_PLACE, "", "");
+            return new Outcome(Status.FOLDER, List.of(), new LoadReport(file, List.of(folder)));
+        }
         List<LoadReport.Problem> decoding = new ArrayList<>();
         Map<String, JsonElement> values;
         try {
@@ -125,7 +129,8 @@ public final class ConfigFileReader {
     public enum Status {
         ABSENT,
         READ,
-        UNREADABLE
+        UNREADABLE,
+        FOLDER
     }
 
     public record Found<T>(Setting<T> setting, T value) {

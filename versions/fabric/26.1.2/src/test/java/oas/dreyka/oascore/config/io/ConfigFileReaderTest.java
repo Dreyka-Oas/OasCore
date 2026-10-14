@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -164,6 +165,38 @@ class ConfigFileReaderTest {
         Path file = folder.resolve("demo.json");
         Files.writeString(file, "{\"general\": {\"levels\": 3}}");
         assertEquals(List.of("WRONG_TYPE levels a list of whole numbers"), problems(ConfigFileReader.read(file, settings, Side.RULES)));
+    }
+
+    @Test
+    void utf16FileIsReadInPlace() throws IOException {
+        Outcome outcome = readWithMark(new byte[] {(byte) 0xFF, (byte) 0xFE}, StandardCharsets.UTF_16LE);
+        assertEquals(Map.of("sleepDistance", 100, "nameTag", "Café"), values(outcome));
+        assertEquals(List.of("READ_AS_UTF_16"), problems(outcome));
+    }
+
+    @Test
+    void utf16BigEndianFileIsReadInPlace() throws IOException {
+        Outcome outcome = readWithMark(new byte[] {(byte) 0xFE, (byte) 0xFF}, StandardCharsets.UTF_16BE);
+        assertEquals(Map.of("sleepDistance", 100, "nameTag", "Café"), values(outcome));
+        assertEquals(List.of("READ_AS_UTF_16"), problems(outcome));
+    }
+
+    @Test
+    void aFolderInPlaceOfTheFileIsToldApart() throws IOException {
+        Path file = Files.createDirectory(folder.resolve("demo.json"));
+        Outcome outcome = ConfigFileReader.read(file, demo.settings, Side.RULES);
+        assertEquals(Status.FOLDER, outcome.status());
+        assertEquals(List.of("FOLDER_IN_PLACE"), problems(outcome));
+    }
+
+    private Outcome readWithMark(byte[] mark, Charset charset) throws IOException {
+        byte[] text = "{\"general\": {\"sleepDistance\": 100}, \"nameTag\": \"Café\"}".getBytes(charset);
+        byte[] content = new byte[mark.length + text.length];
+        System.arraycopy(mark, 0, content, 0, mark.length);
+        System.arraycopy(text, 0, content, mark.length, text.length);
+        Path file = folder.resolve("demo.json");
+        Files.write(file, content);
+        return ConfigFileReader.read(file, demo.settings, Side.RULES);
     }
 
     private Outcome read(String json) throws IOException {

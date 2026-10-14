@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -113,6 +114,27 @@ class ConfigLoadTest {
             nextStart.register("demo");
         }
         assertEquals(before, Files.getLastModifiedTime(explanation));
+    }
+
+    @Test
+    void aUtf16FileKeepsItsValuesAndIsSavedAsUtf8() throws IOException {
+        Files.write(rules(), "﻿{\"general\": {\"sleepDistance\": 100}}".getBytes(StandardCharsets.UTF_16LE));
+        registry.register("demo");
+        assertEquals(100, demo.sleepDistance.get());
+        assertTrue(Files.readString(rules()).contains("\"sleepDistance\": 100"));
+        assertFalse(Files.exists(backups()));
+    }
+
+    @Test
+    void aFolderInPlaceOfTheFileIsLeftAloneWithTheDefaults() throws IOException {
+        Files.createDirectory(rules());
+        registry.register("demo");
+        registry.edit("demo", "sleepDistance", "64", Side.RULES);
+        assertEquals(64, demo.sleepDistance.get());
+        assertTrue(Files.isDirectory(rules()));
+        assertFalse(Files.exists(backups()));
+        assertEquals(List.of(LoadReport.Kind.FOLDER_IN_PLACE),
+            registry.lastRulesReport("demo").orElseThrow().problems().stream().map(LoadReport.Problem::kind).toList());
     }
 
     private Path rules() {

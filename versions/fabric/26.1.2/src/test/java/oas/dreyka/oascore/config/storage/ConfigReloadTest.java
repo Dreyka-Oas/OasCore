@@ -102,11 +102,28 @@ class ConfigReloadTest {
         assertEquals("{ broken by hand", Files.readString(rules()));
     }
 
+    @Test
+    void aFolderPutInPlaceOfTheFileIsNeverMoved() throws Exception {
+        registry.register("demo");
+        Files.delete(rules());
+        Files.createDirectory(rules());
+        runReloads();
+        registry.edit("demo", "sleepDistance", "64", Side.RULES);
+        assertTrue(Files.isDirectory(rules()));
+        assertTrue(Files.notExists(oasRoot.resolve("demo/backup")));
+    }
+
     private void handEdit(String content) throws Exception {
         Files.writeString(rules(), content);
+        runReloads();
+    }
+
+    private void runReloads() throws InterruptedException {
         Runnable reload = reloads.poll(5, TimeUnit.SECONDS);
         assertNotNull(reload);
-        reload.run();
+        for (; reload != null; reload = reloads.poll()) {
+            reload.run();
+        }
     }
 
     private Path rules() {

@@ -48,7 +48,8 @@ public final class ConfigLoad {
         } else if (outcome.status() == ConfigFileReader.Status.ABSENT) {
             LOGGER.info("{} has no {} yet, OasCore writes the defaults", settings.modId(), file.getFileName());
         }
-        if (outcome.status() == ConfigFileReader.Status.UNREADABLE && !backUp(file, paths, problems)) {
+        boolean folder = outcome.status() == ConfigFileReader.Status.FOLDER;
+        if (folder || outcome.status() == ConfigFileReader.Status.UNREADABLE && !backUp(file, paths, problems)) {
             hold = true;
         }
         outcome.found().forEach(ConfigFileReader.Found::store);
@@ -103,7 +104,7 @@ public final class ConfigLoad {
         } else if (side == Side.RULES) {
             rulesReports.remove(settings.modId());
         }
-        if (outcome.status() == ConfigFileReader.Status.UNREADABLE) {
+        if (outcome.status() == ConfigFileReader.Status.UNREADABLE || outcome.status() == ConfigFileReader.Status.FOLDER) {
             ProblemLog.warn(file, report.problems());
             return new Reloaded(save.rememberBroken(file) ? Reload.BROKEN : Reload.STILL_BROKEN, report);
         }

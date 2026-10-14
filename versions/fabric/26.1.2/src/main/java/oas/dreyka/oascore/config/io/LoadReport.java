@@ -28,7 +28,9 @@ public record LoadReport(Path file, List<Problem> problems) {
         UNREADABLE,
         MOVED_TO_BACKUP,
         LEGACY_MOVED,
-        READ_AS_WINDOWS_1252
+        READ_AS_WINDOWS_1252,
+        READ_AS_UTF_16,
+        FOLDER_IN_PLACE
     }
 
     public record Problem(Kind kind, String key, String detail) {
@@ -45,6 +47,8 @@ public record LoadReport(Path file, List<Problem> problems) {
                 case MOVED_TO_BACKUP -> "the file was moved to backup/" + detail + " and the defaults written";
                 case LEGACY_MOVED -> "the old file " + key + " was moved to " + detail;
                 case READ_AS_WINDOWS_1252 -> "the file was not UTF-8, it was read as Windows-1252 and is saved as UTF-8";
+                case READ_AS_UTF_16 -> "the file was UTF-16, it is saved as UTF-8";
+                case FOLDER_IN_PLACE -> "a folder sits where the file should be, OasCore leaves it alone and uses the defaults";
             };
         }
     }
