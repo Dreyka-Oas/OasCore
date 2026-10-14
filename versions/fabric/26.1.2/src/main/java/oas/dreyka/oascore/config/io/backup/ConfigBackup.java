@@ -2,9 +2,11 @@ package oas.dreyka.oascore.config.io.backup;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -24,7 +26,7 @@ public final class ConfigBackup {
         } else {
             Files.move(file, target);
         }
-        BackupTrim.trim(backupDirectory, stem(file), target, clock, disk);
+        BackupTrim.trim(backupDirectory, stem(file), target, disk);
         return target;
     }
 
@@ -34,12 +36,12 @@ public final class ConfigBackup {
         }
         Path target = newTarget(file, backupDirectory, clock);
         Files.copy(file, target);
-        BackupTrim.trim(backupDirectory, stem(file), target, clock, Files::list);
+        BackupTrim.trim(backupDirectory, stem(file), target, Files::list);
         return Optional.of(target);
     }
 
     private static boolean holdsCopyOf(Path file, Path backupDirectory) throws IOException {
-        Pattern own = BackupTrim.ownNames(stem(file));
+        Pattern own = BackupName.own(stem(file));
         try (Stream<Path> files = Files.list(backupDirectory)) {
             for (Path backup : (Iterable<Path>) files::iterator) {
                 if (own.matcher(backup.getFileName().toString()).matches() && Files.isRegularFile(backup)
@@ -53,19 +55,21 @@ public final class ConfigBackup {
 
     private static Path newTarget(Path file, Path backupDirectory, Clock clock) throws IOException {
         Files.createDirectories(backupDirectory);
-        return freeTarget(backupDirectory, stem(file) + "-" + LocalDateTime.now(clock).format(BackupTrim.STAMP));
+        String stem = stem(file);
+        Pattern own = BackupName.own(stem);
+        Optional<BackupName> last;
+        try (Stream<Path> files = Files.list(backupDirectory)) {
+            last = files.flatMap(backup -> BackupName.of(backup, own).stream()).max(Comparator.naturalOrder());
+        }
+        BackupName name = BackupName.next(last, LocalDateTime.now(clock).format(BackupTrim.STAMP));
+        while (Files.exists(backupDirectory.resolve(name.fileName(stem)), LinkOption.NOFOLLOW_LINKS)) {
+            name = name.nextCopy();
+        }
+        return backupDirectory.resolve(name.fileName(stem));
     }
 
     private static String stem(Path file) {
         String name = file.getFileName().toString();
         return name.endsWith(".json") ? name.substring(0, name.length() - ".json".length()) : name;
-    }
-
-    private static Path freeTarget(Path backupDirectory, String stamp) {
-        Path candidate = backupDirectory.resolve(stamp + ".json");
-        for (int suffix = 2; Files.exists(candidate); suffix++) {
-            candidate = backupDirectory.resolve(stamp + "-" + suffix + ".json");
-        }
-        return candidate;
     }
 }

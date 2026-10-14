@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import oas.dreyka.oascore.config.storage.LogLines;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -99,42 +98,7 @@ class ConfigBackupTest {
         }
     }
 
-    @Test
-    void aBackupWhoseTimeCannotBeSetIsStillTheNewestAtTheNextTrim() throws IOException {
-        Path backups = folder.resolve("backup");
-        Path file = folder.resolve("demo.json");
-        List<Path> made = new ArrayList<>();
-        for (int second = 0; second < 5; second++) {
-            Files.writeString(file, "{\"n\": " + second + "}");
-            made.add(ConfigBackup.moveAside(file, backups, at(second)));
-        }
-        Files.writeString(file, "{\"n\": 5}");
-        Files.setLastModifiedTime(file, FileTime.from(Instant.parse("2020-01-01T00:00:00Z")));
-        try (LogLines log = new LogLines()) {
-            made.add(ConfigBackup.moveAside(file, backups, at(5), new NoTime()));
-            assertEquals(List.of("OasCore could not set the time of demo-20260928-100005-000.json, the trim orders it by its name"),
-                log.startingWith("OasCore could not"));
-        }
-        Files.writeString(file, "{\"n\": 6}");
-        made.add(ConfigBackup.moveAside(file, backups, at(6)));
-        try (Stream<Path> files = Files.list(backups)) {
-            assertEquals(made.subList(2, 7), files.sorted().toList());
-        }
-    }
-
     private static Clock at(int second) {
         return Clock.fixed(START.plusSeconds(second), ZoneOffset.UTC);
-    }
-
-    private static final class NoTime implements BackupTrim.Disk {
-        @Override
-        public Stream<Path> list(Path directory) throws IOException {
-            return Files.list(directory);
-        }
-
-        @Override
-        public void setTime(Path file, FileTime time) throws IOException {
-            throw new IOException("this disk keeps its own times");
-        }
     }
 }
