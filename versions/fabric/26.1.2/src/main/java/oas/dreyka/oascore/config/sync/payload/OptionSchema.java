@@ -8,6 +8,7 @@ import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
 
@@ -110,7 +111,7 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         }
         try {
             int most = Integer.parseInt(shape.get(2));
-            if (most < 1 || most > Payloads.MAX_ENTRIES) {
+            if (most < 1 || most > ListOption.MOST_ENTRIES) {
                 return Optional.empty();
             }
             return Optional.of(new OptionSchema(key, category, categoryTitle, display, kind, name, tooltip, defaultText,
