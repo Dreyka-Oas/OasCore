@@ -188,7 +188,7 @@ class OptionParsingTest {
         for (String odd : List.of("3f", "0x1p3", "1d", "1.5")) {
             assertEquals(Optional.of(Refusal.of(Reason.NOT_WHOLE_NUMBER)), whole.checkEntry(odd), odd);
         }
-        assertEquals(List.of(3), whole.accept("[3.0]").value());
+        assertRefused(Refusal.of(Reason.NOT_WHOLE_NUMBER), whole.accept("[3.0]"));
     }
 
     @Test

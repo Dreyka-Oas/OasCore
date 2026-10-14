@@ -2,15 +2,16 @@ package oas.dreyka.oascore.api.option.list;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import com.google.gson.internal.LazilyParsedNumber;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.config.InputForms;
 
 public sealed interface ListEntries<E> {
     Parsed<E> read(JsonElement element);
@@ -58,7 +59,7 @@ public sealed interface ListEntries<E> {
 
         @Override
         public Optional<Refusal> check(String entry) {
-            boolean tooLong = entry.length() > maxLength;
+            boolean tooLong = InputForms.length(entry) > maxLength;
             return tooLong ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(maxLength))) : Optional.empty();
         }
 
@@ -93,7 +94,7 @@ public sealed interface ListEntries<E> {
             if (!ID.matcher(entry).matches()) {
                 return Optional.of(Refusal.of(Refusal.Reason.BAD_ID));
             }
-            boolean tooLong = entry.length() > maxLength;
+            boolean tooLong = InputForms.length(entry) > maxLength;
             return tooLong ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(maxLength))) : Optional.empty();
         }
 
@@ -104,37 +105,18 @@ public sealed interface ListEntries<E> {
     }
 
     record Integers(int min, int max) implements ListEntries<Integer> {
-        private static final int MOST_INT_DIGITS = 10;
-
         @Override
         public Parsed<Integer> read(JsonElement element) {
-            if (!isNumber(element)) {
-                return Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_LIST));
-            }
-            BigDecimal number;
-            try {
-                number = element.getAsBigDecimal().stripTrailingZeros();
-            } catch (NumberFormatException e) {
-                return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
-            }
-            if (number.scale() > 0) {
-                return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
-            }
-            boolean farTooLong = number.precision() - number.scale() > MOST_INT_DIGITS;
-            return farTooLong ? Parsed.refused(outOfBounds()) : withinInt(number.toBigIntegerExact());
+            return isNumber(element) ? readTyped(element.getAsString()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_LIST));
         }
 
         @Override
         public Parsed<Integer> readTyped(String text) {
-            try {
-                return withinInt(new BigInteger(text.strip()));
-            } catch (NumberFormatException e) {
+            Optional<BigInteger> number = InputForms.wholeNumber(text);
+            if (number.isEmpty()) {
                 return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
             }
-        }
-
-        private Parsed<Integer> withinInt(BigInteger number) {
-            return number.bitLength() >= Integer.SIZE ? Parsed.refused(outOfBounds()) : Parsed.accepted(number.intValue());
+            return number.get().bitLength() >= Integer.SIZE ? Parsed.refused(outOfBounds()) : Parsed.accepted(number.get().intValue());
         }
 
         private Refusal outOfBounds() {
@@ -166,11 +148,8 @@ public sealed interface ListEntries<E> {
 
         @Override
         public Parsed<Double> readTyped(String text) {
-            try {
-                return finite(Double.parseDouble(text.replace(',', '.')));
-            } catch (NumberFormatException e) {
-                return Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_NUMBER));
-            }
+            OptionalDouble number = InputForms.plainDecimal(text);
+            return number.isPresent() ? Parsed.accepted(number.getAsDouble()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_NUMBER));
         }
 
         private static Parsed<Double> finite(double number) {
@@ -185,7 +164,12 @@ public sealed interface ListEntries<E> {
 
         @Override
         public JsonElement write(Double entry) {
-            return new JsonPrimitive(new LazilyParsedNumber(plain(entry)));
+            return new JsonPrimitive(new BigDecimal(plain(entry)));
+        }
+
+        @Override
+        public String text(Double entry) {
+            return plain(entry);
         }
 
         @Override

@@ -38,6 +38,14 @@ class ListEntryReportTest {
     }
 
     @Test
+    void wholeNumberWrittenWithAPointIsDropped() throws IOException {
+        general.integerList("levels", List.of(), 0, 10);
+        Outcome outcome = read("{\"general\": {\"levels\": [1, 3.0]}}");
+        assertEquals(Map.of("levels", List.of(1)), values(outcome));
+        assertEquals(List.of("DROPPED_LIST_ENTRY levels [1]"), problems(outcome));
+    }
+
+    @Test
     void malformedIdIsNotOutOfBounds() throws IOException {
         general.idList("blocks", IdKind.BLOCK, List.of());
         Outcome outcome = read("{\"general\": {\"blocks\": [\"stone\", \"Bad Id\"]}}");
