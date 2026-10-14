@@ -21,7 +21,7 @@ public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOpti
         requireCamelCase(key);
         this.key = key;
         this.defaultValue = Objects.requireNonNull(defaultValue, () -> key + ": default cannot be null");
-        this.slot = slot;
+        this.slot = requireMatching(key, this.defaultValue, slot);
     }
 
     public String key() {
@@ -84,6 +84,26 @@ public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOpti
         formerKeys.add(formerKey);
     }
 
+    private static <T> Slot<T> requireMatching(String key, T defaultValue, Slot<T> slot) {
+        Objects.requireNonNull(slot, () -> key + ": slot cannot be null");
+        Class<?> expected = kindOf(defaultValue);
+        Class<?> held = kindOf(slot.local());
+        if (!expected.equals(held)) {
+            throw new IllegalArgumentException(key + ": slot holds a " + held.getSimpleName() + " but the default is a " + expected.getSimpleName());
+        }
+        return slot;
+    }
+
+    private static Class<?> kindOf(Object value) {
+        if (value instanceof List<?>) {
+            return List.class;
+        }
+        if (value instanceof Enum<?> constant) {
+            return constant.getDeclaringClass();
+        }
+        return value.getClass();
+    }
+
     private static void requireCamelCase(String key) {
         if (!KEY.matcher(key).matches()) {
             throw new IllegalArgumentException("option key " + key + " must be camelCase, like sleepDistance");
@@ -99,7 +119,7 @@ public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOpti
         }
 
         public static <T> Parsed<T> refused(Refusal refusal) {
-            return new Parsed<>(null, refusal);
+            return new Parsed<>(null, Objects.requireNonNull(refusal, "refusal cannot be null"));
         }
 
         public boolean isAccepted() {
