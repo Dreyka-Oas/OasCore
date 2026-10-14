@@ -96,8 +96,6 @@ final class EntriesField {
             tail.selectNext();
         } else if (choosing && event.isUp()) {
             tail.selectPrevious();
-        } else if (event.isCycleFocus()) {
-            return false;
         } else {
             focus();
             box.keyPressed(event);

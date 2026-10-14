@@ -29,6 +29,7 @@ public final class ChoicePopup implements Popup {
     private static final Identifier CHECKMARK = Identifier.withDefaultNamespace("icon/checkmark");
     private static final int CHECKMARK_WIDTH = 9;
     private static final int CHECKMARK_HEIGHT = 8;
+    private static final int UNSEEN = Integer.MIN_VALUE;
 
     private final String modId;
     private final String key;
@@ -41,8 +42,8 @@ public final class ChoicePopup implements Popup {
     private int rows;
     private int top;
     private int screenHeight = Integer.MAX_VALUE;
-    private int pointerX = -1;
-    private int pointerY = -1;
+    private int pointerX = UNSEEN;
+    private int pointerY = UNSEEN;
     private boolean closed;
     private List<ShortText> labels = List.of();
 
@@ -95,6 +96,17 @@ public final class ChoicePopup implements Popup {
         int index = indexAt(mouseX, mouseY);
         if (index >= 0) {
             highlighted = index;
+        }
+    }
+
+    void follow(int mouseX, int mouseY) {
+        boolean seen = pointerX != UNSEEN;
+        if (mouseX != pointerX || mouseY != pointerY) {
+            pointerX = mouseX;
+            pointerY = mouseY;
+            if (seen) {
+                hover(mouseX, mouseY);
+            }
         }
     }
 
@@ -165,11 +177,7 @@ public final class ChoicePopup implements Popup {
     public void render(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
         graphics.nextStratum();
         followAnchor();
-        if (mouseX != pointerX || mouseY != pointerY) {
-            pointerX = mouseX;
-            pointerY = mouseY;
-            hover(mouseX, mouseY);
-        }
+        follow(mouseX, mouseY);
         TooltipRenderUtil.extractTooltipBackground(graphics, anchor.getX() + FRAME_INSET, top + FRAME_INSET,
             anchor.getWidth() - 2 * FRAME_INSET, height() - 2 * FRAME_INSET, null);
         int textRight = scrolls() ? scrollbarX() : anchor.getRight() - SCROLLBAR_INSET;
