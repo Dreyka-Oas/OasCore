@@ -2,7 +2,7 @@ package oas.dreyka.oascore.config.io;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,7 +24,7 @@ final class JsonFile {
     private JsonFile() {
     }
 
-    static JsonElement parse(Path file, List<LoadReport.Problem> decoding) throws Unreadable {
+    static JsonElement parse(Path file, List<LoadReport.Problem> problems) throws Unreadable {
         byte[] bytes;
         try (InputStream in = Files.newInputStream(file)) {
             bytes = in.readNBytes(MAX_BYTES + 1);
@@ -34,10 +34,15 @@ final class JsonFile {
         if (bytes.length > MAX_BYTES) {
             throw new Unreadable("it is larger than 1 MiB");
         }
+        String text = decode(bytes, problems);
         try {
-            return JsonParser.parseString(decode(bytes, decoding));
+            JsonElement root = FirstKeyTree.read(text, problems);
+            problems.addAll(LooseEntries.find(text));
+            return root;
         } catch (JsonParseException e) {
             throw new Unreadable(explain(e));
+        } catch (IOException | NumberFormatException e) {
+            throw new Unreadable(explain(new JsonSyntaxException(e)));
         }
     }
 

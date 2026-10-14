@@ -27,22 +27,22 @@ public final class ConfigFileReader {
             LoadReport.Problem folder = new LoadReport.Problem(LoadReport.Kind.FOLDER_IN_PLACE, "", "");
             return new Outcome(Status.FOLDER, List.of(), new LoadReport(file, List.of(folder)));
         }
-        List<LoadReport.Problem> decoding = new ArrayList<>();
+        List<LoadReport.Problem> parsing = new ArrayList<>();
         Map<String, JsonElement> values;
         try {
-            JsonElement root = JsonFile.parse(file, decoding);
+            JsonElement root = JsonFile.parse(file, parsing);
             if (!root.isJsonObject()) {
                 return unreadable(file, "it does not hold a JSON object");
             }
-            values = flatten(root.getAsJsonObject());
+            values = flatten(root.getAsJsonObject(), parsing);
         } catch (JsonFile.Unreadable e) {
             return unreadable(file, e.getMessage());
         }
-        return readValues(file, values, settings, side, decoding);
+        return readValues(file, values, settings, side, parsing);
     }
 
     private static Outcome readValues(Path file, Map<String, JsonElement> values, ModSettings settings, Side side,
-            List<LoadReport.Problem> decoding) {
+            List<LoadReport.Problem> parsing) {
         List<Setting<?>> sideSettings = settings.settings(side);
         Set<String> optionKeys = sideSettings.stream().map(Setting::key).collect(Collectors.toCollection(LinkedHashSet::new));
         Set<String> exact = values.keySet().stream().filter(optionKeys::contains).collect(Collectors.toSet());
@@ -54,7 +54,7 @@ public final class ConfigFileReader {
         Map<String, JsonElement> byOption = new LinkedHashMap<>();
         repair.repaired().forEach((written, key) -> byOption.put(key, values.get(written)));
         exact.forEach(key -> byOption.put(key, values.get(key)));
-        List<LoadReport.Problem> problems = new ArrayList<>(decoding);
+        List<LoadReport.Problem> problems = new ArrayList<>(parsing);
         problems.addAll(repair.problems());
         List<Found<?>> found = new ArrayList<>();
         for (Setting<?> setting : sideSettings) {
@@ -66,16 +66,22 @@ public final class ConfigFileReader {
         return new Outcome(Status.READ, found, new LoadReport(file, problems));
     }
 
-    private static Map<String, JsonElement> flatten(JsonObject root) {
+    private static Map<String, JsonElement> flatten(JsonObject root, List<LoadReport.Problem> problems) {
         Map<String, JsonElement> values = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
             if (entry.getValue().isJsonObject()) {
-                entry.getValue().getAsJsonObject().entrySet().forEach(inner -> values.put(inner.getKey(), inner.getValue()));
+                entry.getValue().getAsJsonObject().entrySet().forEach(inner -> keepFirst(values, inner, problems));
             } else {
-                values.put(entry.getKey(), entry.getValue());
+                keepFirst(values, entry, problems);
             }
         }
         return values;
+    }
+
+    private static void keepFirst(Map<String, JsonElement> values, Map.Entry<String, JsonElement> entry, List<LoadReport.Problem> problems) {
+        if (values.putIfAbsent(entry.getKey(), entry.getValue()) != null) {
+            FirstKeyTree.reportDuplicate(entry.getKey(), problems);
+        }
     }
 
     private static Outcome unreadable(Path file, String reason) {

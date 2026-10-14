@@ -6,7 +6,7 @@ import java.util.Set;
 
 public record LoadReport(Path file, List<Problem> problems) {
     private static final Set<Kind> COPIED_BEFORE_SAVE =
-        Set.of(Kind.UNKNOWN_KEY, Kind.AMBIGUOUS_KEY, Kind.WRONG_TYPE, Kind.READ_AS_WINDOWS_1252);
+        Set.of(Kind.UNKNOWN_KEY, Kind.AMBIGUOUS_KEY, Kind.WRONG_TYPE, Kind.READ_AS_WINDOWS_1252, Kind.DUPLICATE_KEY);
 
     public LoadReport {
         problems = List.copyOf(problems);
@@ -31,7 +31,9 @@ public record LoadReport(Path file, List<Problem> problems) {
         LEGACY_MOVED,
         READ_AS_WINDOWS_1252,
         READ_AS_UTF_16,
-        FOLDER_IN_PLACE
+        FOLDER_IN_PLACE,
+        DUPLICATE_KEY,
+        LOOSE_LIST_ENTRY
     }
 
     public record Problem(Kind kind, String key, String detail) {
@@ -50,6 +52,8 @@ public record LoadReport(Path file, List<Problem> problems) {
                 case READ_AS_WINDOWS_1252 -> "the file was not UTF-8, it was read as Windows-1252 and is saved as UTF-8";
                 case READ_AS_UTF_16 -> "the file was UTF-16, it is saved as UTF-8";
                 case FOLDER_IN_PLACE -> "a folder sits where the file should be, OasCore leaves it alone and uses the defaults";
+                case DUPLICATE_KEY -> key + " is written more than once, the first one is kept";
+                case LOOSE_LIST_ENTRY -> key + " holds " + detail + " without double quotes, read as written";
             };
         }
     }
