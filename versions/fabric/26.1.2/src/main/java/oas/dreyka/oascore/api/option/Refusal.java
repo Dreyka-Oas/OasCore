@@ -29,6 +29,7 @@ public record Refusal(Reason reason, List<String> arguments) {
         DUPLICATE,
         TOO_MANY,
         NOT_A_LIST,
-        BAD_ID
+        BAD_ID,
+        TOO_FAST
     }
 }

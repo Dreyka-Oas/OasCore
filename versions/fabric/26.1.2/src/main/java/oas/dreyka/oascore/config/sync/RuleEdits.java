@@ -2,10 +2,9 @@ package oas.dreyka.oascore.config.sync;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
@@ -23,7 +22,8 @@ public final class RuleEdits {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final int UNKNOWN_ECHO = 64;
     private static final String NOT_SAVED = ", not saved, the settings file could not be written";
-    private static final Set<String> REPORTED_LEFT_OUT = ConcurrentHashMap.newKeySet();
+    private static final ReportedOnce REPORTED_LEFT_OUT = new ReportedOnce();
+    private static final EditRate RATE = new EditRate(Util::getMillis);
 
     private RuleEdits() {
     }
@@ -45,13 +45,16 @@ public final class RuleEdits {
     }
 
     private static void reportLeftOut(ModSchema mod) {
-        if (REPORTED_LEFT_OUT.add(mod.modId() + "#" + mod.hashCode())) {
+        if (REPORTED_LEFT_OUT.firstTime(mod.modId() + "#" + mod.hashCode())) {
             LOGGER.warn("{} is left out of the rules screen, its settings do not fit in one packet", mod.modId());
         }
     }
 
     public static EditResultPayload handle(MinecraftServer server, ServerPlayer player, EditRulePayload edit,
                                            ConfigRegistry registry) {
+        if (!RATE.allows(player.getUUID())) {
+            return refusedTooFast(edit, registry);
+        }
         if (!EditPermission.canEdit(server, player)) {
             return refusedWithoutRights(edit, registry);
         }
@@ -81,10 +84,18 @@ public final class RuleEdits {
             .filter(found -> found.side() == Side.RULES);
     }
 
+    static EditResultPayload refusedTooFast(EditRulePayload edit, ConfigRegistry registry) {
+        return refused(edit, registry, Refusal.Reason.TOO_FAST);
+    }
+
     public static EditResultPayload refusedWithoutRights(EditRulePayload edit, ConfigRegistry registry) {
+        return refused(edit, registry, Refusal.Reason.NOT_ALLOWED);
+    }
+
+    private static EditResultPayload refused(EditRulePayload edit, ConfigRegistry registry, Refusal.Reason reason) {
         Optional<Setting<?>> setting = registry.find(edit.modId()).flatMap(settings -> settings.find(edit.key()));
         String current = rule(edit, registry).map(Setting::currentText).orElse("");
-        EditOutcome refused = EditOutcome.refused(current, Refusal.of(Refusal.Reason.NOT_ALLOWED));
+        EditOutcome refused = EditOutcome.refused(current, Refusal.of(reason));
         if (setting.isEmpty()) {
             String modId = SchemaBuilder.cut(edit.modId(), UNKNOWN_ECHO);
             return EditResultPayload.of(modId, SchemaBuilder.cut(edit.key(), UNKNOWN_ECHO), refused);

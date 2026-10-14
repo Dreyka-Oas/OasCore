@@ -1,0 +1,62 @@
+package oas.dreyka.oascore.config.sync;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.LongSupplier;
+
+final class EditRate {
+    static final int MOST_EDITS = 20;
+    static final long WINDOW_MILLIS = 1_000;
+
+    private final LongSupplier millis;
+    private final Map<UUID, Stamps> recent = new HashMap<>();
+
+    EditRate(LongSupplier millis) {
+        this.millis = millis;
+    }
+
+    synchronized boolean allows(UUID player) {
+        long now = millis.getAsLong();
+        forgetQuiet(now);
+        Stamps stamps = recent.computeIfAbsent(player, id -> new Stamps());
+        if (now - stamps.oldest() < WINDOW_MILLIS) {
+            return false;
+        }
+        stamps.add(now);
+        return true;
+    }
+
+    private void forgetQuiet(long now) {
+        Iterator<Stamps> players = recent.values().iterator();
+        while (players.hasNext()) {
+            if (now - players.next().newest() >= WINDOW_MILLIS) {
+                players.remove();
+            }
+        }
+    }
+
+    private static final class Stamps {
+        private final long[] times = new long[MOST_EDITS];
+        private int next;
+
+        Stamps() {
+            Arrays.fill(times, Long.MIN_VALUE / 2);
+        }
+
+        long oldest() {
+            return times[next];
+        }
+
+        long newest() {
+            return times[(next + MOST_EDITS - 1) % MOST_EDITS];
+        }
+
+        void add(long time) {
+            times[next] = time;
+            next = (next + 1) % MOST_EDITS;
+        }
+    }
+}
