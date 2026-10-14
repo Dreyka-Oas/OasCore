@@ -50,8 +50,18 @@ public final class ExplanationWriter {
         line.add("- `" + key + "`: " + sentence(description));
         line.add(type(option, texts));
         line.add(texts.oas("oascore.explain.default", option.defaultText()));
-        option.range().ifPresent(range -> line.add(texts.oas("oascore.explain.range", range.min(), range.max())));
+        option.range().ifPresent(range -> line.add(range(range, texts)));
         return line.toString();
+    }
+
+    private static String range(Option.Range range, Texts texts) {
+        if (range.min().isEmpty()) {
+            return texts.oas("oascore.explain.at_most", range.max());
+        }
+        if (range.max().isEmpty()) {
+            return texts.oas("oascore.explain.at_least", range.min());
+        }
+        return texts.oas("oascore.explain.range", range.min(), range.max());
     }
 
     private static String type(Option<?> option, Texts texts) {

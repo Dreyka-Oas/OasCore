@@ -43,7 +43,7 @@ public final class OptionGroup {
     }
 
     public DoubleOption decimal(String key, double defaultValue) {
-        return decimal(key, defaultValue, -Double.MAX_VALUE, Double.MAX_VALUE);
+        return decimal(key, defaultValue, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
     }
 
     public DoubleOption decimal(String key, double defaultValue, double min, double max) {

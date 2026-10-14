@@ -4,16 +4,19 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import java.math.BigDecimal;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import oas.dreyka.oascore.config.Slot;
 
 public final class DoubleOption extends Option<Double> {
+    private static final Pattern PLAIN_DECIMAL = Pattern.compile("[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");
+
     private final double min;
     private final double max;
 
     public DoubleOption(String key, double defaultValue, double min, double max, Slot<Double> slot) {
         super(key, defaultValue, slot);
-        if (!Double.isFinite(defaultValue) || !Double.isFinite(min) || !Double.isFinite(max) || min > max) {
-            throw new IllegalArgumentException(key + " needs a finite default and finite bounds, with the minimum below the maximum; call decimal(key, defaultValue) for no bounds");
+        if (!Double.isFinite(defaultValue) || Double.isNaN(min) || Double.isNaN(max) || min > max) {
+            throw new IllegalArgumentException(key + " needs a finite default and two bounds, with the minimum below the maximum; an infinite bound leaves that side open");
         }
         if (defaultValue < min || defaultValue > max) {
             throw new IllegalArgumentException(key + ": default " + defaultValue + " is outside " + min + " to " + max);
@@ -36,8 +39,8 @@ public final class DoubleOption extends Option<Double> {
 
     @Override
     public Optional<Range> range() {
-        boolean bounded = min != -Double.MAX_VALUE || max != Double.MAX_VALUE;
-        return bounded ? Optional.of(new Range(format(min), format(max))) : Optional.empty();
+        boolean bounded = !open(min) || !open(max);
+        return bounded ? Optional.of(new Range(side(min), side(max))) : Optional.empty();
     }
 
     @Override
@@ -48,12 +51,8 @@ public final class DoubleOption extends Option<Double> {
 
     @Override
     public Parsed<Double> parse(String text) {
-        double number;
-        try {
-            number = Double.parseDouble(text.strip().replace(',', '.'));
-        } catch (NumberFormatException e) {
-            number = Double.NaN;
-        }
+        String plain = text.strip().replace(',', '.');
+        double number = PLAIN_DECIMAL.matcher(plain).matches() ? Double.parseDouble(plain) : Double.NaN;
         return Double.isFinite(number) ? Parsed.accepted(number) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_NUMBER));
     }
 
@@ -64,8 +63,16 @@ public final class DoubleOption extends Option<Double> {
 
     @Override
     public Optional<Refusal> check(Double value) {
-        boolean outside = value < min || value > max;
-        return outside ? Optional.of(Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, format(min), format(max))) : Optional.empty();
+        if (value >= min && value <= max) {
+            return Optional.empty();
+        }
+        if (open(min)) {
+            return Optional.of(Refusal.of(Refusal.Reason.ABOVE_MAXIMUM, format(max)));
+        }
+        if (open(max)) {
+            return Optional.of(Refusal.of(Refusal.Reason.BELOW_MINIMUM, format(min)));
+        }
+        return Optional.of(Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, format(min), format(max)));
     }
 
     @Override
@@ -85,5 +92,13 @@ public final class DoubleOption extends Option<Double> {
         }
         double number = element.getAsDouble();
         return Double.isFinite(number) ? Optional.of(number) : Optional.empty();
+    }
+
+    private static boolean open(double bound) {
+        return Double.isInfinite(bound) || Math.abs(bound) == Double.MAX_VALUE;
+    }
+
+    private String side(double bound) {
+        return open(bound) ? "" : format(bound);
     }
 }

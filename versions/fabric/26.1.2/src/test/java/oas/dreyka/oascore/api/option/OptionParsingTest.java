@@ -76,10 +76,10 @@ class OptionParsingTest {
     @Test
     void jsonValuesOfTheWrongTypeAreLeftOut() {
         IntOption option = new IntOption("sleepDistance", 48, 8, 256, new Slot<>(48));
-        assertEquals(Optional.of(5), option.fromJson(new JsonPrimitive(5.0)));
+        assertEquals(Optional.empty(), option.fromJson(new JsonPrimitive(5.0)));
         assertEquals(Optional.empty(), option.fromJson(new JsonPrimitive(5.5)));
         assertEquals(Optional.empty(), option.fromJson(new JsonPrimitive("5")));
-        assertEquals(Optional.of(Integer.MAX_VALUE), option.fromJson(new JsonPrimitive(1e12)));
+        assertEquals(Optional.of(Integer.MAX_VALUE), option.fromJson(JsonParser.parseString("1000000000000")));
         assertEquals(Optional.empty(), new BoolOption("enabled", true, new Slot<>(true)).fromJson(new JsonPrimitive("yes")));
         assertEquals(Optional.empty(), option.fromJson(JsonParser.parseString("1e10000")));
         DoubleOption doubleOption = new DoubleOption("wakeChance", 0.25, 0, 1, new Slot<>(0.25));

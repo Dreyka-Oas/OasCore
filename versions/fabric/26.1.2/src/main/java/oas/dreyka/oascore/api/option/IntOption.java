@@ -2,14 +2,13 @@ package oas.dreyka.oascore.api.option;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Optional;
 import oas.dreyka.oascore.config.Slot;
 
 public final class IntOption extends Option<Integer> {
-    private static final BigDecimal LOWEST = BigDecimal.valueOf(Integer.MIN_VALUE);
-    private static final BigDecimal HIGHEST = BigDecimal.valueOf(Integer.MAX_VALUE);
+    private static final BigInteger LOWEST = BigInteger.valueOf(Integer.MIN_VALUE);
+    private static final BigInteger HIGHEST = BigInteger.valueOf(Integer.MAX_VALUE);
 
     private final int min;
     private final int max;
@@ -52,16 +51,14 @@ public final class IntOption extends Option<Integer> {
 
     @Override
     public Parsed<Integer> parse(String text) {
-        BigInteger number;
-        try {
-            number = new BigInteger(text.strip());
-        } catch (NumberFormatException e) {
+        Optional<BigInteger> number = wholeNumber(text);
+        if (number.isEmpty()) {
             return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
         }
-        if (number.bitLength() >= Integer.SIZE) {
+        if (number.get().bitLength() >= Integer.SIZE) {
             return Parsed.refused(outOfBounds());
         }
-        return Parsed.accepted(number.intValue());
+        return Parsed.accepted(number.get().intValue());
     }
 
     @Override
@@ -89,16 +86,15 @@ public final class IntOption extends Option<Integer> {
         if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
             return Optional.empty();
         }
-        BigDecimal number;
+        return wholeNumber(element.getAsString()).map(number -> number.max(LOWEST).min(HIGHEST).intValue());
+    }
+
+    private static Optional<BigInteger> wholeNumber(String text) {
         try {
-            number = element.getAsBigDecimal();
+            return Optional.of(new BigInteger(text.strip()));
         } catch (NumberFormatException e) {
             return Optional.empty();
         }
-        if (number.stripTrailingZeros().scale() > 0) {
-            return Optional.empty();
-        }
-        return Optional.of(number.max(LOWEST).min(HIGHEST).intValueExact());
     }
 
     private Refusal outOfBounds() {

@@ -49,4 +49,15 @@ class ExplanationWriterTest {
         assertTrue(lines.contains("- `names`: names. List of texts of 16 characters at most, 64 at most. Default: []."), lines.toString());
         assertTrue(lines.contains("- `chances`: chances. List of numbers between 0 and 1, 64 at most. Default: []."), lines.toString());
     }
+
+    @Test
+    void aDecimalBoundedOnOneSideNamesThatSideOnly() {
+        ModSettings settings = new ModSettings("demo");
+        OptionGroup general = TestOptions.wrap(settings).rules("general");
+        general.decimal("radius", 4, 0, Double.POSITIVE_INFINITY);
+        general.decimal("offset", 0, Double.NEGATIVE_INFINITY, 10);
+        List<String> lines = ExplanationWriter.render(settings, List.of(Side.RULES), "Demo", ENGLISH, LangFile.read("en_us")).lines().toList();
+        assertTrue(lines.contains("- `radius`: radius. Number. Default: 4. At least 0."), lines.toString());
+        assertTrue(lines.contains("- `offset`: offset. Number. Default: 0. At most 10."), lines.toString());
+    }
 }
