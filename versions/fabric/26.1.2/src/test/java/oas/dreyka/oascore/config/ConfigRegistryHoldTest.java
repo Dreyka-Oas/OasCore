@@ -1,11 +1,14 @@
 package oas.dreyka.oascore.config;
 
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
@@ -103,6 +106,20 @@ class ConfigRegistryHoldTest {
             nextStart.register("demo");
             assertEquals(70, restarted.sleepDistance.get());
         }
+    }
+
+    @Test
+    void windows1252FileIsCopiedBeforeSave() throws IOException {
+        Files.createDirectories(oasRoot.resolve("demo"));
+        ByteArrayOutputStream raw = new ByteArrayOutputStream();
+        raw.write("{\"limits\": {\"nameTag\": \"été".getBytes(StandardCharsets.UTF_8));
+        raw.write(0xFF);
+        raw.write("\"}}".getBytes(StandardCharsets.UTF_8));
+        byte[] original = raw.toByteArray();
+        Files.write(rulesPath(), original);
+        registry.register("demo");
+        assertFalse(Files.readString(rulesPath()).contains("été"));
+        assertArrayEquals(original, Files.readAllBytes(oasRoot.resolve("demo/backup/demo-20260928-100000-000.json")));
     }
 
     private List<Integer> listenToSleepDistance() {

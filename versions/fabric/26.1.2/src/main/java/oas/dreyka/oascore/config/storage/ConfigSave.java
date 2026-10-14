@@ -87,12 +87,12 @@ public final class ConfigSave {
 
     public boolean keepsWhatIsLeftOut(ConfigPaths paths, LoadReport report) {
         Path file = report.file();
-        if (!report.leavesEntriesOut()) {
+        if (!report.needsCopyBeforeSave()) {
             return true;
         }
         try {
             ConfigBackup.copyAside(file, paths.backups(), clock).ifPresent(copy ->
-                LOGGER.warn("OasCore copied {} to {} before leaving out what it could not use", file.getFileName(), copy));
+                LOGGER.warn("OasCore copied {} to {} before saving over it", file.getFileName(), copy));
             return true;
         } catch (IOException e) {
             LOGGER.error("OasCore could not back up {}", file, e);

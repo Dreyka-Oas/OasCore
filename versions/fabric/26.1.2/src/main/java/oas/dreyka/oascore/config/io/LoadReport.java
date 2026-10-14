@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Set;
 
 public record LoadReport(Path file, List<Problem> problems) {
-    private static final Set<Kind> LEFT_OUT = Set.of(Kind.UNKNOWN_KEY, Kind.AMBIGUOUS_KEY, Kind.WRONG_TYPE);
+    private static final Set<Kind> COPIED_BEFORE_SAVE =
+        Set.of(Kind.UNKNOWN_KEY, Kind.AMBIGUOUS_KEY, Kind.WRONG_TYPE, Kind.READ_AS_WINDOWS_1252);
 
     public LoadReport {
         problems = List.copyOf(problems);
@@ -15,8 +16,8 @@ public record LoadReport(Path file, List<Problem> problems) {
         return !problems.isEmpty();
     }
 
-    public boolean leavesEntriesOut() {
-        return problems.stream().anyMatch(problem -> LEFT_OUT.contains(problem.kind()));
+    public boolean needsCopyBeforeSave() {
+        return problems.stream().anyMatch(problem -> COPIED_BEFORE_SAVE.contains(problem.kind()));
     }
 
     public enum Kind {
