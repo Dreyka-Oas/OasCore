@@ -199,9 +199,10 @@ public final class ListOption<E> extends Option<List<E>> {
             return Optional.empty();
         }
         List<E> read = new ArrayList<>();
+        Set<E> seen = new HashSet<>();
         for (JsonElement item : element.getAsJsonArray()) {
             Parsed<E> entry = entries.read(item);
-            if (entry.isAccepted()) {
+            if (entry.isAccepted() && seen.add(entry.value())) {
                 read.add(entry.value());
             }
         }

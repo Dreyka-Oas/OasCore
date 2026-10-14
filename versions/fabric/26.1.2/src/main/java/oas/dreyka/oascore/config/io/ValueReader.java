@@ -9,6 +9,7 @@ import oas.dreyka.oascore.api.option.DoubleOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
+import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.api.option.TextOption;
 import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Found;
@@ -26,11 +27,15 @@ final class ValueReader {
         }
         T kept = value.get();
         boolean entriesDropped = element.isJsonArray() && kept instanceof List<?> list && list.size() < element.getAsJsonArray().size();
-        boolean refused = option.check(kept).isPresent();
-        if (refused) {
+        Optional<Refusal> refusal = option.check(kept);
+        if (refusal.isPresent()) {
             kept = option.clamp(kept);
         }
-        if (entriesDropped || refused) {
+        boolean badId = refusal.filter(refused -> refused.reason() == Refusal.Reason.BAD_ID).isPresent();
+        if (entriesDropped || badId) {
+            problems.add(new LoadReport.Problem(LoadReport.Kind.DROPPED_LIST_ENTRY, option.key(), option.format(kept)));
+        }
+        if (refusal.isPresent() && !badId) {
             problems.add(new LoadReport.Problem(LoadReport.Kind.OUT_OF_BOUNDS, option.key(), option.format(kept)));
         }
         return Optional.of(new Found<>(setting, kept));

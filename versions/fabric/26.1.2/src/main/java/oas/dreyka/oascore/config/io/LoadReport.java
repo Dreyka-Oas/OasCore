@@ -33,7 +33,8 @@ public record LoadReport(Path file, List<Problem> problems) {
         READ_AS_UTF_16,
         FOLDER_IN_PLACE,
         DUPLICATE_KEY,
-        LOOSE_LIST_ENTRY
+        LOOSE_LIST_ENTRY,
+        DROPPED_LIST_ENTRY
     }
 
     public record Problem(Kind kind, String key, String detail) {
@@ -54,6 +55,7 @@ public record LoadReport(Path file, List<Problem> problems) {
                 case FOLDER_IN_PLACE -> "a folder sits where the file should be, OasCore leaves it alone and uses the defaults";
                 case DUPLICATE_KEY -> key + " is written more than once, the first one is kept";
                 case LOOSE_LIST_ENTRY -> key + " holds " + detail + " without double quotes, read as written";
+                case DROPPED_LIST_ENTRY -> key + " had entries of the wrong form or written twice, kept " + detail;
             };
         }
     }

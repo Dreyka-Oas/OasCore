@@ -141,7 +141,7 @@ class ConfigFileReaderTest {
         Files.writeString(file, "{\"general\": {\"blocks\": [\"stone\", \"Bad Id\", \"create:gear\", \"stone\"]}}");
         Outcome outcome = ConfigFileReader.read(file, settings, Side.RULES);
         assertEquals(Map.of("blocks", List.of("minecraft:stone", "create:gear")), values(outcome));
-        assertEquals(List.of("OUT_OF_BOUNDS blocks [\"minecraft:stone\",\"create:gear\"]"), problems(outcome));
+        assertEquals(List.of("DROPPED_LIST_ENTRY blocks [\"minecraft:stone\",\"create:gear\"]"), problems(outcome));
     }
 
     @Test
@@ -154,7 +154,7 @@ class ConfigFileReaderTest {
         Files.writeString(file, "{\"general\": {\"blocks\": [\"stone\", 5, \"create:gear\"], \"levels\": [1, \"x\", 3]}}");
         Outcome outcome = ConfigFileReader.read(file, settings, Side.RULES);
         assertEquals(Map.of("blocks", List.of("minecraft:stone", "create:gear"), "levels", List.of(1, 3)), values(outcome));
-        assertEquals(List.of("OUT_OF_BOUNDS blocks [\"minecraft:stone\",\"create:gear\"]", "OUT_OF_BOUNDS levels [1,3]"),
+        assertEquals(List.of("DROPPED_LIST_ENTRY blocks [\"minecraft:stone\",\"create:gear\"]", "DROPPED_LIST_ENTRY levels [1,3]"),
             problems(outcome));
     }
 
