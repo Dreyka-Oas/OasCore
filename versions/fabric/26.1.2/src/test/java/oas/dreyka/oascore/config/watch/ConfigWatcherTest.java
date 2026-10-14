@@ -3,6 +3,7 @@ package oas.dreyka.oascore.config.watch;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.BlockingQueue;
@@ -30,6 +31,19 @@ class ConfigWatcherTest {
     }
 
     @Test
+    void watchResumesAfterDirectoryRecreated() throws Exception {
+        Path config = folder.resolve("config");
+        BlockingQueue<Path> changed = new LinkedBlockingQueue<>();
+        try (ConfigWatcher watcher = new ConfigWatcher(changed::add)) {
+            watcher.watch(config);
+            Files.delete(config);
+            recreate(config);
+            Files.writeString(config.resolve("demo.json"), "{\"edited\": true}");
+            assertEquals(config.resolve("demo.json"), changed.poll(5, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
     void aListenersErrorDoesNotStopTheWatcher() throws Exception {
         assertTheWatcherOutlives(new AssertionError("listener boom"));
     }
@@ -52,6 +66,21 @@ class ConfigWatcherTest {
             Files.writeString(folder.resolve("first.json"), "{}");
             Files.writeString(folder.resolve("second.json"), "{}");
             assertEquals(folder.resolve("second.json"), afterError.poll(5, TimeUnit.SECONDS));
+        }
+    }
+
+    private static void recreate(Path directory) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (true) {
+            try {
+                Files.createDirectory(directory);
+                return;
+            } catch (AccessDeniedException deletePending) {
+                if (System.nanoTime() > deadline) {
+                    throw deletePending;
+                }
+                Thread.sleep(10);
+            }
         }
     }
 }
