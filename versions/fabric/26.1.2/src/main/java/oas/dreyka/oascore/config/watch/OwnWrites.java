@@ -16,16 +16,21 @@ public final class OwnWrites {
 
     private final Map<Path, Written> written = new ConcurrentHashMap<>();
 
-    public void remember(Path file, String content) {
+    public synchronized void write(Path file, String content, Write write) throws IOException {
         byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
         written.put(key(file), new Written(bytes.length, hash(bytes)));
+        write.run();
     }
 
-    public void forget(Path file) {
+    public synchronized boolean takeHandEdit(Path file) {
+        if (isOwn(file)) {
+            return false;
+        }
         written.remove(key(file));
+        return true;
     }
 
-    public boolean isOwn(Path file) {
+    private boolean isOwn(Path file) {
         Written expected = written.get(key(file));
         if (expected == null) {
             return false;
@@ -53,6 +58,11 @@ public final class OwnWrites {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("this Java has no SHA-256", e);
         }
+    }
+
+    @FunctionalInterface
+    public interface Write {
+        void run() throws IOException;
     }
 
     private record Written(long size, String hash) {

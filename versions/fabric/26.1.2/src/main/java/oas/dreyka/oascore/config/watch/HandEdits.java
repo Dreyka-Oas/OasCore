@@ -47,10 +47,9 @@ public final class HandEdits implements AutoCloseable {
     public void onChange(Path file) {
         Path key = file.toAbsolutePath().normalize();
         Tracked target = tracked.get(key);
-        if (target == null || ownWrites.isOwn(key)) {
+        if (target == null || !ownWrites.takeHandEdit(key)) {
             return;
         }
-        ownWrites.forget(key);
         executorFor(target.side()).execute(target.reload());
     }
 

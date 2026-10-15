@@ -26,8 +26,7 @@ class HandEditsTest {
         AtomicInteger reloads = new AtomicInteger();
         Path file = folder.resolve("demo.json");
         handEdits.track(file, Side.RULES, reloads::incrementAndGet);
-        ownWrites.remember(file, "{}\n");
-        Files.writeString(file, "{}\n");
+        ownWrites.write(file, "{}\n", () -> Files.writeString(file, "{}\n"));
         handEdits.onChange(file);
         assertEquals(0, reloads.get());
         Files.writeString(file, "{\"general\": {}}\n");
@@ -36,6 +35,26 @@ class HandEditsTest {
         Files.writeString(file, "{}\n");
         handEdits.onChange(file);
         assertEquals(2, reloads.get());
+    }
+
+    @Test
+    void aChangeSeenWhileOurNextWriteIsUnderwayIsNotAHandEdit() throws Exception {
+        OwnWrites ownWrites = new OwnWrites();
+        HandEdits handEdits = new HandEdits(ownWrites);
+        AtomicInteger reloads = new AtomicInteger();
+        Path file = folder.resolve("demo.json");
+        handEdits.track(file, Side.RULES, reloads::incrementAndGet);
+        ownWrites.write(file, "{}\n", () -> Files.writeString(file, "{}\n"));
+        Thread watcher = new Thread(() -> handEdits.onChange(file));
+        ownWrites.write(file, "{\"general\": {}}\n", () -> {
+            watcher.start();
+            while (watcher.isAlive() && watcher.getState() != Thread.State.BLOCKED) {
+                Thread.onSpinWait();
+            }
+            Files.writeString(file, "{\"general\": {}}\n");
+        });
+        watcher.join();
+        assertEquals(0, reloads.get());
     }
 
     @Test

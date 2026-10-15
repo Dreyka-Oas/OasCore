@@ -74,8 +74,7 @@ public final class ConfigSave {
         }
         String content = ConfigFileWriter.render(settings, side);
         try {
-            ownWrites.remember(file, content);
-            ConfigFileWriter.writeIfChanged(file, content);
+            ownWrites.write(file, content, () -> ConfigFileWriter.writeIfChanged(file, content));
             unsaved.remove(file);
             return true;
         } catch (IOException e) {
