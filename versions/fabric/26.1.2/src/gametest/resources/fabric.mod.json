@@ -12,7 +12,8 @@
       "oas.dreyka.oascore.gametest.PopupKeysClientGameTest",
       "oas.dreyka.oascore.gametest.ConfigScreenClientGameTest",
       "oas.dreyka.oascore.gametest.EntryClientGameTest",
-      "oas.dreyka.oascore.gametest.ListFieldClientGameTest"
+      "oas.dreyka.oascore.gametest.ListFieldClientGameTest",
+      "oas.dreyka.oascore.gametest.FallbackIconClientGameTest"
     ]
   },
   "mixins": ["oascore-gametest.mixins.json"],

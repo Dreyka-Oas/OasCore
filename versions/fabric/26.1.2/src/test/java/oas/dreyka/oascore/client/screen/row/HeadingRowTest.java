@@ -28,6 +28,14 @@ class HeadingRowTest {
     }
 
     @Test
+    void aHeadingKeepsItsFullTitleButShowsNothingWiderThanItsRowBeforeTheFirstLayout() {
+        HeadingRow row = HeadingRow.mod("demo", Component.literal("Settings for sleeping players"), text -> text.length() * 6);
+
+        assertEquals("", row.title().shown());
+        assertEquals("Settings for sleeping players", row.title().full());
+    }
+
+    @Test
     void aCategoryHeadingLeavesMoreAirThanAnOptionRowAndAModHeadingMoreStill() {
         HeadingRow category = category(Side.RULES);
         HeadingRow mod = HeadingRow.mod("demo", Component.literal("Demo"), String::length);

@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.client.screen.column;
 
 import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,15 +15,21 @@ final class ModItem extends ColumnItem {
     private final String modId;
     private final String name;
     private final String count;
+    private final ToIntFunction<String> measure;
     private final Consumer<String> onMod;
     private ShortText label;
 
-    ModItem(String modId, String name, String count, Consumer<String> onMod) {
+    ModItem(String modId, String name, String count, ToIntFunction<String> measure, Consumer<String> onMod) {
         this.modId = modId;
         this.name = name;
         this.count = count;
+        this.measure = measure;
         this.onMod = onMod;
-        this.label = ShortText.whole(name + count);
+        this.label = fit();
+    }
+
+    ShortText label() {
+        return label;
     }
 
     @Override
@@ -38,11 +45,14 @@ final class ModItem extends ColumnItem {
     @Override
     public void setWidth(int width) {
         super.setWidth(width);
-        Font font = Minecraft.getInstance().font;
+        label = fit();
+    }
+
+    private ShortText fit() {
         int textWidth = getContentWidth() - ModIcons.SIZE - 4;
-        label = textWidth < LEAST_TEXT_WIDTH
+        return textWidth < LEAST_TEXT_WIDTH
             ? ShortText.hidden(name + count)
-            : ShortText.of(font, name, count, textWidth);
+            : ShortText.of(measure, name, count, textWidth);
     }
 
     @Override

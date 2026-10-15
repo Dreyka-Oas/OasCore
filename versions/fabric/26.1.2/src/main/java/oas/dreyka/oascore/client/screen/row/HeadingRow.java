@@ -27,8 +27,8 @@ public final class HeadingRow extends ListRow {
     private final Component subtitle;
     private final boolean modHeading;
     private final ToIntFunction<String> measure;
-    private ShortText shownTitle = ShortText.whole("");
-    private ShortText shownSubtitle = ShortText.whole("");
+    private ShortText shownTitle;
+    private ShortText shownSubtitle;
 
     private HeadingRow(String modId, String category, Component title, Component subtitle, boolean modHeading,
                        ToIntFunction<String> measure) {
@@ -38,6 +38,7 @@ public final class HeadingRow extends ListRow {
         this.subtitle = subtitle;
         this.modHeading = modHeading;
         this.measure = measure;
+        fit();
     }
 
     public static HeadingRow mod(String modId, Component name, ToIntFunction<String> measure) {
@@ -73,6 +74,10 @@ public final class HeadingRow extends ListRow {
     @Override
     public void setWidth(int width) {
         super.setWidth(width);
+        fit();
+    }
+
+    private void fit() {
         int titleWidth = modHeading ? getContentWidth() - ModIcons.SIZE - ICON_GAP : getContentWidth();
         shownTitle = ShortText.of(measure, title.getString(), "", titleWidth);
         shownSubtitle = ShortText.of(measure, subtitle.getString(), "", getContentWidth());

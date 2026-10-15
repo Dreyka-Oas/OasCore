@@ -2,6 +2,7 @@ package oas.dreyka.oascore.client.screen.column;
 
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
+import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,18 +19,24 @@ final class CategoryItem extends ColumnItem {
     private final String modId;
     private final String category;
     private final Component title;
+    private final ToIntFunction<String> measure;
     private final BiConsumer<String, String> onCategory;
     private final BiPredicate<String, String> inView;
     private ShortText label;
 
-    CategoryItem(String modId, String category, Component title, BiConsumer<String, String> onCategory,
-                 BiPredicate<String, String> inView) {
+    CategoryItem(String modId, String category, Component title, ToIntFunction<String> measure,
+                 BiConsumer<String, String> onCategory, BiPredicate<String, String> inView) {
         this.inView = inView;
         this.modId = modId;
         this.category = category;
         this.title = title;
+        this.measure = measure;
         this.onCategory = onCategory;
-        this.label = ShortText.whole(title.getString());
+        this.label = fit();
+    }
+
+    ShortText label() {
+        return label;
     }
 
     @Override
@@ -40,7 +47,11 @@ final class CategoryItem extends ColumnItem {
     @Override
     public void setWidth(int width) {
         super.setWidth(width);
-        label = ShortText.of(Minecraft.getInstance().font, title.getString(), getContentWidth() - INDENT);
+        label = fit();
+    }
+
+    private ShortText fit() {
+        return ShortText.of(measure, title.getString(), "", getContentWidth() - INDENT);
     }
 
     @Override

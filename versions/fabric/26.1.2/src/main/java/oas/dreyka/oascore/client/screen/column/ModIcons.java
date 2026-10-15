@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
 
 public final class ModIcons {
     public static final int SIZE = 16;
-    private static final Identifier FALLBACK = Identifier.fromNamespaceAndPath("oascore", "icon/oas");
+    static final Identifier FALLBACK = Identifier.fromNamespaceAndPath("oascore", "icon/unknown_mod");
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final Map<String, Optional<Identifier>> LOADED = new HashMap<>();
 

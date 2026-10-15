@@ -54,10 +54,10 @@ public final class ModColumn extends ObjectSelectionList<ColumnItem> {
     public void showMods(ScreenModel model, String selectedMod) {
         List<ColumnItem> items = new ArrayList<>();
         for (String modId : model.modIds()) {
-            items.add(new ModItem(modId, model.modName(modId), "", onMod));
+            items.add(new ModItem(modId, model.modName(modId), "", minecraft.font::width, onMod));
             if (modId.equals(selectedMod) && width >= WIDTH) {
                 categories(model, modId).forEach((category, title) ->
-                    items.add(new CategoryItem(modId, category, title, onCategory, inView)));
+                    items.add(new CategoryItem(modId, category, title, minecraft.font::width, onCategory, inView)));
             }
         }
         replaceEntries(items);
@@ -67,7 +67,7 @@ public final class ModColumn extends ObjectSelectionList<ColumnItem> {
     public void showMatches(ScreenModel model, Map<String, List<OptionSchema>> found) {
         replaceEntries(found.entrySet().stream()
             .<ColumnItem>map(entry -> new ModItem(entry.getKey(), model.modName(entry.getKey()),
-                " (" + entry.getValue().size() + ")", onMod))
+                " (" + entry.getValue().size() + ")", minecraft.font::width, onMod))
             .toList());
     }
 
