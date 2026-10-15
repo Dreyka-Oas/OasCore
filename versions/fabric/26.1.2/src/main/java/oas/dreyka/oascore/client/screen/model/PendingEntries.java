@@ -1,21 +1,24 @@
 package oas.dreyka.oascore.client.screen.model;
 
 import java.util.List;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 
 public final class PendingEntries {
-    private List<String> latest = List.of();
-    private int waiting;
+    private final NavigableMap<Long, List<String>> waiting = new TreeMap<>();
+    private long nextRequest;
 
     public List<String> shown(List<String> confirmed) {
-        return waiting > 0 ? latest : confirmed;
+        return waiting.isEmpty() ? confirmed : waiting.lastEntry().getValue();
     }
 
-    public void sent(String json) {
-        latest = ListEdit.entries(json);
-        waiting++;
+    public long sent(String json) {
+        long request = nextRequest++;
+        waiting.put(request, ListEdit.entries(json));
+        return request;
     }
 
-    public void answered() {
-        waiting = Math.max(waiting - 1, 0);
+    public void answered(long request) {
+        waiting.remove(request);
     }
 }

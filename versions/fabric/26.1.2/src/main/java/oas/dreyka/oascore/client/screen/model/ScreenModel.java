@@ -2,6 +2,7 @@ package oas.dreyka.oascore.client.screen.model;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -22,6 +23,7 @@ public final class ScreenModel {
 
     private final Map<String, ModSchema> rules = new LinkedHashMap<>();
     private final Map<String, ModSchema> display = new LinkedHashMap<>();
+    private final Map<String, PendingEntries> pending = new HashMap<>();
     private final SettingEditor rulesEditor;
     private final SettingEditor displayEditor;
     private State state;
@@ -84,6 +86,10 @@ public final class ScreenModel {
 
     public SettingEditor editorFor(OptionSchema option) {
         return option.display() ? displayEditor : rulesEditor;
+    }
+
+    public PendingEntries pending(String modId, String key) {
+        return pending.computeIfAbsent(modId + "/" + key, id -> new PendingEntries());
     }
 
     public void updateCurrent(String modId, OptionSchema option, String text) {

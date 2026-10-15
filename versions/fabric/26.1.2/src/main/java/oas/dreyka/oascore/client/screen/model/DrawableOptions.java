@@ -1,6 +1,8 @@
 package oas.dreyka.oascore.client.screen.model;
 
 import java.math.BigDecimal;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
@@ -10,19 +12,25 @@ import org.slf4j.LoggerFactory;
 final class DrawableOptions {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final int MAX_DECIMALS = 32;
+    private static final String FROM_SERVER = " from the server";
+    private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
 
     private DrawableOptions() {
     }
 
     static ModSchema keep(ModSchema mod) {
-        return new ModSchema(mod.modId(), mod.name(), drawn(mod).options().stream()
+        return new ModSchema(mod.modId(), mod.name(), drawn(mod, FROM_SERVER).options().stream()
             .map(DrawableOptions::asRule)
             .toList());
     }
 
     static ModSchema drawn(ModSchema mod) {
+        return drawn(mod, "");
+    }
+
+    private static ModSchema drawn(ModSchema mod, String origin) {
         return new ModSchema(mod.modId(), mod.name(), mod.options().stream()
-            .filter(option -> kept(mod.modId(), option))
+            .filter(option -> kept(mod.modId(), option, origin))
             .toList());
     }
 
@@ -32,12 +40,14 @@ final class DrawableOptions {
             option.maxLength(), option.choices(), option.choiceNames(), option.listFlavour(), option.idKind(), option.maxEntries());
     }
 
-    private static boolean kept(String modId, OptionSchema option) {
+    private static boolean kept(String modId, OptionSchema option, String origin) {
         if (drawable(option)) {
             return true;
         }
-        LOGGER.warn("{} option {} from the server is left out of the settings screen, the screen cannot draw it",
-            modId, option.key());
+        if (REPORTED.add(modId + "/" + option.key())) {
+            LOGGER.warn("{} option {}{} is left out of the settings screen, the screen cannot draw it",
+                modId, option.key(), origin);
+        }
         return false;
     }
 

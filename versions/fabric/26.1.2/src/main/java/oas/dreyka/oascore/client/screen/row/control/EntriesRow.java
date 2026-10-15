@@ -23,7 +23,6 @@ public final class EntriesRow extends OptionRow {
 
     private final ListEdit edit;
     private final ChoiceButton button;
-    private final PendingEntries pending = new PendingEntries();
     private List<String> entries = List.of();
     private Optional<EntriesPopup> panel = Optional.empty();
 
@@ -45,15 +44,20 @@ public final class EntriesRow extends OptionRow {
 
     private EntriesPopup panel() {
         IdSuggestions ids = edit.idKind().map(kind -> IdSuggestions.of(IdLookup.game(), kind)).orElseGet(IdSuggestions::none);
-        EntriesPopup opened = new EntriesPopup(modId, key(), button, host.getFont(), edit, () -> pending.shown(entries),
+        EntriesPopup opened = new EntriesPopup(modId, key(), button, host.getFont(), edit, () -> pending().shown(entries),
             this::send, ids);
         panel = Optional.of(opened);
         return opened;
     }
 
     private void send(String json) {
-        pending.sent(json);
-        submit(json);
+        PendingEntries pending = pending();
+        long request = pending.sent(json);
+        submit(json, () -> pending.answered(request));
+    }
+
+    private PendingEntries pending() {
+        return host.model().pending(modId, key());
     }
 
     @Override
@@ -83,13 +87,12 @@ public final class EntriesRow extends OptionRow {
     }
 
     private void show(String text) {
-        pending.answered();
         entries = ListEdit.entries(text);
         showSummary();
     }
 
     private void showSummary() {
-        List<String> shown = pending.shown(entries);
+        List<String> shown = pending().shown(entries);
         button.setMessage(shown.isEmpty() ? ScreenTexts.listSummary(shown)
             : Component.literal(ListEdit.summary(shown, button.getWidth() - TEXT_ROOM, host.getFont()::width)));
     }

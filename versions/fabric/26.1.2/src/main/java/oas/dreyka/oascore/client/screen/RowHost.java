@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.screen;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
+import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 
 public interface RowHost {
@@ -15,4 +16,6 @@ public interface RowHost {
     void clearRefusal();
 
     void openPopup(Popup popup);
+
+    OptionRow liveRow(OptionRow sent);
 }

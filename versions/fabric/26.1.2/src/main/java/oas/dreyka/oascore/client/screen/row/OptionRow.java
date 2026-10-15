@@ -139,9 +139,17 @@ public abstract class OptionRow extends ListRow {
     }
 
     protected void submit(String text) {
+        submit(text, () -> { });
+    }
+
+    protected void submit(String text, Runnable settled) {
         try {
-            host.model().editorFor(option).submit(modId, option.key(), text, this::receive);
+            host.model().editorFor(option).submit(modId, option.key(), text, outcome -> {
+                settled.run();
+                host.liveRow(this).receive(outcome);
+            });
         } catch (IllegalStateException notConnected) {
+            settled.run();
             showRefused(option.currentText(), Optional.empty());
             host.showRefusal(ScreenTexts.notSent(host.model().modName(modId), ScreenTexts.optionName(modId, option)));
         }

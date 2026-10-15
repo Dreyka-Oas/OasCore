@@ -16,10 +16,10 @@ class PendingEntriesTest {
     @Test
     void aSecondEditBuildsOnTheFirstBeforeTheServerAnswers() {
         PendingEntries pending = new PendingEntries();
-        pending.sent("[\"minecraft:zombie\",\"minecraft:husk\"]");
+        long first = pending.sent("[\"minecraft:zombie\",\"minecraft:husk\"]");
         pending.sent("[\"minecraft:zombie\",\"minecraft:husk\",\"minecraft:pig\"]");
 
-        pending.answered();
+        pending.answered(first);
 
         assertEquals(List.of("minecraft:zombie", "minecraft:husk", "minecraft:pig"), pending.shown(CONFIRMED));
     }
@@ -27,12 +27,24 @@ class PendingEntriesTest {
     @Test
     void onceEveryEditIsAnsweredTheConfirmedListShowsAgain() {
         PendingEntries pending = new PendingEntries();
-        pending.sent("[\"minecraft:zombie\",\"minecraft:husk\"]");
-        pending.sent("[\"minecraft:zombie\"]");
+        long first = pending.sent("[\"minecraft:zombie\",\"minecraft:husk\"]");
+        long second = pending.sent("[\"minecraft:zombie\"]");
 
-        pending.answered();
-        pending.answered();
+        pending.answered(first);
+        pending.answered(second);
 
         assertEquals(CONFIRMED, pending.shown(CONFIRMED));
+    }
+
+    @Test
+    void anAnswerHeardTwiceLeavesTheLaterEditWaiting() {
+        PendingEntries pending = new PendingEntries();
+        long first = pending.sent("[\"minecraft:zombie\",\"minecraft:husk\"]");
+        pending.sent("[\"minecraft:zombie\",\"minecraft:husk\",\"minecraft:pig\"]");
+
+        pending.answered(first);
+        pending.answered(first);
+
+        assertEquals(List.of("minecraft:zombie", "minecraft:husk", "minecraft:pig"), pending.shown(CONFIRMED));
     }
 }

@@ -141,6 +141,11 @@ public final class ConfigScreen extends Screen implements RowHost, SchemaReceive
     }
 
     @Override
+    public OptionRow liveRow(OptionRow sent) {
+        return list.row(sent.modId(), sent.key()).orElse(sent);
+    }
+
+    @Override
     public void acceptServerRules(RulesSchemaPayload payload) {
         model.acceptServer(payload);
         refresh(list.scrollAmount());
