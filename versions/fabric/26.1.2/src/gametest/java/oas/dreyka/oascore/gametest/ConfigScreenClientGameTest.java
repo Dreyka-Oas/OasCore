@@ -177,7 +177,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> screen.resize(screen.width, screen.height));
         context.waitTick();
         context.runOnClient(client -> {
-            ScreenSteps.check(screen.showsPopup(), "the popup kept open across a rebuild of the rows");
+            ScreenSteps.check(screen.overlay().showsPopup(), "the popup kept open across a rebuild of the rows");
             ScreenSteps.check(ScreenSteps.list(screen).scrollAmount() == scroll, "the scroll kept across a rebuild");
         });
         context.takeScreenshot("oascore-popup-rebuilt-" + language);

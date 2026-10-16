@@ -29,18 +29,18 @@ class ChoicePopupTest {
 
     @Test
     void thePopupOpensBelowWhenThereIsRoom() {
-        assertEquals(70, ChoicePopup.top(50, 70, 42, 240));
+        assertEquals(70, ChoiceWindow.top(50, 70, 42, 240));
     }
 
     @Test
     void thePopupOpensAboveNearTheBottom() {
-        assertEquals(158, ChoicePopup.top(200, 220, 42, 240));
+        assertEquals(158, ChoiceWindow.top(200, 220, 42, 240));
     }
 
     @Test
     void aLongPopupStaysInsideTheScreen() {
-        assertEquals(0, ChoicePopup.top(100, 120, 200, 240));
-        assertEquals(0, ChoicePopup.top(100, 120, 300, 240));
+        assertEquals(0, ChoiceWindow.top(100, 120, 200, 240));
+        assertEquals(0, ChoiceWindow.top(100, 120, 300, 240));
     }
 
     @Test
@@ -53,7 +53,7 @@ class ChoicePopupTest {
         popup.fit(SCREEN_HEIGHT);
 
         popup.drawnRows().forEach(index -> assertTrue(popup.rowTop(index) >= 0
-            && popup.rowTop(index) + ChoicePopup.ITEM_HEIGHT <= 180, "row " + index + " at " + popup.rowTop(index)));
+            && popup.rowTop(index) + ChoiceWindow.ITEM_HEIGHT <= 180, "row " + index + " at " + popup.rowTop(index)));
         assertTrue(popup.drawnRows().count() > 1);
     }
 
@@ -129,6 +129,6 @@ class ChoicePopupTest {
 
     private static void assertRowsInsideTheScreen(ChoicePopup popup) {
         popup.drawnRows().forEach(index -> assertTrue(popup.rowTop(index) >= 0
-            && popup.rowTop(index) + ChoicePopup.ITEM_HEIGHT <= SCREEN_HEIGHT, "row " + index + " at " + popup.rowTop(index)));
+            && popup.rowTop(index) + ChoiceWindow.ITEM_HEIGHT <= SCREEN_HEIGHT, "row " + index + " at " + popup.rowTop(index)));
     }
 }

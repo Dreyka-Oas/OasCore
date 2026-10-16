@@ -103,19 +103,19 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
         TestScreens.clickAt(context, new Vector2i(line.right() - 7, line.top() + line.height() / 2));
         ScreenSteps.await(context, removed + " removed from " + key, client ->
             value.get().size() == before - 1 && !value.get().contains(removed));
-        ScreenSteps.check(context.computeOnClient(client -> screen.showsPopup()),
+        ScreenSteps.check(context.computeOnClient(client -> screen.overlay().showsPopup()),
             "the panel of " + key + " still open after a removal");
         context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
     }
 
     private static EntriesPopup open(ClientGameTestContext context, ConfigScreen screen, OptionRow row) {
         TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(row.children().getFirst())));
-        ScreenSteps.await(context, "the panel of " + row.key() + " open", client -> screen.showsPopup());
+        ScreenSteps.await(context, "the panel of " + row.key() + " open", client -> screen.overlay().showsPopup());
         return current(context, screen);
     }
 
     private static EntriesPopup current(ClientGameTestContext context, ConfigScreen screen) {
-        return context.computeOnClient(client -> (EntriesPopup) screen.popup().orElseThrow());
+        return context.computeOnClient(client -> (EntriesPopup) screen.overlay().popup().orElseThrow());
     }
 
     private static void edit(ClientGameTestContext context, TestSingleplayerContext world, String key, String text, Side side) {

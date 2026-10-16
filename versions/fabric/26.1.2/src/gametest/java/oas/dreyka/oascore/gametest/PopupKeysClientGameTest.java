@@ -44,7 +44,7 @@ public final class PopupKeysClientGameTest implements FabricClientGameTest {
         }));
         ScreenSteps.focus(context, screen, row, row.children().getFirst());
         context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
-        ScreenSteps.await(context, "the sendMode choices open", client -> screen.showsPopup());
+        ScreenSteps.await(context, "the sendMode choices open", client -> screen.overlay().showsPopup());
         context.getInput().pressKey(GLFW.GLFW_KEY_DOWN);
         context.waitTicks(5);
         context.runOnClient(client -> screen.resize(screen.width, screen.height));
@@ -59,14 +59,14 @@ public final class PopupKeysClientGameTest implements FabricClientGameTest {
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         OptionRow mobs = ScreenSteps.readyRow(context, screen, "calmMobs");
         TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(mobs.children().getFirst())));
-        ScreenSteps.await(context, "the calmMobs panel open", client -> screen.showsPopup());
+        ScreenSteps.await(context, "the calmMobs panel open", client -> screen.overlay().showsPopup());
         context.getInput().pressKey(GLFW.GLFW_KEY_TAB);
         context.waitTicks(5);
         context.takeScreenshot("oascore-list-tab-kept");
-        boolean openAfterTab = context.computeOnClient(client -> screen.showsPopup());
+        boolean openAfterTab = context.computeOnClient(client -> screen.overlay().showsPopup());
         context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
         context.waitTick();
-        return openAfterTab && context.computeOnClient(client -> !screen.showsPopup() && client.screen == screen);
+        return openAfterTab && context.computeOnClient(client -> !screen.overlay().showsPopup() && client.screen == screen);
     }
 
     private static void useSendMode(TestSingleplayerContext world, SendMode mode) {

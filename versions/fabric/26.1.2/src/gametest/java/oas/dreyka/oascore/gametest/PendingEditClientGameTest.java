@@ -33,7 +33,7 @@ public final class PendingEditClientGameTest implements FabricClientGameTest {
             ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
             OptionRow row = ScreenSteps.readyRow(context, screen, KEY);
             TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(row.children().getFirst())));
-            ScreenSteps.await(context, "the " + KEY + " panel open", client -> screen.showsPopup());
+            ScreenSteps.await(context, "the " + KEY + " panel open", client -> screen.overlay().showsPopup());
             context.runOnClient(client -> {
                 removeLine(screen, 1);
                 screen.resize(screen.width, screen.height);
@@ -53,7 +53,7 @@ public final class PendingEditClientGameTest implements FabricClientGameTest {
     }
 
     private static void removeLine(ConfigScreen screen, int line) {
-        ScreenRectangle cross = ((EntriesPopup) screen.popup().orElseThrow()).line(line);
+        ScreenRectangle cross = ((EntriesPopup) screen.overlay().popup().orElseThrow()).line(line);
         screen.mouseClicked(new MouseButtonEvent(cross.right() - CROSS_INSET, cross.top() + cross.height() / 2.0,
             new MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_LEFT, 0)), false);
     }

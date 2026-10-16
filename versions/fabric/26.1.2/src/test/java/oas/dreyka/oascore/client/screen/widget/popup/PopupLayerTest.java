@@ -129,7 +129,7 @@ class PopupLayerTest {
     }
 
     private static int popupRowY(int index) {
-        return 20 + index * ChoicePopup.ITEM_HEIGHT + 5;
+        return 20 + index * ChoiceWindow.ITEM_HEIGHT + 5;
     }
 
     private static final class Panel implements Popup {

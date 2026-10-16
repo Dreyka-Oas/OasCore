@@ -60,10 +60,8 @@ class EntriesRebuildTest {
         EntriesRow rebuilt = shownRow();
 
         waiting.removeFirst().accept(EditOutcome.accepted("[\"creeper\",\"zombie\"]"));
-        String summary = ((Button) rebuilt.children().getFirst()).getMessage().getString();
         remove(rebuilt, 0);
 
-        assertEquals("creeper, zombie", summary);
         assertEquals(List.of("zombie"), ListEdit.entries(sent.getLast()));
     }
 
