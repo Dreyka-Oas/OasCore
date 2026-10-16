@@ -16,7 +16,6 @@
   "oascore.boot.log.header": "OasCore a arrêté le jeu avant son chargement : des mods ont besoin de quelque chose qui manque ou qui est trop ancien.",
   "oascore.boot.log.link": "Téléchargement : %s",
   "oascore.boot.log.footer": "Installe ce qui est listé plus haut, puis relance le serveur.",
-  "oascore.boot.log.footer.client": "Installe ce qui est listé plus haut, puis relance le jeu.",
   "oascore.explain.title": "Réglages de %s",
   "oascore.explain.intro": "Ce dossier contient les réglages de %s. Le jeu lit ces fichiers au démarrage, puis à chaque modification. Une valeur inutilisable est corrigée et notée dans le journal.",
   "oascore.explain.category": "%s, dans %s",

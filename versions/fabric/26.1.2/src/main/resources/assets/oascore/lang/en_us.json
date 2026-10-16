@@ -16,7 +16,6 @@
   "oascore.boot.log.header": "OasCore stopped the game before it loaded: some mods need something that is missing or too old.",
   "oascore.boot.log.link": "Download: %s",
   "oascore.boot.log.footer": "Install what is listed above, then start the server again.",
-  "oascore.boot.log.footer.client": "Install what is listed above, then start the game again.",
   "oascore.explain.title": "%s settings",
   "oascore.explain.intro": "This folder holds the settings of %s. The game reads these files when it starts and again whenever one of them changes. A value it cannot use is fixed and noted in the log.",
   "oascore.explain.category": "%s, in %s",

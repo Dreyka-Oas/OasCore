@@ -16,10 +16,12 @@ public final class LaunchReportLog {
     }
 
     public static void write(InstallReport report, Logger logger, EnvType environment) {
-        lines(report, BootText.english(), environment).forEach(logger::error);
+        if (environment == EnvType.SERVER) {
+            lines(report, BootText.english()).forEach(logger::error);
+        }
     }
 
-    public static List<String> lines(InstallReport report, BootText text, EnvType environment) {
+    public static List<String> lines(InstallReport report, BootText text) {
         List<String> lines = new ArrayList<>();
         lines.add(text.template(BootKeys.LOG_HEADER));
         for (InstallProblem problem : report.problems()) {
@@ -27,7 +29,7 @@ public final class LaunchReportLog {
             problem.violations().forEach(violation ->
                 lines.add("  " + text.format(BootKeys.VIOLATION, violation.requesterName(), violation.constraint())));
         }
-        lines.add(text.template(environment == EnvType.SERVER ? BootKeys.LOG_FOOTER : BootKeys.LOG_FOOTER_CLIENT));
+        lines.add(text.template(BootKeys.LOG_FOOTER));
         return lines;
     }
 
