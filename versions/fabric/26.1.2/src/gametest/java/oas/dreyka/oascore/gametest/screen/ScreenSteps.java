@@ -38,7 +38,11 @@ public final class ScreenSteps {
     }
 
     public static OptionRow readyRow(ClientGameTestContext context, ConfigScreen screen, String key) {
-        return reveal(context, screen, key, row -> list(screen).scrollTo(row));
+        return reveal(context, screen, key, row -> {
+            if (!list(screen).showsWhole(row)) {
+                list(screen).scrollTo(row);
+            }
+        });
     }
 
     public static OptionRow scrollToRow(ClientGameTestContext context, ConfigScreen screen, String key, String category) {
@@ -87,13 +91,13 @@ public final class ScreenSteps {
         context.runOnClient(client -> box.setValue(""));
         context.getInput().typeChars(text);
         context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
-        await(context, "the server refuses " + text + " for " + key, client -> screen.showsRefusal());
+        await(context, "the server refuses " + text + " for " + key, client -> screen.overlay().showsRefusal());
         context.runOnClient(client -> {
             check(box.isRefused(), "the box of " + key + " marked refused");
             Component reason = Component.translatable("oascore.refusal.out_of_bounds", "8", "256");
             Component name = Component.translatable(DemoOptions.MOD_ID + ".config." + key);
             String line = Component.translatable("oascore.refusal.line", "OasCore Demo", name, reason).getString();
-            check(screen.statusText().equals(line), "the status line to read " + line + ", not " + screen.statusText());
+            check(screen.overlay().statusText().equals(line), "the status line to read " + line + ", not " + screen.overlay().statusText());
         });
     }
 
