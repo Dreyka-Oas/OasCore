@@ -18,8 +18,18 @@ public final class OwnWrites {
 
     public synchronized void write(Path file, String content, Write write) throws IOException {
         byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
-        written.put(key(file), new Written(bytes.length, hash(bytes)));
-        write.run();
+        Path key = key(file);
+        Written former = written.put(key, new Written(bytes.length, hash(bytes)));
+        try {
+            write.run();
+        } catch (IOException | RuntimeException e) {
+            if (former == null) {
+                written.remove(key);
+            } else {
+                written.put(key, former);
+            }
+            throw e;
+        }
     }
 
     public synchronized boolean takeHandEdit(Path file) {
