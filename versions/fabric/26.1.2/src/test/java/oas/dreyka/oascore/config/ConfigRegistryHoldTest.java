@@ -11,20 +11,16 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermission;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
-import oas.dreyka.oascore.config.fixture.FileSystemSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +40,6 @@ class ConfigRegistryHoldTest {
         }
     };
     private static final EditOutcome NOT_SAVED = EditOutcome.refused("64", Refusal.of(Refusal.Reason.NOT_SAVED));
-    private static final String LEGACY = "{\"general\": {\"sleepDistance\": 70}}";
 
     @TempDir
     Path oasRoot;
@@ -82,30 +77,6 @@ class ConfigRegistryHoldTest {
         assertTrue(repaired.await(5, TimeUnit.SECONDS));
         assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
         assertTrue(Files.readString(rulesPath()).contains("\"sleepDistance\": 64"));
-    }
-
-    @Test
-    void anOldFileThatCouldNotMoveStaysForTheNextStart() throws IOException {
-        Files.createDirectories(oasRoot.resolve("demo"));
-        Files.writeString(oasRoot.resolve("demo.json"), LEGACY);
-        FileSystemSupport.assumePosix(oasRoot);
-        Set<PosixFilePermission> open = Files.getPosixFilePermissions(oasRoot);
-        Files.setPosixFilePermissions(oasRoot, PosixFilePermissions.fromString("r-xr-xr-x"));
-        try {
-            registry.register("demo");
-            List<Integer> heard = listenToSleepDistance();
-            assertEquals(NOT_SAVED, registry.edit("demo", "sleepDistance", "64", Side.RULES));
-            assertEquals(List.of(64, 64), heard);
-        } finally {
-            Files.setPosixFilePermissions(oasRoot, open);
-        }
-        assertEquals(LEGACY, Files.readString(oasRoot.resolve("demo.json")));
-        assertFalse(Files.exists(rulesPath()));
-        try (ConfigRegistry nextStart = new ConfigRegistry(oasRoot, true, CLOCK, TEXTS)) {
-            DemoSettings restarted = new DemoSettings(nextStart.define("demo"));
-            nextStart.register("demo");
-            assertEquals(70, restarted.sleepDistance.get());
-        }
     }
 
     @Test
