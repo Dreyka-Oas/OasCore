@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.boot.report;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.loader.api.Version;
@@ -25,6 +26,12 @@ public record InstallProblem(
     }
 
     public record Minimum(Version version, boolean exclusive) {
+        private static final Comparator<Minimum> ORDER = Comparator
+            .comparing(Minimum::version)
+            .thenComparing(Minimum::exclusive)
+            .thenComparing(minimum -> minimum.version().getFriendlyString().length())
+            .thenComparing(minimum -> minimum.version().getFriendlyString());
+
         public static Optional<Minimum> highest(List<Requirement> group) {
             return group.stream().map(Requirement::simpleMinimum).flatMap(Optional::stream).reduce(Minimum::higher);
         }
@@ -35,11 +42,7 @@ public record InstallProblem(
         }
 
         public Minimum higher(Minimum other) {
-            int comparison = version.compareTo(other.version);
-            if (comparison != 0) {
-                return comparison > 0 ? this : other;
-            }
-            return exclusive ? this : other;
+            return ORDER.compare(this, other) >= 0 ? this : other;
         }
     }
 }
