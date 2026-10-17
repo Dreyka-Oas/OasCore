@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "oas.dreyka.oascore.gametest.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["AbstractWidgetAccessor", "ChatComponentAccessor", "ConfirmLinkScreenAccessor", "WidgetTooltipHolderAccessor"],
+  "client": ["AbstractWidgetAccessor", "ChatComponentAccessor", "ConfirmLinkScreenAccessor", "WidgetTooltipHolderAccessor", "LeaveRaceMixin"],
   "injectors": { "defaultRequire": 1 }
 }

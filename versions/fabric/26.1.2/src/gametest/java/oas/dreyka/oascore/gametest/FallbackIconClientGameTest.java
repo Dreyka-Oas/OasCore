@@ -2,7 +2,7 @@ package oas.dreyka.oascore.gametest;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import oas.dreyka.oascore.gametest.world.OpenWorld;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
@@ -19,8 +19,8 @@ public final class FallbackIconClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
-        try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            world.getClientLevel().waitForChunksRender();
+        try (OpenWorld world = OpenWorld.create(context)) {
+            world.get().getClientLevel().waitForChunksRender();
             TestScreens.useLanguage(context, "en_us");
             capture(context, "wide");
             context.getInput().resizeWindow(640, 480);

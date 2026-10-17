@@ -3,6 +3,7 @@ package oas.dreyka.oascore.gametest;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import oas.dreyka.oascore.gametest.world.OpenWorld;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
@@ -22,7 +23,8 @@ public final class PopupKeysClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
-        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+        try (OpenWorld open = OpenWorld.create(context)) {
+            TestSingleplayerContext world = open.get();
             world.getClientLevel().waitForChunksRender();
             TestScreens.useLanguage(context, "fr_fr");
             useSendMode(world, SendMode.GROUPED);

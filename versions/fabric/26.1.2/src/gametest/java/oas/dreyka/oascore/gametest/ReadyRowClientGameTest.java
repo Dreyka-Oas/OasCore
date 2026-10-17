@@ -2,7 +2,7 @@ package oas.dreyka.oascore.gametest;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import oas.dreyka.oascore.gametest.world.OpenWorld;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.OptionList;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
@@ -17,8 +17,8 @@ public final class ReadyRowClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
-        try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            world.getClientLevel().waitForChunksRender();
+        try (OpenWorld world = OpenWorld.create(context)) {
+            world.get().getClientLevel().waitForChunksRender();
             ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
             Place before;
             Place after;

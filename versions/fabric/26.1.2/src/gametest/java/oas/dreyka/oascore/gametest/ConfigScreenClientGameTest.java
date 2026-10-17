@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import oas.dreyka.oascore.gametest.world.OpenWorld;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.CommonComponents;
@@ -35,7 +36,8 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
-        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+        try (OpenWorld open = OpenWorld.create(context)) {
+            TestSingleplayerContext world = open.get();
             world.getClientLevel().waitForChunksRender();
             displayHandEditsWaitForTheClientTick(context);
             for (String language : LANGUAGES) {

@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import oas.dreyka.oascore.gametest.world.OpenWorld;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
@@ -26,7 +27,8 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
-        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+        try (OpenWorld open = OpenWorld.create(context)) {
+            TestSingleplayerContext world = open.get();
             world.getClientLevel().waitForChunksRender();
             for (String language : LANGUAGES) {
                 TestScreens.useLanguage(context, language);
