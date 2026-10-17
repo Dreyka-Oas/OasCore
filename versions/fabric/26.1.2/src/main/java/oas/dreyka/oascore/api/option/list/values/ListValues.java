@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.api.option;
+package oas.dreyka.oascore.api.option.list.values;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -9,31 +9,35 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option.Parsed;
+import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.api.option.list.ListEntries;
 
-final class ListValues<E> {
+public final class ListValues<E> {
     private final ListEntries<E> entries;
     private final int maxEntries;
+    private final int longestSendable;
 
-    ListValues(String key, ListEntries<E> entries, int maxEntries) {
+    public ListValues(String key, ListEntries<E> entries, int maxEntries, int longestSendable) {
         if (maxEntries < 1 || maxEntries > ListOption.MOST_ENTRIES) {
             throw new IllegalArgumentException(key + ": " + maxEntries + " entries at most is outside 1 to " + ListOption.MOST_ENTRIES);
         }
         this.entries = entries;
         this.maxEntries = maxEntries;
+        this.longestSendable = longestSendable;
     }
 
-    static List<String> normalised(ListEntries<String> entries, List<String> texts) {
+    public static List<String> normalised(ListEntries<String> entries, List<String> texts) {
         return texts.stream().map(entries::normalise).toList();
     }
 
-    Optional<Refusal> checkEntry(String text) {
+    public Optional<Refusal> checkEntry(String text) {
         Parsed<E> parsed = entries.readTyped(text);
         return parsed.isAccepted() ? entries.check(parsed.value()) : Optional.of(parsed.refusal());
     }
 
-    Parsed<List<E>> parse(String text) {
+    public Parsed<List<E>> parse(String text) {
         JsonElement element;
         try {
             element = JsonParser.parseString(text);
@@ -54,7 +58,7 @@ final class ListValues<E> {
         return Parsed.accepted(List.copyOf(read));
     }
 
-    Optional<Refusal> check(List<E> value) {
+    public Optional<Refusal> check(List<E> value) {
         if (value.size() > maxEntries) {
             return Optional.of(Refusal.of(Refusal.Reason.TOO_MANY, String.valueOf(maxEntries)));
         }
@@ -68,11 +72,11 @@ final class ListValues<E> {
                 return Optional.of(Refusal.of(Refusal.Reason.DUPLICATE, entries.text(entry)));
             }
         }
-        boolean tooLong = toJson(value).toString().length() > TextOption.LONGEST_SENDABLE;
-        return tooLong ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(TextOption.LONGEST_SENDABLE))) : Optional.empty();
+        boolean tooLong = toJson(value).toString().length() > longestSendable;
+        return tooLong ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(longestSendable))) : Optional.empty();
     }
 
-    List<E> clamp(List<E> value) {
+    public List<E> clamp(List<E> value) {
         List<E> kept = new ArrayList<>();
         int length = "[]".length();
         for (E entry : value) {
@@ -80,7 +84,7 @@ final class ListValues<E> {
                 break;
             }
             int added = entries.write(entry).toString().length() + (kept.isEmpty() ? 0 : ",".length());
-            boolean fits = length + added <= TextOption.LONGEST_SENDABLE;
+            boolean fits = length + added <= longestSendable;
             if (entries.check(entry).isEmpty() && !kept.contains(entry) && fits) {
                 kept.add(entry);
                 length += added;
@@ -89,13 +93,13 @@ final class ListValues<E> {
         return List.copyOf(kept);
     }
 
-    JsonElement toJson(List<E> value) {
+    public JsonElement toJson(List<E> value) {
         JsonArray array = new JsonArray();
         value.forEach(entry -> array.add(entries.write(entry)));
         return array;
     }
 
-    Optional<List<E>> fromJson(JsonElement element) {
+    public Optional<List<E>> fromJson(JsonElement element) {
         if (!element.isJsonArray()) {
             return Optional.empty();
         }

@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen;
+package oas.dreyka.oascore.client.screen.overlay;
 
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -7,6 +7,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+import oas.dreyka.oascore.client.screen.ScreenContent;
+import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.Remembered;
 import oas.dreyka.oascore.client.screen.model.StatusLine;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
