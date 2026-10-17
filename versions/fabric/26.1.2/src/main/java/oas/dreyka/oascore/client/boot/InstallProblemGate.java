@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import oas.dreyka.oascore.boot.InstallCheck;
+import oas.dreyka.oascore.boot.LaunchReportLog;
 import oas.dreyka.oascore.boot.report.InstallProblem;
 import oas.dreyka.oascore.boot.report.InstallReport;
 import oas.dreyka.oascore.boot.text.BootKeys;
@@ -23,7 +24,10 @@ public final class InstallProblemGate {
     }
 
     public static Screen screenFor(Screen requested) {
-        InstallReport report = InstallCheck.report();
+        return screenFor(requested, InstallCheck.report());
+    }
+
+    public static Screen screenFor(Screen requested, InstallReport report) {
         if (!report.hasProblems() || requested instanceof InstallProblemScreen || requested instanceof ConfirmLinkScreen) {
             return requested;
         }
@@ -54,11 +58,19 @@ public final class InstallProblemGate {
     }
 
     public static boolean holdsQuickPlay(Minecraft minecraft) {
-        if (!InstallCheck.report().hasProblems()) {
+        if (!cancelsQuickPlay(InstallCheck.report(), LOGGER)) {
             return false;
         }
-        LOGGER.info("OasCore cancels quick play, the install has problems");
         minecraft.setScreen(new TitleScreen());
+        return true;
+    }
+
+    static boolean cancelsQuickPlay(InstallReport report, Logger logger) {
+        if (!report.hasProblems()) {
+            return false;
+        }
+        logger.info("OasCore cancels quick play, the install has problems");
+        LaunchReportLog.problemLines(report, BootText.english()).forEach(logger::error);
         return true;
     }
 }

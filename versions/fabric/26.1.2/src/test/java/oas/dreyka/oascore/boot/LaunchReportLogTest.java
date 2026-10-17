@@ -6,7 +6,6 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
-import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.Version;
 import oas.dreyka.oascore.boot.report.InstallProblem;
 import oas.dreyka.oascore.boot.report.InstallProblem.Kind;
@@ -16,6 +15,7 @@ import oas.dreyka.oascore.boot.report.InstallReport;
 import oas.dreyka.oascore.boot.text.BootText;
 import org.junit.jupiter.api.Test;
 import org.slf4j.event.EventRecordingLogger;
+import org.slf4j.event.Level;
 import org.slf4j.event.SubstituteLoggingEvent;
 import org.slf4j.helpers.SubstituteLogger;
 
@@ -41,15 +41,19 @@ class LaunchReportLogTest {
     }
 
     @Test
-    void theClientLeavesTheReportToItsScreen() throws Exception {
-        InstallProblem fabricApi = new InstallProblem("fabric-api", "Fabric API", Kind.MISSING, Optional.empty(),
-            Optional.of(new Minimum(Version.parse("0.155.3"), false)), List.of("OasCore"), List.of(),
-            "https://modrinth.com/mod/fabric-api");
+    void writeSendsEveryLineToTheErrorLogger() throws Exception {
+        InstallReport report = new InstallReport(List.of(new InstallProblem("fabric-api", "Fabric API", Kind.MISSING,
+            Optional.empty(), Optional.of(new Minimum(Version.parse("0.155.3"), false)), List.of("OasCore"), List.of(),
+            "https://modrinth.com/mod/fabric-api")));
         Queue<SubstituteLoggingEvent> events = new ArrayDeque<>();
 
-        LaunchReportLog.write(new InstallReport(List.of(fabricApi)),
-            new EventRecordingLogger(new SubstituteLogger("OasCore", events, false), events), EnvType.CLIENT);
+        LaunchReportLog.write(report, new EventRecordingLogger(new SubstituteLogger("OasCore", events, false), events));
 
-        assertEquals(List.of(), List.copyOf(events));
+        assertEquals(List.of(
+            "OasCore stopped the game before it loaded: some mods need something that is missing or too old.",
+            "Fabric API: not installed. Minimum version: 0.155.3. Needed by: OasCore. Download: https://modrinth.com/mod/fabric-api",
+            "Install what is listed above, then start the server again."),
+            events.stream().map(SubstituteLoggingEvent::getMessage).toList());
+        assertEquals(List.of(Level.ERROR), events.stream().map(SubstituteLoggingEvent::getLevel).distinct().toList());
     }
 }
