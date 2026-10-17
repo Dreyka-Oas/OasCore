@@ -110,12 +110,20 @@ public abstract class OptionRow extends ListRow {
             });
         } catch (IllegalStateException notConnected) {
             settled.run();
-            showRefused(option.currentText(), Optional.empty());
-            host.showRefusal(ScreenTexts.notSent(host.model().modName(modId), ScreenTexts.optionName(modId, option)));
+            showNotSent();
         }
     }
 
+    private void showNotSent() {
+        showRefused(option.currentText(), Optional.empty());
+        host.showRefusal(ScreenTexts.notSent(host.model().modName(modId), ScreenTexts.optionName(modId, option)));
+    }
+
     private void receive(EditOutcome outcome) {
+        if (!outcome.sent()) {
+            showNotSent();
+            return;
+        }
         if (outcome.isAccepted() || !outcome.currentText().isEmpty()) {
             option = option.withCurrent(outcome.currentText());
             host.model().updateCurrent(modId, option, outcome.currentText());

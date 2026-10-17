@@ -44,10 +44,7 @@ final class RowText {
         }
         Component defaultValue = ScreenTexts.value(modId, option, option.defaultText());
         parts.add(Component.translatable("oascore.screen.default", defaultValue).withStyle(ChatFormatting.GRAY));
-        if (option.bounded()) {
-            parts.add(Component.translatable("oascore.screen.range", option.min(), option.max())
-                .withStyle(ChatFormatting.GRAY));
-        }
+        ScreenTexts.range(option).ifPresent(range -> parts.add(range.copy().withStyle(ChatFormatting.GRAY)));
         if (option.display()) {
             parts.add(Component.translatable("oascore.screen.local").withStyle(ChatFormatting.DARK_AQUA));
         }

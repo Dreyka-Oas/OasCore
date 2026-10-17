@@ -10,8 +10,8 @@ import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 
 public final class ClientSync {
-    private static final RemoteEditor EDITOR = new RemoteEditor(ClientPlayNetworking::send);
     private static final TickQueue TICKS = new TickQueue();
+    private static final RemoteEditor EDITOR = new RemoteEditor(ClientPlayNetworking::send, TICKS);
 
     private ClientSync() {
     }
@@ -36,6 +36,7 @@ public final class ClientSync {
     }
 
     static void connect(RemoteEditor editor, RemoteRules rules, Object connection) {
+        ReportedOnce.forget();
         editor.connect(connection);
         rules.connect(connection);
     }

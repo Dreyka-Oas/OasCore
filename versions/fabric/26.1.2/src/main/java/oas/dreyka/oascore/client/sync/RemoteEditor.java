@@ -1,9 +1,11 @@
 package oas.dreyka.oascore.client.sync;
 
 import java.util.ArrayDeque;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import oas.dreyka.oascore.config.EditOutcome;
@@ -17,11 +19,17 @@ public final class RemoteEditor implements SettingEditor {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
 
     private final Consumer<EditRulePayload> sender;
+    private final Executor settler;
     private final Map<String, Queue<Consumer<EditOutcome>>> waiting = new ConcurrentHashMap<>();
     private Object connection;
 
     public RemoteEditor(Consumer<EditRulePayload> sender) {
+        this(sender, Runnable::run);
+    }
+
+    public RemoteEditor(Consumer<EditRulePayload> sender, Executor settler) {
         this.sender = sender;
+        this.settler = settler;
     }
 
     @Override
@@ -44,29 +52,54 @@ public final class RemoteEditor implements SettingEditor {
             return queue.isEmpty() ? null : queue;
         });
         if (oldest.get() != null) {
-            answer(oldest.get(), result);
+            answer(oldest.get(), result.outcome(), result.modId() + "/" + result.key());
         }
     }
 
-    private static void answer(Consumer<EditOutcome> callback, EditResultPayload result) {
+    private static void answer(Consumer<EditOutcome> callback, EditOutcome outcome, String option) {
         try {
-            callback.accept(result.outcome());
+            callback.accept(outcome);
         } catch (Throwable e) {
             ListenerFailure.rethrowIfFatal(e);
-            LOGGER.error("OasCore caught a failing edit callback of {} option {}", result.modId(), result.key(), e);
+            LOGGER.error("OasCore caught a failing edit callback of option {}", option, e);
         }
     }
 
-    public synchronized void connect(Object connection) {
-        waiting.clear();
-        this.connection = connection;
+    public void connect(Object connection) {
+        Map<String, Queue<Consumer<EditOutcome>>> dropped;
+        synchronized (this) {
+            dropped = takeWaiting();
+            this.connection = connection;
+        }
+        settleAsNotSent(dropped);
     }
 
-    public synchronized void disconnect(Object connection) {
-        if (this.connection != connection) {
-            return;
+    public void disconnect(Object connection) {
+        Map<String, Queue<Consumer<EditOutcome>>> dropped;
+        synchronized (this) {
+            if (this.connection != connection) {
+                return;
+            }
+            dropped = takeWaiting();
+            this.connection = null;
         }
-        waiting.clear();
-        this.connection = null;
+        settleAsNotSent(dropped);
+    }
+
+    private Map<String, Queue<Consumer<EditOutcome>>> takeWaiting() {
+        Map<String, Queue<Consumer<EditOutcome>>> taken = new LinkedHashMap<>();
+        waiting.keySet().forEach(option -> waiting.computeIfPresent(option, (id, queue) -> {
+            taken.put(id, queue);
+            return null;
+        }));
+        return taken;
+    }
+
+    // The callbacks redraw a screen, which is unsafe while the game is tearing the connection down.
+    private void settleAsNotSent(Map<String, Queue<Consumer<EditOutcome>>> dropped) {
+        if (!dropped.isEmpty()) {
+            settler.execute(() -> dropped.forEach((option, callbacks) ->
+                callbacks.forEach(callback -> answer(callback, EditOutcome.NOT_SENT, option))));
+        }
     }
 }

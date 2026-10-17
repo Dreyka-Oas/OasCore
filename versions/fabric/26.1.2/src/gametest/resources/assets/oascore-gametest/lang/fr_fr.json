@@ -53,6 +53,10 @@
   "oascore-gametest.config.calmMobs.tooltip": "Mobs qui s'endorment plus tôt.",
   "oascore-gametest.config.highlightLevels": "Niveaux en relief",
   "oascore-gametest.config.highlightLevels.tooltip": "Niveaux de sommeil affichés plus clairs au-dessus d'un mob.",
+  "oascore-gametest.config.trailLength": "Longueur de la traînée",
+  "oascore-gametest.config.trailLength.tooltip": "Nombre de blocs que la traînée de sommeil suit derrière un mob.",
+  "oascore-gametest.config.fadeDelay": "Délai de fondu",
+  "oascore-gametest.config.fadeDelay.tooltip": "Secondes avant que la traînée de sommeil ne s'efface.",
   "oascore-gametest.config.hiddenNames": "Noms cachés",
   "oascore-gametest.config.hiddenNames.tooltip": "Noms que cette machine n'affiche jamais au-dessus d'un mob endormi."
 }

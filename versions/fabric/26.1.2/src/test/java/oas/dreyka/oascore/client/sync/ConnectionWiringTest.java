@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.client.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -10,12 +11,17 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.fixture.TestTexts;
+import oas.dreyka.oascore.config.storage.LogLines;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
+import oas.dreyka.oascore.config.sync.payload.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
+import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,12 +74,12 @@ class ConnectionWiringTest {
     }
 
     @Test
-    void theEndOfTheConnectionForgetsTheServerValuesAndItsPendingEdits() {
+    void theEndOfTheConnectionForgetsTheServerValuesAndSettlesItsPendingEdits() {
         ClientSync.disconnect(editor, rules, SERVER);
         editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("120")));
 
         assertEquals(48, demo.sleepDistance.get());
-        assertEquals(List.of(), answers);
+        assertSettledAsNotSent();
     }
 
     @Test
@@ -82,6 +88,26 @@ class ConnectionWiringTest {
         editor.complete(EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("120")));
 
         assertEquals(48, demo.sleepDistance.get());
-        assertEquals(List.of(), answers);
+        assertSettledAsNotSent();
+    }
+
+    @Test
+    void aRuleTheScreenCannotDrawIsReportedAgainOnTheNextConnection() {
+        OptionSchema rule = new OptionSchema("wiredSound", "general", "General", false, OptionSchema.Kind.CHOICE,
+            "Sound", "", "harp", "harp", "", "", 0, List.of(), List.of());
+        RulesSchemaPayload schema = new RulesSchemaPayload(true, List.of(new ModSchema("demo", "Demo", List.of(rule))));
+
+        try (LogLines log = new LogLines()) {
+            ScreenModel.awaitingServer(List.of(), editor, editor).acceptServer(schema);
+            ClientSync.connect(editor, rules, OLD_SERVER);
+            ScreenModel.awaitingServer(List.of(), editor, editor).acceptServer(schema);
+
+            assertEquals(2, log.startingWith("demo option wiredSound ").size());
+        }
+    }
+
+    private void assertSettledAsNotSent() {
+        assertEquals(1, answers.size());
+        assertFalse(answers.getFirst().isAccepted());
     }
 }

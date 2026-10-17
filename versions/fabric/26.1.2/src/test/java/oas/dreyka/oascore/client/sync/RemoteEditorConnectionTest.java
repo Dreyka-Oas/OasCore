@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.client.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -43,7 +44,7 @@ class RemoteEditorConnectionTest {
     }
 
     @Test
-    void aDisconnectDropsTheWaitingEdits() {
+    void aDisconnectSettlesTheWaitingEditsAsNotSent() {
         Object connection = new Object();
 
         editor.connect(connection);
@@ -51,7 +52,35 @@ class RemoteEditorConnectionTest {
         editor.disconnect(connection);
         editor.complete(ACCEPTED);
 
+        assertEquals(1, outcomes.size());
+        assertFalse(outcomes.getFirst().isAccepted());
+    }
+
+    @Test
+    void theWaitingEditsAreSettledOnTheNextTick() {
+        TickQueue ticks = new TickQueue();
+        RemoteEditor queued = new RemoteEditor(sent::add, ticks);
+        Object connection = new Object();
+
+        queued.connect(connection);
+        queued.submit("demo", "sleepDistance", "100", outcomes::add);
+        queued.disconnect(connection);
         assertTrue(outcomes.isEmpty());
+
+        ticks.drain();
+        assertEquals(1, outcomes.size());
+        assertFalse(outcomes.getFirst().sent());
+    }
+
+    @Test
+    void aNewConnectionSettlesTheEditsTheOldOneLeftWaiting() {
+        editor.connect(new Object());
+        editor.submit("demo", "sleepDistance", "100", outcomes::add);
+        editor.connect(new Object());
+        editor.complete(ACCEPTED);
+
+        assertEquals(1, outcomes.size());
+        assertFalse(outcomes.getFirst().isAccepted());
     }
 
     @Test

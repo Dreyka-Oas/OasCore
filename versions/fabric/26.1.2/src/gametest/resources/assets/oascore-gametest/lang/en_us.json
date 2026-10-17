@@ -53,6 +53,10 @@
   "oascore-gametest.config.calmMobs.tooltip": "Mobs that fall asleep sooner.",
   "oascore-gametest.config.highlightLevels": "Highlighted levels",
   "oascore-gametest.config.highlightLevels.tooltip": "Sleep levels drawn brighter above a mob.",
+  "oascore-gametest.config.trailLength": "Trail length",
+  "oascore-gametest.config.trailLength.tooltip": "How many blocks the sleep trail follows a mob.",
+  "oascore-gametest.config.fadeDelay": "Fade delay",
+  "oascore-gametest.config.fadeDelay.tooltip": "Seconds before the sleep trail fades.",
   "oascore-gametest.config.hiddenNames": "Hidden names",
   "oascore-gametest.config.hiddenNames.tooltip": "Names this computer never shows above a sleeping mob."
 }

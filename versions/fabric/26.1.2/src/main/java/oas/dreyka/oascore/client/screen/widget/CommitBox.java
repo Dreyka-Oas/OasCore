@@ -2,11 +2,10 @@ package oas.dreyka.oascore.client.screen.widget;
 
 import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
-public final class CommitBox extends EditBox {
+public final class CommitBox extends CodePointBox {
     private static final int NORMAL_COLOR = 0xFFE0E0E0;
     private static final int REFUSED_COLOR = 0xFFFF5555;
 
@@ -17,9 +16,8 @@ public final class CommitBox extends EditBox {
     };
 
     public CommitBox(Font font, Component name, int width, int maxLength, Consumer<String> commit) {
-        super(font, width, 20, name);
+        super(font, width, 20, name, maxLength);
         this.commit = commit;
-        setMaxLength(maxLength);
         setResponder(text -> markRefused(false));
     }
 

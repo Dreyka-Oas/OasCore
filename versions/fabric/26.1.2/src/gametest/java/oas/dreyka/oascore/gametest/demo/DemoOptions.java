@@ -34,6 +34,8 @@ public final class DemoOptions {
     public static final IntOption PARTICLE_DENSITY = DISPLAY.integer("particleDensity", 50, 0, 100);
     public static final ChoiceOption<WakeSound> WAKE_SOUND = DISPLAY.choice("wakeSound", WakeSound.HARP);
     public static final ListOption<Integer> HIGHLIGHT_LEVELS = DISPLAY.integerList("highlightLevels", List.of(1, 5), 0, 100, 4);
+    public static final IntOption TRAIL_LENGTH = DISPLAY.integer("trailLength", 8, 0, Integer.MAX_VALUE);
+    public static final DoubleOption FADE_DELAY = DISPLAY.decimal("fadeDelay", 1.5, Double.NEGATIVE_INFINITY, 10);
 
     private static final OptionGroup MACHINE = OPTIONS.local("machine");
     public static final IntOption WORKER_THREADS = MACHINE.integer("workerThreads", 2, 1, 16);

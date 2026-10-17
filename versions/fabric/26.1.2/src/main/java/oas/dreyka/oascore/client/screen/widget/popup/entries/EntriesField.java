@@ -17,6 +17,7 @@ import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
+import oas.dreyka.oascore.client.screen.widget.CodePointBox;
 import org.lwjgl.glfw.GLFW;
 
 final class EntriesField {
@@ -41,8 +42,8 @@ final class EntriesField {
         this.entries = entries;
         this.submit = submit;
         this.ids = ids;
-        this.box = new EditBox(font, layout.width() - 2 * EntriesLayout.MARGIN, EntriesLayout.BOX_HEIGHT, ADD);
-        box.setMaxLength(ListOption.LONGEST_ENTRY);
+        this.box = new CodePointBox(font, layout.width() - 2 * EntriesLayout.MARGIN, EntriesLayout.BOX_HEIGHT, ADD,
+            ListOption.LONGEST_ENTRY);
         box.setResponder(this::typed);
         typed("");
     }

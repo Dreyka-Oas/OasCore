@@ -1,6 +1,7 @@
 package oas.dreyka.oascore.client.screen;
 
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.option.Refusal;
@@ -41,6 +42,19 @@ public final class ScreenTexts {
     public static Component choiceName(String modId, OptionSchema option, int index) {
         String key = modId + ".config." + option.key() + "." + option.choices().get(index);
         return Component.translatableWithFallback(key, option.choiceNames().get(index));
+    }
+
+    public static Optional<Component> range(OptionSchema option) {
+        if (option.bounded()) {
+            return Optional.of(Component.translatable("oascore.screen.range", option.min(), option.max()));
+        }
+        if (!option.min().isEmpty()) {
+            return Optional.of(Component.translatable("oascore.screen.at_least", option.min()));
+        }
+        if (!option.max().isEmpty()) {
+            return Optional.of(Component.translatable("oascore.screen.at_most", option.max()));
+        }
+        return Optional.empty();
     }
 
     public static Component refusal(String modName, Component optionName, Refusal refusal) {

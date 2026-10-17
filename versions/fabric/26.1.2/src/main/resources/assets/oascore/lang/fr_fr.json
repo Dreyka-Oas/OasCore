@@ -44,6 +44,8 @@
   "oascore.screen.reset": "Revenir à %s",
   "oascore.screen.default": "Par défaut : %s",
   "oascore.screen.range": "Entre %s et %s",
+  "oascore.screen.at_least": "Au moins %s",
+  "oascore.screen.at_most": "Au plus %s",
   "oascore.screen.local": "Gardé sur ta machine",
   "oascore.screen.side.rules": "Réglage du serveur",
   "oascore.screen.side.display": "Affichage, pour toi seulement",

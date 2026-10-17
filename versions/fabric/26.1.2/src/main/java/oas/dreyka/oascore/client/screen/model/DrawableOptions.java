@@ -1,9 +1,8 @@
 package oas.dreyka.oascore.client.screen.model;
 
 import java.math.BigDecimal;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
+import oas.dreyka.oascore.client.sync.ReportedOnce;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import org.slf4j.Logger;
@@ -13,7 +12,6 @@ final class DrawableOptions {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final int MAX_DECIMALS = 32;
     private static final String FROM_SERVER = " from the server";
-    private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
 
     private DrawableOptions() {
     }
@@ -44,7 +42,7 @@ final class DrawableOptions {
         if (drawable(option)) {
             return true;
         }
-        if (REPORTED.add(modId + "/" + option.key())) {
+        if (ReportedOnce.first(modId + "/" + option.key() + origin)) {
             LOGGER.warn("{} option {}{} is left out of the settings screen, the screen cannot draw it",
                 modId, option.key(), origin);
         }

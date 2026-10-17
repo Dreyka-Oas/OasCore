@@ -41,7 +41,7 @@ public final class IntOption extends Option<Integer> {
     @Override
     public Optional<Range> range() {
         boolean bounded = min != Integer.MIN_VALUE || max != Integer.MAX_VALUE;
-        return bounded ? Optional.of(new Range(format(min), format(max))) : Optional.empty();
+        return bounded ? Optional.of(new Range(side(min, Integer.MIN_VALUE), side(max, Integer.MAX_VALUE))) : Optional.empty();
     }
 
     @Override
@@ -88,6 +88,10 @@ public final class IntOption extends Option<Integer> {
             return Optional.empty();
         }
         return InputForms.wholeNumber(element.getAsString()).map(number -> number.max(LOWEST).min(HIGHEST).intValue());
+    }
+
+    private String side(int bound, int open) {
+        return bound == open ? "" : format(bound);
     }
 
     private Refusal outOfBounds() {

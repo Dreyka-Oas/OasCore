@@ -16,6 +16,7 @@
       "oas.dreyka.oascore.gametest.ReadyRowClientGameTest",
       "oas.dreyka.oascore.gametest.FallbackIconClientGameTest",
       "oas.dreyka.oascore.gametest.InstallProblemClientGameTest",
+      "oas.dreyka.oascore.gametest.OneSidedRangeClientGameTest",
       "oas.dreyka.oascore.gametest.WorldLeaveClientGameTest"
     ]
   },

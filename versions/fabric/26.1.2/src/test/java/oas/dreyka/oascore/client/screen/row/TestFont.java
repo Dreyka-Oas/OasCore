@@ -10,7 +10,7 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.RandomSource;
 
-final class TestFont {
+public final class TestFont {
     private static final BakedGlyph GLYPH = new BakedGlyph() {
         @Override
         public GlyphInfo info() {
@@ -38,7 +38,7 @@ final class TestFont {
     private TestFont() {
     }
 
-    static Font fixedWidth() {
+    public static Font fixedWidth() {
         return new Font(new Font.Provider() {
             @Override
             public GlyphSource glyphs(FontDescription font) {
