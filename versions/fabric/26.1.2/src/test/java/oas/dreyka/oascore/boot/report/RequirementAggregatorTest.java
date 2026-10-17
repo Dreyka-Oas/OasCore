@@ -22,7 +22,8 @@ class RequirementAggregatorTest {
 
     @Test
     void metMinimumReportsNothing() {
-        InstallReport report = aggregator.aggregate(List.of(need("api", "Alpha", ">=1.5.0")), installed("api", "2.0.0"));
+        InstallReport report = aggregator.aggregate(
+            List.of(need("api", "Alpha", ">=1.5.0")), installed("api", "2.0.0"));
         assertTrue(report.problems().isEmpty());
     }
 
@@ -37,41 +38,18 @@ class RequirementAggregatorTest {
     }
 
     @Test
-    void strictMinimumBeatsInclusiveAtTheSameVersion() {
-        InstallReport report = aggregator.aggregate(
-            List.of(need("api", "Alpha", ">=2.0.0"), need("api", "Bravo", ">2.0.0")), installed("api", "2.0.0"));
-        assertTrue(only(report).minimum().orElseThrow().exclusive());
-        InstallReport reversed = aggregator.aggregate(
-            List.of(need("api", "Bravo", ">2.0.0"), need("api", "Alpha", ">=2.0.0")), installed("api", "2.0.0"));
-        assertTrue(only(reversed).minimum().orElseThrow().exclusive());
-    }
-
-    @Test
-    void minimumDoesNotDependOnTheOrderOfTheRequirements() {
-        assertSameMinimumBothWays(">=2.0", ">=2.0.0");
-        assertSameMinimumBothWays(">2.0", ">2.0.0");
-        assertSameMinimumBothWays(">=1.5.0+build.7", ">=1.5.0+build.2");
-        assertSameMinimumBothWays(">=2.0", ">2.0.0");
-    }
-
-    private void assertSameMinimumBothWays(String first, String second) {
-        String forward = shownMinimum(need("api", "Alpha", first), need("api", "Bravo", second));
-        String backward = shownMinimum(need("api", "Bravo", second), need("api", "Alpha", first));
-        assertEquals(forward, backward, first + " and " + second);
-    }
-
-    private String shownMinimum(Requirement... requirements) {
-        InstallProblem.Minimum minimum = only(aggregator.aggregate(List.of(requirements), installed("api", "1.0.0"))).minimum().orElseThrow();
-        return (minimum.exclusive() ? ">" : ">=") + minimum.version().getFriendlyString();
-    }
-
-    @Test
     void rangeTildeCaretUpperAndExactAreCheckedAlone() {
-        assertEquals(Kind.DOES_NOT_FIT, only(aggregator.aggregate(List.of(need("api", "Alpha", ">=1.0.0 <2.0.0")), installed("api", "2.1.0"))).kind());
-        assertEquals(Kind.DOES_NOT_FIT, only(aggregator.aggregate(List.of(need("api", "Alpha", "~1.0")), installed("api", "1.1.0"))).kind());
-        assertEquals(Kind.DOES_NOT_FIT, only(aggregator.aggregate(List.of(need("api", "Alpha", "^1.2.0")), installed("api", "2.0.0"))).kind());
-        assertEquals(Kind.DOES_NOT_FIT, only(aggregator.aggregate(List.of(need("api", "Alpha", "<2.0.0")), installed("api", "2.0.0"))).kind());
-        assertEquals(Kind.DOES_NOT_FIT, only(aggregator.aggregate(List.of(need("api", "Alpha", "=1.0.0")), installed("api", "1.0.1"))).kind());
+        assertDoesNotFit(">=1.0.0 <2.0.0", "2.1.0");
+        assertDoesNotFit("~1.0", "1.1.0");
+        assertDoesNotFit("^1.2.0", "2.0.0");
+        assertDoesNotFit("<2.0.0", "2.0.0");
+        assertDoesNotFit("=1.0.0", "1.0.1");
+    }
+
+    private void assertDoesNotFit(String predicate, String version) {
+        InstallReport report = aggregator.aggregate(
+            List.of(need("api", "Alpha", predicate)), installed("api", version));
+        assertEquals(Kind.DOES_NOT_FIT, only(report).kind(), predicate + " against " + version);
     }
 
     @Test
@@ -92,7 +70,8 @@ class RequirementAggregatorTest {
 
     @Test
     void missingTargetKeepsMinimumRequestersAndKnownName() {
-        InstallProblem problem = only(aggregator.aggregate(List.of(need("fabric-api", "Alpha", ">=0.155.3")), id -> Optional.empty()));
+        InstallProblem problem = only(aggregator.aggregate(
+            List.of(need("fabric-api", "Alpha", ">=0.155.3")), id -> Optional.empty()));
         assertEquals(Kind.MISSING, problem.kind());
         assertEquals("Fabric API", problem.targetName());
         assertEquals("0.155.3", problem.minimum().orElseThrow().version().getFriendlyString());
@@ -102,8 +81,9 @@ class RequirementAggregatorTest {
 
     @Test
     void anyVersionOnlyNeedsThePresence() {
-        assertTrue(aggregator.aggregate(List.of(need("api", "Alpha", "*")), installed("api", "0.0.1")).problems().isEmpty());
-        InstallProblem problem = only(aggregator.aggregate(List.of(need("api", "Alpha", "*")), id -> Optional.empty()));
+        List<Requirement> any = List.of(need("api", "Alpha", "*"));
+        assertTrue(aggregator.aggregate(any, installed("api", "0.0.1")).problems().isEmpty());
+        InstallProblem problem = only(aggregator.aggregate(any, id -> Optional.empty()));
         assertEquals(Kind.MISSING, problem.kind());
         assertTrue(problem.minimum().isEmpty());
     }
@@ -119,18 +99,20 @@ class RequirementAggregatorTest {
     @Test
     void theJavaRowNamesOnlyTheModsWhoseJavaNeedIsNotMet() {
         InstallProblem problem = only(aggregator.aggregate(
-            List.of(need("java", "OasCore", ">=27"), need("java", "OasCore Test Java", ">=28")), installed("java", "27")));
+            List.of(need("java", "OasCore", ">=27"), need("java", "OasCore Test Java", ">=28")),
+            installed("java", "27")));
         assertEquals(Kind.TOO_OLD, problem.kind());
         assertEquals(List.of("OasCore Test Java"), problem.requesters());
     }
 
-    private static InstallProblem only(InstallReport report) {
+    static InstallProblem only(InstallReport report) {
         assertEquals(1, report.problems().size(), report.problems().toString());
         return report.problems().getFirst();
     }
 
     static Requirement need(String target, String requester, String... predicates) {
-        return new Requirement(target, Arrays.stream(predicates).map(RequirementAggregatorTest::predicate).toList(), requester);
+        List<VersionPredicate> parsed = Arrays.stream(predicates).map(RequirementAggregatorTest::predicate).toList();
+        return new Requirement(target, parsed, requester);
     }
 
     static VersionPredicate predicate(String text) {

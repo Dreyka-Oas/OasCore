@@ -38,4 +38,17 @@ class OwnWritesTest {
 
         assertTrue(ownWrites.takeHandEdit(file));
     }
+
+    @Test
+    void aSaveThatEmptiedTheFileBeforeFailingLeavesItReadAsAHandEdit() throws IOException {
+        Path file = folder.resolve("demo.json");
+        ownWrites.write(file, "{\"a\": 1}", () -> Files.writeString(file, "{\"a\": 1}"));
+
+        assertThrows(IOException.class, () -> ownWrites.write(file, "{\"a\": 2}", () -> {
+            Files.writeString(file, "");
+            throw new IOException("disk full");
+        }));
+
+        assertTrue(ownWrites.takeHandEdit(file));
+    }
 }

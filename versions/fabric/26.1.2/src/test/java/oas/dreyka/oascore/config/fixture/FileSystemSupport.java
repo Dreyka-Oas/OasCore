@@ -14,6 +14,15 @@ public final class FileSystemSupport {
         Assumptions.assumeTrue(path.getFileSystem().supportedFileAttributeViews().contains("posix"), "no POSIX permissions here");
     }
 
+    public static void assumeWritesRefused(Path folder) {
+        try {
+            Files.delete(Files.createTempFile(folder, "probe", ".tmp"));
+        } catch (IOException e) {
+            return;
+        }
+        Assumptions.abort("this user still writes into a read-only folder");
+    }
+
     public static void linkOrSkip(Path link, Path target) throws IOException {
         try {
             Files.createSymbolicLink(link, target);

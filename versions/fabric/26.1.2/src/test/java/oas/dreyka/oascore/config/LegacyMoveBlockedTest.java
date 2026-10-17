@@ -58,6 +58,7 @@ class LegacyMoveBlockedTest {
         Set<PosixFilePermission> open = Files.getPosixFilePermissions(oasRoot);
         Files.setPosixFilePermissions(oasRoot, PosixFilePermissions.fromString("r-xr-xr-x"));
         try {
+            FileSystemSupport.assumeWritesRefused(oasRoot);
             startAndEdit();
         } finally {
             Files.setPosixFilePermissions(oasRoot, open);
