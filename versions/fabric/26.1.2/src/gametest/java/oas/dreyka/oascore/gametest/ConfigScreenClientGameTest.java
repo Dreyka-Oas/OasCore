@@ -2,6 +2,7 @@ package oas.dreyka.oascore.gametest;
 
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
+import oas.dreyka.oascore.gametest.screen.LayoutChecks;
 import oas.dreyka.oascore.gametest.demo.DemoOptions;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -219,7 +220,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         ScreenSteps.readyRow(context, screen, "sleepDistance");
         context.getInput().typeChars("part");
         ScreenSteps.await(context, "the search shows the two demo particle settings only", client ->
-            ScreenSteps.shownKeys(screen, DemoOptions.MOD_ID).equals(PARTICLE_KEYS));
+            LayoutChecks.shownKeys(screen, DemoOptions.MOD_ID).equals(PARTICLE_KEYS));
         context.takeScreenshot("oascore-search-" + language);
     }
 
@@ -229,7 +230,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         ScreenSteps.check(context.computeOnClient(client -> screen.width) == 320, "a 320 point wide screen");
         ScreenSteps.refuse(context, screen, "sleepDistance", "999");
         context.takeScreenshot("oascore-config-narrow-" + language);
-        ScreenSteps.checkNothingOverlaps(context, screen);
+        LayoutChecks.checkNothingOverlaps(context, screen);
         OptionRow sendMode = ScreenSteps.readyRow(context, screen, "sendMode");
         TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(sendMode.children().getFirst())));
         context.takeScreenshot("oascore-popup-narrow-" + language);

@@ -8,7 +8,7 @@ public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) 
     public static final int NAME_GAP = 8;
     public static final int NAME_FLOOR = 100;
     static final int TOP = 48;
-    static final int BOTTOM = 52;
+    public static final int BOTTOM = 52;
     private static final int SEPARATOR = 1;
 
     public static ScreenLayout of(int screenWidth) {

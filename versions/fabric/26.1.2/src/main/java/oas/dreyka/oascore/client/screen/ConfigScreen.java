@@ -14,6 +14,7 @@ import net.minecraft.util.CommonColors;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ModelSource;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
+import oas.dreyka.oascore.client.screen.overlay.ScreenOverlay;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.sync.SchemaReceiver;
 import oas.dreyka.oascore.config.ConfigRegistry;

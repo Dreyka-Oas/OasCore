@@ -11,6 +11,7 @@ import oas.dreyka.oascore.api.option.list.IntegerEntries;
 import oas.dreyka.oascore.api.option.list.ListEntries;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.api.option.list.TextEntries;
+import oas.dreyka.oascore.api.option.list.values.ListValues;
 import oas.dreyka.oascore.config.Slot;
 
 public final class ListOption<E> extends Option<List<E>> {
@@ -33,7 +34,7 @@ public final class ListOption<E> extends Option<List<E>> {
         this.maxEntries = maxEntries;
         this.maxLength = maxLength;
         this.entries = entries;
-        this.values = new ListValues<>(key, entries, maxEntries);
+        this.values = new ListValues<>(key, entries, maxEntries, TextOption.LONGEST_SENDABLE);
         check(defaultValue()).ifPresent(refusal -> {
             throw new IllegalArgumentException(key + ": default " + format(defaultValue()) + " is refused, " + refusal.reason());
         });

@@ -8,7 +8,7 @@ import oas.dreyka.oascore.client.screen.model.SearchFilter;
 import oas.dreyka.oascore.client.screen.model.StatusLine;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
-final class ScreenContent {
+public final class ScreenContent {
     private final ScreenModel model;
     private String selectedMod;
     private SearchFilter filter = new SearchFilter("");
@@ -27,13 +27,13 @@ final class ScreenContent {
         selectedMod = modId;
     }
 
-    void tick() {
+    public void tick() {
         if (model.state() == ScreenModel.State.WAITING) {
             waitedTicks++;
         }
     }
 
-    StatusLine status(boolean refused, boolean nothingShown) {
+    public StatusLine status(boolean refused, boolean nothingShown) {
         return StatusLine.pick(refused, model.state(), !filter.isEmpty(), nothingShown).after(waitedTicks);
     }
 
