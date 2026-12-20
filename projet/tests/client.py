@@ -15,7 +15,9 @@ SHOTS.mkdir(parents=True, exist_ok=True)
 SERVER = Path(os.environ.get("OASCORE_SERVERS", "/tmp/oascore-servers")) / f"{V}-{L}"
 INSTANCES = Path.home() / ".local/share/mcweb/instances"
 TOGGLE, SLIDER_END, CHOICE, DONE = (969, 318), (1120, 390), (969, 534), (640, 671)
-LIMITS, DISPLAY, MACHINE = (100, 299), (120, 359), (110, 419)
+LIMITS, WAYS, DISPLAY, MACHINE = (100, 299), (120, 359), (120, 419), (110, 479)
+# The button "Nature" of the first line.
+FIRST_WAY = (797, 318)
 res = {}
 
 
@@ -152,6 +154,12 @@ def single():
     click((969, 534))
     shot("list")
     key("Escape")
+    click(WAYS)
+    shot("ways")
+    click(FIRST_WAY)
+    res["way blocked for everything"] = until(lambda: values(rules)["mobWays"] == {"everything": ["natural"]})
+    res["way read by the mod"] = until(lambda: "demo mobWays = {everything=[NATURAL]}" in log.read_text(errors="replace"))
+    shot("ways-blocked")
     click(DISPLAY)
     click(TOGGLE)
     res["display switch"] = until(lambda: values(client)["showParticles"] is False)

@@ -60,5 +60,18 @@
   "oascore_demo.config.fadeDelay": "Fade delay",
   "oascore_demo.config.fadeDelay.tooltip": "Seconds before the sleep trail fades.",
   "oascore_demo.config.hiddenNames": "Hidden names",
-  "oascore_demo.config.hiddenNames.tooltip": "Names this computer never shows above a sleeping mob."
+  "oascore_demo.config.hiddenNames.tooltip": "Names this computer never shows above a sleeping mob.",
+  "oascore_demo.category.ways": "Ways to appear",
+  "oascore_demo.group.everything": "Everything",
+  "oascore_demo.group.everything.tooltip": "For every mob without a rule of its own.",
+  "oascore_demo.config.mobWays": "Ways a mob may not appear",
+  "oascore_demo.config.mobWays.tooltip": "A red way is blocked.",
+  "oascore_demo.config.mobWays.natural": "Nature",
+  "oascore_demo.config.mobWays.spawner": "Cage",
+  "oascore_demo.config.mobWays.egg": "Egg",
+  "oascore_demo.config.mobWays.command": "Order",
+  "oascore_demo.config.mobWays.natural.tooltip": "By itself in the world.",
+  "oascore_demo.config.mobWays.spawner.tooltip": "From a spawner.",
+  "oascore_demo.config.mobWays.egg.tooltip": "From a spawn egg.",
+  "oascore_demo.config.mobWays.command.tooltip": "From a command."
 }

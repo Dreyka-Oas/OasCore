@@ -8,15 +8,19 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.network.FriendlyByteBuf;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
+import oas.dreyka.oascore.api.option.FlagLine;
+import oas.dreyka.oascore.api.option.FlagsOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.TextOption;
+import oas.dreyka.oascore.config.EditKey;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.Setting;
@@ -39,7 +43,9 @@ public final class SchemaBuilder {
         Map<String, String> lang = texts.lang(modId, languageCode);
         List<OptionSchema> options = sides.stream()
             .flatMap(side -> settings.settings(side).stream())
-            .map(setting -> option(modId, setting, lang))
+            .flatMap(setting -> setting.option() instanceof FlagsOption<?> flags
+                ? lines(modId, setting, flags, lang)
+                : Stream.of(option(modId, setting, lang)))
             .toList();
         return new ModSchema(modId, texts.name(modId), options);
     }
@@ -87,7 +93,7 @@ public final class SchemaBuilder {
                 option.display(), option.kind(), cut(option.name()), cut(option.tooltip()), option.defaultText(),
                 option.currentText(), option.min(), option.max(), option.maxLength(), option.choices(),
                 option.choiceNames().stream().map(SchemaBuilder::cut).toList(), option.listFlavour(), option.idKind(),
-                option.maxEntries()))
+                option.maxEntries(), option.line()))
             .toList());
     }
 
@@ -108,7 +114,19 @@ public final class SchemaBuilder {
             setting.side() != Side.RULES, kind(option), lang.getOrDefault(prefix, key),
             lang.getOrDefault(prefix + ".tooltip", ""), option.defaultText(), setting.currentText(),
             range.map(Option.Range::min).orElse(""), range.map(Option.Range::max).orElse(""), maxLength(option), choices,
-            choiceNames, list.map(ListOption::flavour), list.flatMap(ListOption::idKind), list.map(ListOption::maxEntries).orElse(0));
+            choiceNames, list.map(ListOption::flavour), list.flatMap(ListOption::idKind), list.map(ListOption::maxEntries).orElse(0), Optional.empty());
+    }
+
+    /** Each line goes as an option of its own: it is shown, searched, edited and put back to its default like one. */
+    private static Stream<OptionSchema> lines(String modId, Setting<?> setting, FlagsOption<?> flags, Map<String, String> lang) {
+        List<String> names = flags.names().stream()
+            .map(name -> lang.getOrDefault(modId + ".config." + flags.key() + "." + name, name))
+            .toList();
+        return flags.lines().stream().map(line -> new OptionSchema(EditKey.of(flags.key(), line.key()), line.category(),
+            lang.getOrDefault(modId + ".category." + line.category(), line.category()), setting.side() != Side.RULES,
+            OptionSchema.Kind.FLAGS, lang.getOrDefault(line.nameKey(), line.key()),
+            lang.getOrDefault(line.nameKey() + ".tooltip", ""), FlagsOption.INHERITED, setting.currentText(line.key()),
+            "", "", 0, flags.names(), names, Optional.empty(), Optional.empty(), 0, Optional.of(line)));
     }
 
     private static int maxLength(Option<?> option) {

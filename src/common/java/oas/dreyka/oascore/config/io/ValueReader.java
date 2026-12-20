@@ -2,10 +2,12 @@ package oas.dreyka.oascore.config.io;
 
 import com.google.gson.JsonElement;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
+import oas.dreyka.oascore.api.option.FlagsOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
@@ -26,7 +28,8 @@ final class ValueReader {
             return Optional.empty();
         }
         T kept = value.get();
-        boolean entriesDropped = element.isJsonArray() && kept instanceof List<?> list && list.size() < element.getAsJsonArray().size();
+        boolean entriesDropped = element.isJsonArray() && kept instanceof List<?> list && list.size() < element.getAsJsonArray().size()
+            || element.isJsonObject() && kept instanceof Map<?, ?> lines && lines.size() < element.getAsJsonObject().size();
         Optional<Refusal> refusal = option.check(kept);
         if (refusal.isPresent()) {
             kept = option.clamp(kept);
@@ -52,6 +55,9 @@ final class ValueReader {
                 case DECIMAL -> "a list of numbers";
                 case ID -> "a list of ids";
             };
+        }
+        if (option instanceof FlagsOption<?> flags) {
+            return "lists of " + String.join(", ", flags.names()) + ", one per name";
         }
         if (option instanceof BoolOption) {
             return "true or false";

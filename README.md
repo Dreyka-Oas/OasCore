@@ -148,6 +148,25 @@ public static final ListOption<Integer> LEVELS =
     GENERAL.integerList("levels", List.of(1, 5, 10), 1, 100);
 ```
 
+`flags` is for rules given name by name, such as what each mob may not do. Each line of the screen is one id or one
+group with a button per constant of an enum, red when blocked and green when let in. A line with no flags of its own
+follows its parent and shows its colours paler. The groups come first, then a supplier gives the ids, asked each time
+the screen opens because registries are still filling when a mod starts:
+
+```java
+public static final FlagsOption<SpawnKind> RULES = GENERAL.flags("rules", SpawnKind.class,
+    List.of(new FlagLine("monsters", "", "examplemod.group.monsters", "groups")),
+    () -> List.of(new FlagLine("minecraft:zombie", "monsters", "entity.minecraft.zombie", "mobs")));
+```
+
+A `FlagLine` holds the key written in the file, the key of its parent or an empty text, the translation key of its name
+and its category on the screen. In the file the value is an object, `{"monsters": ["natural"], "minecraft:zombie": []}`:
+an empty list lets everything in, `"all"` blocks everything and `"!egg"` everything but eggs. Each click sends one line
+only, so two operators never undo each other.
+
+`OPTIONS.set(option, value)` changes a setting from the mod's own code, a command for instance, as the screen would: the
+limits are checked, the file is saved and the players get the value. Call it on the server thread for a rule.
+
 `get()` returns the current value without allocating, as an `int`, a `double` or a `boolean` for
 those types. On a client connected to a server, a rule returns the server's value once it has
 arrived. `onChange(listener)` runs after each change, on the server thread for a rule and on the
@@ -170,7 +189,8 @@ comes from the mod's own lang files:
 <modid>.config.<key>             the setting's name
 <modid>.config.<key>.tooltip     what it changes, shown on hover
 <modid>.category.<category>      the category title
-<modid>.config.<key>.<choice>    one value of a choice setting, the enum constant in lowercase
+<modid>.config.<key>.<choice>    one value of a choice or one flag, the enum constant in lowercase
+<modid>.config.<key>.<flag>.tooltip   what a flag blocks, shown on its button
 ```
 
 The English file also feeds the `<modid>.md` explanation, which is why a dedicated server writes it
@@ -189,7 +209,7 @@ Fabric an empty entry point instead of the mod's class, and none of the mod's co
 
 ```json
 "depends": {
-  "oascore": ">=1.3.0"
+  "oascore": ">=1.4.0"
 },
 "recommends": {
   "java": ">=<Java release>",
@@ -221,11 +241,11 @@ each change, then depend on the one that fits:
 repositories { mavenLocal() }
 
 // fabric-loom from 26.1
-implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.3.0"
+implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.4.0"
 // fabric-loom-remap before 26.1
-modImplementation "oas.dreyka.oascore:oascore-fabric-1.21.1:1.3.0"
+modImplementation "oas.dreyka.oascore:oascore-fabric-1.21.1:1.4.0"
 // ModDevGradle and ForgeGradle
-implementation "oas.dreyka.oascore:oascore-neoforge-1.21.1:1.3.0"
+implementation "oas.dreyka.oascore:oascore-neoforge-1.21.1:1.4.0"
 ```
 
 The mod's jar then carries OasCore, so players never install it. On Fabric the jar goes in

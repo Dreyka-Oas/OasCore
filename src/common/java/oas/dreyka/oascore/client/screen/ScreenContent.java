@@ -42,11 +42,12 @@ public final class ScreenContent {
         if (filter.isEmpty()) {
             String shown = shownMod();
             column.showMods(model, shown);
-            list.show(shown.isEmpty() ? Map.of() : Map.of(shown, model.options(shown)));
+            list.show(shown.isEmpty() ? Map.of() : Map.of(shown, FlagOrder.sorted(shown, model.options(shown))));
             return;
         }
         Map<String, List<OptionSchema>> found =
             filter.apply(model, (modId, option) -> ScreenTexts.optionName(modId, option).getString());
+        found.replaceAll(FlagOrder::sorted);
         column.showMatches(model, found);
         list.show(found);
     }

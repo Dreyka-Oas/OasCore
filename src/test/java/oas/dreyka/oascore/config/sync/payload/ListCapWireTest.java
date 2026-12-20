@@ -57,7 +57,7 @@ class ListCapWireTest {
 
     private static OptionSchema list(String key, int maxEntries) {
         return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.LIST, key, "", "[]", "[]", "", "",
-            16, List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), maxEntries);
+            16, List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), maxEntries, Optional.empty());
     }
 
     private static <T> T roundTrip(WireCodec<T> codec, T value) {

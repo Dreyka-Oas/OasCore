@@ -4,15 +4,18 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.network.FriendlyByteBuf;
+import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
+import oas.dreyka.oascore.config.EditKey;
 
 public record OptionSchema(String key, String category, String categoryTitle, boolean display, Kind kind,
                            String name, String tooltip, String defaultText, String currentText, String min,
                            String max, int maxLength, List<String> choices, List<String> choiceNames,
-                           Optional<ListFlavour> listFlavour, Optional<IdKind> idKind, int maxEntries) {
+                           Optional<ListFlavour> listFlavour, Optional<IdKind> idKind, int maxEntries, Optional<FlagLine> line) {
     public static final WireCodec<List<OptionSchema>> KNOWN_LIST_CODEC =
         WireCodec.of(OptionSchema::writeAll, OptionSchema::readKnown);
     private static final WireCodec<List<String>> TEXTS = Payloads.texts();
@@ -26,16 +29,21 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
                         String tooltip, String defaultText, String currentText, String min, String max, int maxLength,
                         List<String> choices, List<String> choiceNames) {
         this(key, category, categoryTitle, display, kind, name, tooltip, defaultText, currentText, min, max, maxLength,
-            choices, choiceNames, Optional.empty(), Optional.empty(), 0);
+            choices, choiceNames, Optional.empty(), Optional.empty(), 0, Optional.empty());
     }
 
     public boolean bounded() {
         return !min.isEmpty() && !max.isEmpty();
     }
 
+    /** The key of the option itself, also on one line of it. */
+    public String optionKey() {
+        return EditKey.of(key).option();
+    }
+
     public OptionSchema withCurrent(String text) {
         return new OptionSchema(key, category, categoryTitle, display, kind, name, tooltip, defaultText, text, min,
-            max, maxLength, choices, choiceNames, listFlavour, idKind, maxEntries);
+            max, maxLength, choices, choiceNames, listFlavour, idKind, maxEntries, line);
     }
 
     private void write(FriendlyByteBuf buffer) {
@@ -51,8 +59,21 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         buffer.writeUtf(min);
         buffer.writeUtf(max);
         buffer.writeVarInt(maxLength);
-        TEXTS.encode(buffer, kind == Kind.LIST ? listShape() : choices);
+        TEXTS.encode(buffer, shape());
         TEXTS.encode(buffer, choiceNames);
+    }
+
+    /** The choices, or what else this kind needs: a client that does not know the kind reads a list of texts all the same. */
+    private List<String> shape() {
+        return switch (kind) {
+            case LIST -> listShape();
+            case FLAGS -> flagsShape(line.orElseThrow());
+            case BOOL, INTEGER, DECIMAL, TEXT, CHOICE -> choices;
+        };
+    }
+
+    private List<String> flagsShape(FlagLine line) {
+        return Stream.concat(Stream.of(line.parent(), line.nameKey()), choices.stream()).toList();
     }
 
     private List<String> listShape() {
@@ -93,7 +114,11 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         }
         OptionSchema read = new OptionSchema(key, category, categoryTitle, display, kind.get(), name, tooltip,
             defaultText, currentText, min, max, maxLength, choices, choiceNames);
-        return kind.get() == Kind.LIST ? read.withListShape(choices) : Optional.of(read);
+        return switch (kind.get()) {
+            case LIST -> read.withListShape(choices);
+            case FLAGS -> read.withFlagsShape(choices);
+            case BOOL, INTEGER, DECIMAL, TEXT, CHOICE -> Optional.of(read);
+        };
     }
 
     private Optional<OptionSchema> withListShape(List<String> shape) {
@@ -111,10 +136,20 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
                 return Optional.empty();
             }
             return Optional.of(new OptionSchema(key, category, categoryTitle, display, kind, name, tooltip, defaultText,
-                currentText, min, max, maxLength, List.of(), choiceNames, flavour, ids, most));
+                currentText, min, max, maxLength, List.of(), choiceNames, flavour, ids, most, Optional.empty()));
         } catch (NumberFormatException e) {
             return Optional.empty();
         }
+    }
+
+    private Optional<OptionSchema> withFlagsShape(List<String> shape) {
+        if (shape.size() < 2) {
+            return Optional.empty();
+        }
+        FlagLine read = new FlagLine(EditKey.of(key).part(), shape.get(0), shape.get(1), category);
+        return Optional.of(new OptionSchema(key, category, categoryTitle, display, kind, name, tooltip, defaultText,
+            currentText, min, max, maxLength, shape.subList(2, shape.size()), choiceNames, listFlavour, idKind, maxEntries,
+            Optional.of(read)));
     }
 
     private static <E extends Enum<E>> Optional<E> named(E[] values, String name) {
@@ -127,7 +162,8 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         DECIMAL,
         TEXT,
         CHOICE,
-        LIST;
+        LIST,
+        FLAGS;
 
         private static Optional<Kind> named(String name) {
             return OptionSchema.named(values(), name);

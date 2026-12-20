@@ -5,10 +5,10 @@ in `results.md`. A bug found gets a test that fails first.
 
 | Nb | What | Versions | Run | Expected |
 |---|---|---|---|---|
-| 1 | Unit tests: declared settings and their limits, files read, repaired, moved and saved, packets and their size limits, rights, search, layout, lists, startup report | 9 on Fabric | `./gradlew test` | no failure |
+| 1 | Unit tests: declared settings and their limits, files read, repaired, moved and saved, packets and their size limits, rights, search, layout, lists, flags per line, startup report | 9 on Fabric | `./gradlew test` | no failure |
 | 2 | Jars: the 26 build, metadata filled, icon inside | 26 | `./gradlew build demoJar` | build succeeds |
 | 3 | Dedicated server, one demo mod carrying OasCore (14 points) | 26 | `projet/tests/servers.sh`, then `server.py <version> fabric --oldest` | `PASS 14 / 14` |
-| 4 | In the game: single player, then joined to the dedicated server (20 points) | 26 | `projet/tests/clients.sh` | `PASS 20 / 20`, pictures looked at |
+| 4 | In the game: single player, then joined to the dedicated server (22 points) | 26 | `projet/tests/clients.sh` | `PASS 22 / 22`, pictures looked at |
 | 5 | Startup check with missing, old and nested mods (7 scenarios) | 9 on Fabric | `./gradlew fixtureJars`, `projet/tests/boot.sh` | `PASS 7 / 7` |
 | 6 | Server game tests: a rule edited by an operator, refused to others | 26.1.2 and later, Fabric | `./gradlew runGameTest` | all pass |
 | 7 | Client game tests: every control with mouse and keyboard, search, lists, popups, icons, long names, startup screen, leaving a world, French and English | 26.1.2 and later, Fabric | `./gradlew runClientGameTest` | all pass, pictures looked at |
@@ -20,10 +20,10 @@ Start, old file moved in, wrong type repaired, misspelled name matched and limit
 broken file kept in `backup/`, explanation written, no display file on a server, hand edit applied, hand edit brought
 back inside its limits, broken hand edit ignored, hand edit after a broken one, clean stop. No error in the log.
 
-## The 20 points of test 4
+## The 22 points of test 4
 
-Alone: three files, `/oas` and a switch, change read by the mod, slider, choice, text, display switch, machine slider,
-hand edit in game, no complaint in the log. Joined: rules of the server received, own file untouched, refused without
+Alone: three files, `/oas` and a switch, change read by the mod, slider, choice, text, a way blocked for every
+mob and read by the mod, display switch, machine slider, hand edit in game, no complaint in the log. Joined: rules of the server received, own file untouched, refused without
 rights, operator changes a rule, heard by the server, sent back to the client, hand edit of the server sent, own file
 still untouched, no complaint in either log.
 

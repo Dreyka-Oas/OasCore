@@ -106,6 +106,6 @@ class ListEditTest {
 
     static OptionSchema list(ListFlavour flavour, Optional<IdKind> kind, String min, String max, int maxLength, int maxEntries) {
         return new OptionSchema("mobs", "general", "General", false, OptionSchema.Kind.LIST, "Mobs", "", "[]", "[]",
-            min, max, maxLength, List.of(), List.of(), Optional.of(flavour), kind, maxEntries);
+            min, max, maxLength, List.of(), List.of(), Optional.of(flavour), kind, maxEntries, Optional.empty());
     }
 }

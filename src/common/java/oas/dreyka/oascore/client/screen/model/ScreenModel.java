@@ -10,8 +10,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.sync.SettingEditor;
+import oas.dreyka.oascore.config.EditKey;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
@@ -82,6 +84,21 @@ public final class ScreenModel {
         Optional.ofNullable(rules.get(modId)).ifPresent(mod -> options.addAll(mod.options()));
         Optional.ofNullable(display.get(modId)).ifPresent(mod -> options.addAll(mod.options()));
         return options;
+    }
+
+    /** The flags a line without its own gets from the nearest line above it that has some. */
+    public Set<String> inheritedFlags(String modId, OptionSchema line) {
+        Map<String, OptionSchema> lines = new HashMap<>();
+        options(modId).forEach(option -> lines.put(option.key(), option));
+        OptionSchema above = line;
+        // A line is met once at most: a server sending two lines that are each other's parent cannot hang the screen.
+        while (above != null && lines.remove(above.key()) != null) {
+            if (above != line && !FlagTexts.isInherited(above.currentText())) {
+                return FlagTexts.blocked(above.currentText(), above.choices());
+            }
+            above = lines.get(EditKey.of(line.optionKey(), above.line().map(FlagLine::parent).orElse("")));
+        }
+        return Set.of();
     }
 
     public SettingEditor editorFor(OptionSchema option) {

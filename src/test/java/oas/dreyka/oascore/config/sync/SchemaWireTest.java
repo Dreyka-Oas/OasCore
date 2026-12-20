@@ -11,8 +11,10 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
+import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
+import oas.dreyka.oascore.config.fixture.FlagSettings;
 import oas.dreyka.oascore.config.fixture.ListSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import net.minecraft.SharedConstants;
@@ -79,6 +81,18 @@ class SchemaWireTest {
     }
 
     @Test
+    void theLinesOfAFlagsOptionCrossTheWireWithTheirParentAndName() {
+        ModSchema sent = SchemaBuilder.build(FlagSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us");
+
+        ModSchema received = roundTrip(sent);
+
+        assertEquals(sent, received);
+        OptionSchema zombie = option(received, "rules/minecraft:zombie");
+        assertEquals(new FlagLine("minecraft:zombie", "preset:monsters", "entity.minecraft.zombie", "mobs"), zombie.line().orElseThrow());
+        assertEquals(List.of("natural", "spawner", "egg"), zombie.choices());
+    }
+
+    @Test
     void aListSchemaCrossesTheWireWithItsFlavourIdKindAndCap() {
         ModSchema sent = SchemaBuilder.build(ListSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us");
 
@@ -96,11 +110,12 @@ class SchemaWireTest {
     }
 
     @Test
-    void aReaderFromBeforeListsSkipsAListOptionAndReadsTheRest() {
+    void aReaderFromBeforeListsAndFlagsSkipsThemAndReadsTheRest() {
         ModSchema demo = SchemaBuilder.build(DemoSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us");
         ModSchema lists = SchemaBuilder.build(ListSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us");
         List<OptionSchema> mixed = new ArrayList<>(lists.options());
         mixed.addAll(1, demo.options());
+        mixed.addAll(2, SchemaBuilder.build(FlagSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us").options());
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         ModSchema.CODEC.encode(buffer, new ModSchema("mixed", "Mixed", mixed));
 

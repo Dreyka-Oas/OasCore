@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
+import oas.dreyka.oascore.config.EditKey;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.Setting;
@@ -58,7 +59,7 @@ public final class RuleEdits {
         if (!EditPermission.canEdit(server, player)) {
             return refusedWithoutRights(edit, registry);
         }
-        String before = rule(edit, registry).map(Setting::currentText).orElse("");
+        String before = rule(edit, registry).map(setting -> setting.currentText(EditKey.of(edit.key()).part())).orElse("");
         EditOutcome outcome = registry.edit(edit.modId(), edit.key(), edit.text(), Side.RULES);
         changeLine(Players.name(player), edit, before, outcome).ifPresent(line -> {
             if (outcome.isAccepted()) {
@@ -80,7 +81,7 @@ public final class RuleEdits {
     }
 
     private static Optional<Setting<?>> rule(EditRulePayload edit, ConfigRegistry registry) {
-        return registry.find(edit.modId()).flatMap(settings -> settings.find(edit.key()))
+        return registry.find(edit.modId()).flatMap(settings -> settings.find(EditKey.of(edit.key()).option()))
             .filter(found -> found.side() == Side.RULES);
     }
 
@@ -93,8 +94,8 @@ public final class RuleEdits {
     }
 
     private static EditResultPayload refused(EditRulePayload edit, ConfigRegistry registry, Refusal.Reason reason) {
-        Optional<Setting<?>> setting = registry.find(edit.modId()).flatMap(settings -> settings.find(edit.key()));
-        String current = rule(edit, registry).map(Setting::currentText).orElse("");
+        Optional<Setting<?>> setting = registry.find(edit.modId()).flatMap(settings -> settings.find(EditKey.of(edit.key()).option()));
+        String current = rule(edit, registry).map(found -> found.currentText(EditKey.of(edit.key()).part())).orElse("");
         EditOutcome refused = EditOutcome.refused(current, Refusal.of(reason));
         if (setting.isEmpty()) {
             String modId = SchemaBuilder.cut(edit.modId(), UNKNOWN_ECHO);

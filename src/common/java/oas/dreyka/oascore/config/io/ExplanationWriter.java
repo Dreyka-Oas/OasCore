@@ -8,6 +8,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
+import oas.dreyka.oascore.api.option.FlagsOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
@@ -73,6 +74,9 @@ public final class ExplanationWriter {
         }
         if (option instanceof ListOption<?> list) {
             return listType(list, texts);
+        }
+        if (option instanceof FlagsOption<?> flags) {
+            return texts.oas("oascore.explain.type.flags", String.join(", ", flags.names()));
         }
         if (option instanceof BoolOption) {
             return texts.oas("oascore.explain.type.bool");

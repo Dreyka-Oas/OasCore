@@ -25,7 +25,7 @@ class SettingTest {
 
     @Test
     void anAcceptedTextIsStoredAndAnnounced() {
-        EditOutcome outcome = setting.submit("64", () -> true, changed -> true);
+        EditOutcome outcome = setting.submit("", "64", () -> true, changed -> true);
         assertTrue(outcome.isAccepted());
         assertEquals("64", outcome.currentText());
         assertEquals(64, option.get());
@@ -34,7 +34,7 @@ class SettingTest {
 
     @Test
     void aRefusedTextChangesNothing() {
-        EditOutcome outcome = setting.submit("999", () -> true, changed -> true);
+        EditOutcome outcome = setting.submit("", "999", () -> true, changed -> true);
         assertEquals(Optional.of(Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, "8", "256")), outcome.refusal());
         assertEquals("48", outcome.currentText());
         assertEquals(0, heard.get());
@@ -50,27 +50,27 @@ class SettingTest {
     @Test
     void theSameValueStillRepairsAFileThatIsNotUpToDate() {
         List<Boolean> saves = new ArrayList<>();
-        assertTrue(setting.submit("48", () -> false, saves::add).isAccepted());
+        assertTrue(setting.submit("", "48", () -> false, saves::add).isAccepted());
         assertEquals(List.of(false), saves);
         assertEquals(0, heard.get());
     }
 
     @Test
     void theSameValueIsAcceptedWhenTheRepairCannotBeSaved() {
-        assertEquals(EditOutcome.accepted("48"), setting.submit("48", () -> false, changed -> false));
+        assertEquals(EditOutcome.accepted("48"), setting.submit("", "48", () -> false, changed -> false));
     }
 
     @Test
     void theSameValueOnAnUpToDateFileSavesNothing() {
         List<Boolean> saves = new ArrayList<>();
-        assertTrue(setting.submit("48", () -> true, saves::add).isAccepted());
+        assertTrue(setting.submit("", "48", () -> true, saves::add).isAccepted());
         assertEquals(List.of(), saves);
     }
 
     @Test
     void aChangeThatCannotBeSavedIsRefused() {
         assertEquals(EditOutcome.refused("64", Refusal.of(Refusal.Reason.NOT_SAVED)),
-            setting.submit("64", () -> true, changed -> false));
+            setting.submit("", "64", () -> true, changed -> false));
     }
 
     @Test
@@ -80,7 +80,7 @@ class SettingTest {
             throw new RuntimeException("boom");
         });
         option.onChange(secondListener::incrementAndGet);
-        EditOutcome outcome = setting.submit("100", () -> true, changed -> true);
+        EditOutcome outcome = setting.submit("", "100", () -> true, changed -> true);
         assertTrue(outcome.isAccepted());
         assertEquals(1, heard.get());
         assertEquals(1, secondListener.get());
@@ -93,7 +93,7 @@ class SettingTest {
             throw new NoClassDefFoundError("net/minecraft/client/Minecraft");
         });
         option.onChange(secondListener::incrementAndGet);
-        assertTrue(setting.submit("100", () -> true, changed -> true).isAccepted());
+        assertTrue(setting.submit("", "100", () -> true, changed -> true).isAccepted());
         assertEquals(1, secondListener.get());
     }
 }

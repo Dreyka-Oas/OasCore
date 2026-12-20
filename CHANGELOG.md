@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- New kind of setting, `flags`: rules given name by name and group by group, one line each with a button per rule. A name
+  without rules of its own follows its group.
+- A mod can change its own settings from its code with `OasOptions.set`, with the same checks as the screen.
+
 ## 1.3.0
 
 This version brings OasCore to every major version of the game, on three loaders.

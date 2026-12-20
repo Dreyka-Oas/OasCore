@@ -1,6 +1,9 @@
 package oas.dreyka.oascore.api;
 
+import oas.dreyka.oascore.api.option.Option;
+import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.ModSettings;
+import oas.dreyka.oascore.config.Setting;
 
 public final class OasOptions {
     private final ModSettings settings;
@@ -11,6 +14,16 @@ public final class OasOptions {
 
     public String modId() {
         return settings.modId();
+    }
+
+    /**
+     * Changes a setting from the code of its mod, a command for instance: limits checked, file saved, players told, as from
+     * the screen. A rule is changed on the server thread. False when the value is refused or could not be saved.
+     */
+    public <T> boolean set(Option<T> option, T value) {
+        Setting<?> setting = settings.find(option.key()).filter(found -> found.option() == option)
+            .orElseThrow(() -> new IllegalArgumentException(option.key() + " is not a setting of " + modId()));
+        return ConfigRegistry.global().edit(modId(), option.key(), option.format(value), setting.side()).isAccepted();
     }
 
     public OptionGroup rules(String category) {

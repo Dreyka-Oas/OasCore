@@ -1,12 +1,15 @@
 package oas.dreyka.oascore.demo;
 
 import java.util.List;
+import java.util.stream.Stream;
 import oas.dreyka.oascore.api.OasConfig;
 import oas.dreyka.oascore.api.OasOptions;
 import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
+import oas.dreyka.oascore.api.option.FlagLine;
+import oas.dreyka.oascore.api.option.FlagsOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.TextOption;
@@ -33,6 +36,13 @@ public final class DemoOptions {
         List.of("zombie", "skeleton", "creeper", "spider", "husk"));
     public static final ListOption<String> SOFT_ITEMS = LIMITS.idList("softItems", IdKind.ITEM, List.of("white_wool", "feather"), 4);
 
+    private static final OptionGroup WAYS = OPTIONS.rules("ways");
+    public static final FlagsOption<Way> MOB_WAYS = WAYS.flags("mobWays", Way.class,
+        List.of(new FlagLine("everything", "", "oascore_demo.group.everything", "ways")),
+        () -> Stream.of("creeper", "skeleton", "zombie")
+            .map(id -> new FlagLine("minecraft:" + id, "everything", "entity.minecraft." + id, "ways"))
+            .toList());
+
     private static final OptionGroup DISPLAY = OPTIONS.display("display");
     public static final BoolOption SHOW_PARTICLES = DISPLAY.bool("showParticles", true);
     public static final IntOption PARTICLE_DENSITY = DISPLAY.integer("particleDensity", 50, 0, 100);
@@ -56,8 +66,16 @@ public final class DemoOptions {
         SLEEP_DISTANCE.onChange(() -> LOGGER.info("demo sleepDistance = {}", SLEEP_DISTANCE.get()));
         SHOW_PARTICLES.onChange(() -> LOGGER.info("demo showParticles = {}", SHOW_PARTICLES.get()));
         WORKER_THREADS.onChange(() -> LOGGER.info("demo workerThreads = {}", WORKER_THREADS.get()));
+        MOB_WAYS.onChange(() -> LOGGER.info("demo mobWays = {}", MOB_WAYS.get()));
         OasConfig.register(OPTIONS);
         LOGGER.info("demo started, sleepDistance = {}", SLEEP_DISTANCE.get());
+    }
+
+    public enum Way {
+        NATURAL,
+        SPAWNER,
+        EGG,
+        COMMAND
     }
 
     public enum SendMode {

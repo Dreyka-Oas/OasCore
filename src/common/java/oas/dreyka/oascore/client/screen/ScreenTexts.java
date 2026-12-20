@@ -2,9 +2,14 @@ package oas.dreyka.oascore.client.screen;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.IntStream;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.client.screen.model.FlagTexts;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
@@ -16,11 +21,15 @@ public final class ScreenTexts {
     }
 
     public static Component optionName(String modId, OptionSchema option) {
-        return Component.translatableWithFallback(modId + ".config." + option.key(), option.name());
+        return Component.translatableWithFallback(nameKey(modId, option), option.name());
     }
 
     public static Component tooltip(String modId, OptionSchema option) {
-        return Component.translatableWithFallback(modId + ".config." + option.key() + ".tooltip", option.tooltip());
+        return Component.translatableWithFallback(nameKey(modId, option) + ".tooltip", option.tooltip());
+    }
+
+    private static String nameKey(String modId, OptionSchema option) {
+        return option.line().map(FlagLine::nameKey).orElseGet(() -> modId + ".config." + option.key());
     }
 
     public static Component categoryTitle(String modId, OptionSchema option) {
@@ -35,13 +44,33 @@ public final class ScreenTexts {
                 yield index < 0 ? Component.literal(text) : choiceName(modId, option, index);
             }
             case INTEGER, DECIMAL, TEXT -> Component.literal(text);
+            case FLAGS -> flags(modId, option, text);
             case LIST -> listSummary(ListEdit.entries(text));
         };
     }
 
     public static Component choiceName(String modId, OptionSchema option, int index) {
-        String key = modId + ".config." + option.key() + "." + option.choices().get(index);
-        return Component.translatableWithFallback(key, option.choiceNames().get(index));
+        return Component.translatableWithFallback(choiceKey(modId, option, index), option.choiceNames().get(index));
+    }
+
+    public static Component choiceTooltip(String modId, OptionSchema option, int index) {
+        return Component.translatableWithFallback(choiceKey(modId, option, index) + ".tooltip", "");
+    }
+
+    private static String choiceKey(String modId, OptionSchema option, int index) {
+        return modId + ".config." + option.optionKey() + "." + option.choices().get(index);
+    }
+
+    private static Component flags(String modId, OptionSchema option, String text) {
+        if (FlagTexts.isInherited(text)) {
+            return Component.translatable("oascore.screen.flags.inherited");
+        }
+        Set<String> blocked = FlagTexts.blocked(text, option.choices());
+        List<Component> names = IntStream.range(0, option.choices().size())
+            .filter(index -> blocked.contains(option.choices().get(index)))
+            .mapToObj(index -> choiceName(modId, option, index))
+            .toList();
+        return ComponentUtils.formatList(names, Component.literal(", "));
     }
 
     public static Optional<Component> range(OptionSchema option) {

@@ -3,9 +3,13 @@ package oas.dreyka.oascore.client.screen.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -38,6 +42,14 @@ class ScreenModelTest {
         assertEquals(List.of("alpha", "beta", "zeta"), model.modIds());
         assertEquals(List.of("speed", "glow"), keys(model.options("zeta")));
         assertEquals("alpha tools", model.modName("alpha"));
+    }
+
+    @Test
+    void twoLinesThatAreEachOthersParentDoNotHangTheScreen() {
+        OptionSchema first = line("first", "second");
+        ScreenModel model = ScreenModel.local(List.of(mod("loop", "Loop", first, line("second", "first"))), List.of(), RULES, DISPLAY);
+
+        assertEquals(Set.of(), assertTimeoutPreemptively(Duration.ofSeconds(5), () -> model.inheritedFlags("loop", first)));
     }
 
     @Test
@@ -121,7 +133,13 @@ class ScreenModelTest {
 
     private static OptionSchema list(String key, int maxEntries) {
         return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.LIST, key, "", "[]", "[]", "", "", 16,
-            List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), maxEntries);
+            List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), maxEntries, Optional.empty());
+    }
+
+    private static OptionSchema line(String id, String parent) {
+        return new OptionSchema("rules/" + id, "general", "General", false, OptionSchema.Kind.FLAGS, id, "", "inherited",
+            "inherited", "", "", 0, List.of("egg"), List.of("Egg"), Optional.empty(), Optional.empty(), 0,
+            Optional.of(new FlagLine(id, parent, id, "general")));
     }
 
     static ModSchema mod(String modId, String name, OptionSchema... options) {

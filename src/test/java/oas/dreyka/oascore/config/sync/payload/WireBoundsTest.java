@@ -85,7 +85,8 @@ class WireBoundsTest {
         entries.add("\"" + "w".repeat(221) + "\"");
         String text = "[" + String.join(",", entries) + "]";
         OptionSchema list = new OptionSchema("words", "general", "General", false, OptionSchema.Kind.LIST, "Words", "", "[]",
-            text, "", "", 256, List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), 256);
+            text, "", "", 256, List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), 256,
+            Optional.empty());
         ModSchema schema = new ModSchema("demo", "Demo", List.of(list));
 
         assertEquals(LONGEST_SENDABLE, text.length());

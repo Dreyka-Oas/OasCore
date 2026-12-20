@@ -2,13 +2,15 @@ package oas.dreyka.oascore.api.option;
 
 import com.google.gson.JsonElement;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.config.Slot;
 
-public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOption, TextOption, ChoiceOption, ListOption {
+public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOption, TextOption, ChoiceOption, ListOption,
+    FlagsOption {
     private static final Pattern KEY = Pattern.compile("[a-z][a-zA-Z0-9]*");
     private static final Pattern FORMER_KEY = Pattern.compile("[A-Za-z][A-Za-z0-9_.-]*");
 
@@ -60,6 +62,16 @@ public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOpti
         return check(parsed.value()).map(Parsed::<T>refused).orElse(parsed);
     }
 
+    /** The text of one line of the value, for an option edited line by line. An empty part is the whole value. */
+    public String formatPart(T value, String part) {
+        return part.isEmpty() ? format(value) : "";
+    }
+
+    /** The whole value once this line of it holds that text. */
+    public Parsed<T> acceptPart(T value, String part, String text) {
+        return part.isEmpty() ? accept(text) : Parsed.refused(Refusal.of(Refusal.Reason.UNKNOWN_OPTION));
+    }
+
     public abstract Option<T> renamedFrom(String formerKey);
 
     public abstract Parsed<T> parse(String text);
@@ -97,6 +109,9 @@ public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOpti
     private static Class<?> kindOf(Object value) {
         if (value instanceof List<?>) {
             return List.class;
+        }
+        if (value instanceof Map<?, ?>) {
+            return Map.class;
         }
         if (value instanceof Enum<?> constant) {
             return constant.getDeclaringClass();

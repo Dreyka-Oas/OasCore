@@ -24,16 +24,20 @@ final class RowFace {
         this.reset = reset;
     }
 
-    void resize(int contentWidth) {
-        name = text.name(ScreenLayout.nameWidth(contentWidth));
+    void resize(OptionRow row) {
+        name = text.name(ScreenLayout.nameWidth(row.contentWidth(), controlsWidth(row)));
     }
 
     void place(OptionRow row) {
         boolean stacked = ScreenLayout.stacks(row.contentWidth());
-        int controlsX = stacked ? row.left() : row.right() - ScreenLayout.CONTROLS_WIDTH;
+        int controlsX = stacked ? row.left() : row.right() - controlsWidth(row);
         int controlsY = controlsY(row, stacked);
         row.placeControls(controlsX, controlsY, row.right() - HEIGHT - RESET_GAP - controlsX);
         reset.setPosition(row.right() - HEIGHT, controlsY);
+    }
+
+    private static int controlsWidth(OptionRow row) {
+        return ScreenLayout.controlsWidth(row.contentWidth(), row.controlsWidth() + HEIGHT + RESET_GAP);
     }
 
     private static int controlsY(OptionRow row, boolean stacked) {
@@ -51,7 +55,7 @@ final class RowFace {
         for (AbstractWidget widget : row.widgets()) {
             canvas.draw(widget, mouseX, mouseY);
         }
-        int nameRight = row.left() + ScreenLayout.nameWidth(row.contentWidth());
+        int nameRight = row.left() + ScreenLayout.nameWidth(row.contentWidth(), controlsWidth(row));
         boolean overName = stacked ? mouseY < controlsY(row, true) : mouseX < nameRight;
         if (hovered && overName) {
             canvas.tooltip(font, text.tooltip(row.option()), mouseX, mouseY);

@@ -64,6 +64,11 @@ public final class ScreenOverlay implements RowHost {
     }
 
     @Override
+    public void valueChanged() {
+        list.get().valueChanged();
+    }
+
+    @Override
     public OptionRow liveRow(OptionRow sent) {
         return list.get().row(sent.modId(), sent.key()).orElse(sent);
     }

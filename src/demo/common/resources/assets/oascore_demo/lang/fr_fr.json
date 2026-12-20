@@ -60,5 +60,18 @@
   "oascore_demo.config.fadeDelay": "Délai de fondu",
   "oascore_demo.config.fadeDelay.tooltip": "Secondes avant que la traînée de sommeil ne s'efface.",
   "oascore_demo.config.hiddenNames": "Noms cachés",
-  "oascore_demo.config.hiddenNames.tooltip": "Noms que cette machine n'affiche jamais au-dessus d'un mob endormi."
+  "oascore_demo.config.hiddenNames.tooltip": "Noms que cette machine n'affiche jamais au-dessus d'un mob endormi.",
+  "oascore_demo.category.ways": "Façons d'arriver",
+  "oascore_demo.group.everything": "Tout",
+  "oascore_demo.group.everything.tooltip": "Pour chaque mob sans règle à lui.",
+  "oascore_demo.config.mobWays": "Façons bloquées pour un mob",
+  "oascore_demo.config.mobWays.tooltip": "Une façon en rouge est bloquée.",
+  "oascore_demo.config.mobWays.natural": "Nature",
+  "oascore_demo.config.mobWays.spawner": "Cage",
+  "oascore_demo.config.mobWays.egg": "Œuf",
+  "oascore_demo.config.mobWays.command": "Ordre",
+  "oascore_demo.config.mobWays.natural.tooltip": "Tout seul dans le monde.",
+  "oascore_demo.config.mobWays.spawner.tooltip": "D'un générateur.",
+  "oascore_demo.config.mobWays.egg.tooltip": "D'un œuf.",
+  "oascore_demo.config.mobWays.command.tooltip": "D'une commande."
 }

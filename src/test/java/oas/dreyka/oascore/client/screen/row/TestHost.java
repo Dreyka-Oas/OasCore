@@ -52,6 +52,11 @@ final class TestHost implements RowHost {
     }
 
     @Override
+    public void valueChanged() {
+        shown.forEach(OptionRow::otherValueChanged);
+    }
+
+    @Override
     public OptionRow liveRow(OptionRow sent) {
         return shown.stream()
             .filter(row -> row.modId().equals(sent.modId()) && row.key().equals(sent.key()))

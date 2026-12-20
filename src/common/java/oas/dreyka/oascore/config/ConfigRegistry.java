@@ -100,14 +100,15 @@ public final class ConfigRegistry implements AutoCloseable {
     }
 
     public EditOutcome edit(String modId, String key, String text, Side side) {
+        EditKey target = EditKey.of(key);
         Optional<ModSettings> settings = find(modId);
-        Optional<Setting<?>> setting = settings.flatMap(found -> found.find(key)).filter(found -> found.side() == side);
+        Optional<Setting<?>> setting = settings.flatMap(found -> found.find(target.option())).filter(found -> found.side() == side);
         if (setting.isEmpty()) {
             return EditOutcome.refused("", Refusal.of(Refusal.Reason.UNKNOWN_OPTION));
         }
         ModSettings owner = settings.get();
         Path file = ConfigPaths.of(home.oasRoot(), modId).file(side);
-        return setting.get().submit(text, () -> save.upToDate(file), changed -> saveEdit(owner, side, changed));
+        return setting.get().submit(target.part(), text, () -> save.upToDate(file), changed -> saveEdit(owner, side, changed));
     }
 
     public ConfigEvents events() {

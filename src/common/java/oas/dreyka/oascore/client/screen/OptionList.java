@@ -13,6 +13,7 @@ import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.row.control.ChoiceRow;
 import oas.dreyka.oascore.client.screen.row.control.EntriesRow;
 import oas.dreyka.oascore.client.screen.row.control.FieldRow;
+import oas.dreyka.oascore.client.screen.row.control.FlagsRow;
 import oas.dreyka.oascore.client.screen.row.control.SliderRow;
 import oas.dreyka.oascore.client.screen.row.control.ToggleRow;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;
@@ -64,6 +65,10 @@ public final class OptionList extends ScrollList<ListRow> {
 
     public void flush() {
         optionRows().forEach(OptionRow::flush);
+    }
+
+    public void valueChanged() {
+        optionRows().forEach(OptionRow::otherValueChanged);
     }
 
     public void show(Map<String, List<OptionSchema>> options) {
@@ -134,7 +139,7 @@ public final class OptionList extends ScrollList<ListRow> {
         if (!option.display()) {
             return Side.RULES;
         }
-        return ConfigRegistry.global().find(modId).flatMap(settings -> settings.find(option.key()))
+        return ConfigRegistry.global().find(modId).flatMap(settings -> settings.find(option.optionKey()))
             .map(Setting::side).orElse(Side.LOCAL);
     }
 
@@ -146,6 +151,7 @@ public final class OptionList extends ScrollList<ListRow> {
             case INTEGER, DECIMAL -> SliderScale.fits(option)
                 ? new SliderRow(host, modId, option)
                 : new FieldRow(host, modId, option);
+            case FLAGS -> new FlagsRow(host, modId, option);
             case LIST -> new EntriesRow(host, modId, option);
         };
     }

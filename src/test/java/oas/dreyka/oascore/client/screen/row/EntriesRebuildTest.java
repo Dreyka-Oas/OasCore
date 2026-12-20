@@ -27,7 +27,7 @@ class EntriesRebuildTest {
     private static final int SCREEN_HEIGHT = 480;
     private static final OptionSchema WORDS = new OptionSchema("bannedWords", "limits", "Limits", false,
         OptionSchema.Kind.LIST, "Banned words", "", "[\"creeper\"]", "[\"creeper\",\"skeleton\",\"zombie\"]", "", "", 16, List.of(), List.of(),
-        Optional.of(ListFlavour.TEXT), Optional.empty(), 8);
+        Optional.of(ListFlavour.TEXT), Optional.empty(), 8, Optional.empty());
 
     private final List<String> sent = new ArrayList<>();
     private final List<Consumer<EditOutcome>> waiting = new ArrayList<>();

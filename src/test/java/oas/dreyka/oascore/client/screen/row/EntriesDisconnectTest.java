@@ -24,7 +24,7 @@ class EntriesDisconnectTest {
     private static final List<String> CONFIRMED = List.of("creeper", "skeleton", "zombie");
     private static final OptionSchema WORDS = new OptionSchema("bannedWords", "limits", "Limits", false,
         OptionSchema.Kind.LIST, "Banned words", "", "[\"creeper\"]", "[\"creeper\",\"skeleton\",\"zombie\"]", "", "", 16,
-        List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), 8);
+        List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), 8, Optional.empty());
 
     private final Object connection = new Object();
     private final RemoteEditor server = new RemoteEditor(edit -> {

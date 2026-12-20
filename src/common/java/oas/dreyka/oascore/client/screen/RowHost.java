@@ -20,5 +20,8 @@ public interface RowHost {
 
     void openPopup(Popup popup);
 
+    /** The server or the file took a value: the options shown from it are drawn again. */
+    void valueChanged();
+
     OptionRow liveRow(OptionRow sent);
 }

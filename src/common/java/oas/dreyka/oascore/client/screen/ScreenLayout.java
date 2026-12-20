@@ -20,8 +20,13 @@ public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) 
         return contentWidth - CONTROLS_WIDTH - NAME_GAP < NAME_FLOOR;
     }
 
-    public static int nameWidth(int contentWidth) {
-        return stacks(contentWidth) ? contentWidth : contentWidth - CONTROLS_WIDTH - NAME_GAP;
+    /** What controls asking for this much get once the name has its least room. */
+    public static int controlsWidth(int contentWidth, int wanted) {
+        return Math.min(wanted, contentWidth - NAME_GAP - NAME_FLOOR);
+    }
+
+    public static int nameWidth(int contentWidth, int controlsWidth) {
+        return stacks(contentWidth) ? contentWidth : contentWidth - controlsWidth - NAME_GAP;
     }
 
     private static ScreenLayout at(int screenWidth, int columnWidth) {
@@ -34,7 +39,7 @@ public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) 
     }
 
     public int nameWidth() {
-        return nameWidth(rowContentWidth);
+        return nameWidth(rowContentWidth, CONTROLS_WIDTH);
     }
 
     public int rowHeight() {

@@ -35,7 +35,7 @@ final class DrawableOptions {
     private static OptionSchema asRule(OptionSchema option) {
         return new OptionSchema(option.key(), option.category(), option.categoryTitle(), false, option.kind(),
             option.name(), option.tooltip(), option.defaultText(), option.currentText(), option.min(), option.max(),
-            option.maxLength(), option.choices(), option.choiceNames(), option.listFlavour(), option.idKind(), option.maxEntries());
+            option.maxLength(), option.choices(), option.choiceNames(), option.listFlavour(), option.idKind(), option.maxEntries(), option.line());
     }
 
     private static boolean kept(String modId, OptionSchema option, String origin) {
@@ -54,10 +54,15 @@ final class DrawableOptions {
             case BOOL -> true;
             case LIST -> ListEdit.of(option).isPresent();
             case TEXT -> option.maxLength() >= 1;
-            case CHOICE -> !option.choices().isEmpty() && option.choiceNames().size() == option.choices().size();
+            case FLAGS -> option.line().isPresent() && namesEveryChoice(option);
+            case CHOICE -> namesEveryChoice(option);
             case INTEGER, DECIMAL -> Stream.of(option.min(), option.max()).allMatch(text -> text.isEmpty() || isNumber(text))
                 && isNumber(option.currentText()) && isNumber(option.defaultText());
         };
+    }
+
+    private static boolean namesEveryChoice(OptionSchema option) {
+        return !option.choices().isEmpty() && option.choiceNames().size() == option.choices().size();
     }
 
     private static boolean isNumber(String text) {

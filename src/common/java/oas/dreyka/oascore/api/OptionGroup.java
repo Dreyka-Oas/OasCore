@@ -1,11 +1,16 @@
 package oas.dreyka.oascore.api;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
+import oas.dreyka.oascore.api.option.FlagLine;
+import oas.dreyka.oascore.api.option.FlagsOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
@@ -95,6 +100,15 @@ public final class OptionGroup {
     public ListOption<String> idList(String key, IdKind kind, List<String> defaultValue, int maxEntries) {
         Slot<List<String>> slot = listSlot(key, defaultValue);
         return addList(ListOption.ids(key, Objects.requireNonNull(kind), defaultValue, maxEntries, slot), slot);
+    }
+
+    /**
+     * @param groups the lines that are not ids, parents first
+     * @param ids one line per id, asked again each time the screen opens: registries are still filling when a mod starts
+     */
+    public <E extends Enum<E>> FlagsOption<E> flags(String key, Class<E> flags, List<FlagLine> groups, Supplier<List<FlagLine>> ids) {
+        Slot<Map<String, Set<E>>> slot = new Slot<>(Map.of());
+        return add(new FlagsOption<>(key, flags, groups, ids, slot), slot);
     }
 
     private <E> Slot<List<E>> listSlot(String key, List<E> defaultValue) {

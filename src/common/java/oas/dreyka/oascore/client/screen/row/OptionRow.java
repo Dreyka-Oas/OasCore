@@ -36,6 +36,11 @@ public abstract class OptionRow extends ListRow {
 
     protected abstract List<AbstractWidget> controls();
 
+    /** The room the controls ask for. A narrow screen gives less. */
+    protected int controlsWidth() {
+        return CONTROL_WIDTH;
+    }
+
     protected abstract void placeControls(int x, int y, int width);
 
     protected abstract void showValue(String text);
@@ -54,6 +59,10 @@ public abstract class OptionRow extends ListRow {
 
     public Optional<Popup> reopen(Popup previous) {
         return Optional.empty();
+    }
+
+    /** Another option of the screen holds a new value. */
+    public void otherValueChanged() {
     }
 
     public void flush() {
@@ -88,7 +97,7 @@ public abstract class OptionRow extends ListRow {
 
     @Override
     protected void widthChanged() {
-        face.resize(contentWidth());
+        face.resize(this);
     }
 
     @Override
@@ -134,6 +143,7 @@ public abstract class OptionRow extends ListRow {
         }
         if (outcome.isAccepted()) {
             showValue(outcome.currentText());
+            host.valueChanged();
             host.clearRefusal();
             return;
         }
