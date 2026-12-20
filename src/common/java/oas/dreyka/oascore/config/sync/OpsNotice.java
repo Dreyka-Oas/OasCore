@@ -26,9 +26,9 @@ public final class OpsNotice {
         }
         for (ModSettings settings : registry.registered()) {
             String modId = settings.modId();
-            registry.lastRulesReport(modId).filter(LoadReport::hasProblems).ifPresent(report ->
+            registry.lastRulesReport(modId).filter(report -> report.faults() > 0).ifPresent(report ->
                 player.sendSystemMessage(message("oascore.notice.load_problems", texts.name(modId),
-                    report.problems().size(), shownPath(modId, report.file()))));
+                    report.faults(), shownPath(modId, report.file()))));
         }
     }
 
@@ -40,8 +40,8 @@ public final class OpsNotice {
     }
 
     public static void problemsFound(MinecraftServer server, String modId, LoadReport report, ModTexts texts) {
-        if (isRules(modId, report.file())) {
-            tellOperators(server, message("oascore.notice.load_problems", texts.name(modId), report.problems().size(),
+        if (report.faults() > 0 && isRules(modId, report.file())) {
+            tellOperators(server, message("oascore.notice.load_problems", texts.name(modId), report.faults(),
                 shownPath(modId, report.file())));
         }
     }

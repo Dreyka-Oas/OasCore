@@ -16,6 +16,11 @@ public record LoadReport(Path file, List<Problem> problems) {
         return !problems.isEmpty();
     }
 
+    /** What the operators are told about: an old file put in its new place is no fault, only a line of the log. */
+    public long faults() {
+        return problems.stream().filter(problem -> problem.kind() != Kind.LEGACY_MOVED).count();
+    }
+
     public boolean needsCopyBeforeSave() {
         return problems.stream().anyMatch(problem -> COPIED_BEFORE_SAVE.contains(problem.kind()));
     }
