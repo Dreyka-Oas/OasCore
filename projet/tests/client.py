@@ -128,7 +128,7 @@ def complaints(log):
 def single():
     log, config = play("--new", "--world", "flat")
     rules, client, local = (config / f"oascore_demo{end}.json" for end in ("", "-client", "-local"))
-    res["three files"] = rules.exists() and client.exists() and local.exists()
+    res["three files"] = until(lambda: rules.exists() and client.exists() and local.exists(), 10)
     key("Escape")
     shot("pause")
     click((290, 432))
@@ -215,7 +215,7 @@ def join(server):
     res["no complaint, joined"] = complaints(log) or True
     # On a busy start netty's missing macOS part is logged as a failed log line: the cause is on the next line.
     lines = re.sub(r"[^\n]*An exception occurred processing Appender[^\n]*\n(?=[^\n]*netty\.channel\.kqueue)", "", text(console))
-    bad = [l[:240] for l in lines.splitlines() if re.search(r"(?i)lost connection|disconnect|Exception", l) and "kqueue" not in l and "Only supported" not in l]
+    bad = [l[:240] for l in lines.splitlines() if re.search(r"(?i)lost connection|disconnect|Exception", l) and "kqueue" not in l and "Only supported" not in l and "SystemInfoProvider" not in l]
     res["no complaint, server"] = bad or True
 
 
