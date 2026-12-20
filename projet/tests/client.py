@@ -65,13 +65,30 @@ def until(check, limit=6):
     return False
 
 
+def played_by_others():
+    """Folders of the game some running process works in: another test may play the same version."""
+    used = set()
+    for cwd in Path("/proc").glob("[0-9]*/cwd"):
+        try:
+            used.add(cwd.resolve())
+        except OSError:
+            pass
+    return used
+
+
+def own_folder(log):
+    """Folder of the game this test started: mcweb writes there the slot it gave, which also names the log."""
+    slot = log.parent.name.removeprefix("slot")
+    return next(m.parent for m in INSTANCES.glob(f"{V}-{L}*/.mcweb-slot") if m.read_text() == slot)
+
+
 def play(*options):
     """Starts the game and returns its log and its config folder."""
-    for old in INSTANCES.glob(f"{V}-{L}*/config/oas"):
-        shutil.rmtree(old / "oascore_demo", ignore_errors=True)
     said = SHOTS / f"{V}-{L}-play.txt"
     for _ in range(2):
         mc("stop")
+        for folder in set(INSTANCES.glob(f"{V}-{L}*")) - played_by_others():
+            shutil.rmtree(folder / "config/oas/oascore_demo", ignore_errors=True)
         # A file, not a pipe: the game keeps the pipe open and reading it would never end.
         with said.open("w") as f:
             subprocess.run(["mcweb", "play", V, L, str(JAR), "--lock", "--wait", "200", *options], stdout=f, stderr=f, stdin=subprocess.DEVNULL, timeout=500)
@@ -81,8 +98,7 @@ def play(*options):
         sys.exit(f"{V} {L} START FAIL {said.read_text()[-400:]}")
     time.sleep(1.5)
     log = Path(json.loads(re.search(r"\{.*\}", mc("status").stdout)[0])["log"])
-    configs = INSTANCES.glob(f"{V}-{L}*/config/oas/oascore_demo")
-    return log, max(configs, key=lambda folder: folder.stat().st_mtime)
+    return log, own_folder(log) / "config/oas/oascore_demo"
 
 
 def values(file):
