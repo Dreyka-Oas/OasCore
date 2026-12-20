@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.3.0
+
+This version brings OasCore to every major version of the game, on three loaders.
+
+- OasCore now runs on Minecraft 1.20.1, 1.21.1, 1.21.4, 1.21.8, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4.1, on Fabric,
+  NeoForge (from 1.21.1) and Forge. It was Fabric 26.1.2 only.
+- It needs the Java version of the game and nothing newer: 17 on 1.20.1, 21 on 1.21, 25 on 26. It asked for Java 27.
+- Fixed: after scrolling the settings, a button that had left the screen could still take the click meant for another
+  setting.
+- On Fabric the oldest loader accepted is the one Fabric API itself asks for, from 0.15.11 on 1.21.1 to 0.20.0 on 26.4.1.
+- There is one artifact per loader and version, `oas.dreyka.oascore:oascore-<loader>-<minecraft>`.
+- Names, commands and files did not change: existing settings are kept.

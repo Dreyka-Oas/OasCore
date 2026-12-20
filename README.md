@@ -1,13 +1,19 @@
 # OasCore
 
-OasCore is the library that every OAS mod for Fabric carries inside its jar. It does two jobs. It
-gives all OAS mods one settings screen, with one folder of files per mod, and it checks at startup
-that the APIs and the Java version those mods need are there, so a player reads a clear message
-instead of a crash.
+OasCore is the library that every OAS mod carries inside its jar. It gives all OAS mods one settings
+screen, with one folder of files per mod. On Fabric it also checks at startup that the APIs and the
+Java version those mods need are there, so a player reads a clear message instead of a crash.
 
-Players never install it on its own. Each OAS mod embeds a copy, and when several of them do,
-Fabric loads the newest. It runs on Minecraft 26.1.2 with Fabric Loader 0.19.5 or newer and needs
-Java 27. Fabric API 0.155.3 or newer is expected, and Mod Menu is optional.
+Players never install it on its own. Each OAS mod embeds a copy, and when several of them do, the
+loader keeps the newest.
+
+| Minecraft | Java | Fabric | NeoForge | Forge |
+|---|---|---|---|---|
+| 1.20.1 | 17 | yes | no | yes |
+| 1.21.1, 1.21.4, 1.21.8, 1.21.11 | 21 | yes | yes | yes |
+| 26.1.2, 26.2, 26.3, 26.4.1 | 25 | yes | yes | yes |
+
+Fabric needs Fabric API. Mod Menu is optional.
 
 ## Changing settings
 
@@ -67,6 +73,8 @@ rules file, the old one goes to `backup/` instead.
 
 ## When something is missing
 
+This part is for Fabric only: NeoForge and Forge already list missing mods on a screen of their own.
+
 Fabric refuses to start when a mod's required dependency is missing, and says so in an error window
 in English. OasCore takes over that check for the APIs and the Java version OAS mods need. It looks
 at all of them before the game starts, then lists every problem on one screen before the main menu,
@@ -84,8 +92,8 @@ dedicated server the same report goes to the log, in English, and the server sto
 
 ### Declaring settings
 
-A mod declares its settings as static fields of one class, then registers them from
-`onInitialize`. This class gives a mod three rules, one display setting and one machine setting:
+A mod declares its settings as static fields of one class, then registers them when it starts:
+from `onInitialize` on Fabric, from the constructor of the mod class on NeoForge and Forge. This class gives a mod three rules, one display setting and one machine setting:
 
 ```java
 public final class ExampleOptions {
@@ -123,17 +131,14 @@ public void onInitialize() {
 category of machine settings: a thread count, a graphics card index, anything that belongs to the
 computer rather than to the world. They load everywhere, a dedicated server included, from
 `<modid>-local.json`, and they never travel: no server sends them, and none replaces them on a
-client. A player changes them in the settings screen, a server owner in the file. `local` arrived
-in OasCore 1.1.0: a mod that uses it asks for `"oascore": ">=1.1.0"` in `depends`. The types are
+client. A player changes them in the settings screen, a server owner in the file. The types are
 `bool`, then `integer` and `decimal` with or without limits, `text` with a maximum length, and
-`choice` over any enum. Lists arrived in OasCore 1.2.0: `textList`, `integerList`, `decimalList`
-and `idList`, on rules, display and local alike. A list is stored as a JSON array, and the settings
+`choice` over any enum, and the lists `textList`, `integerList`, `decimalList` and `idList`. A list is stored as a JSON array, and the settings
 screen edits it from a field that opens a panel with suggestions. An `idList` takes an `IdKind`
 (`BLOCK`, `ITEM`, `ENTITY`, `DIMENSION` or `BIOME`), and every list takes an optional maximum
-number of entries as its last argument. A mod that uses lists asks for `"oascore": ">=1.2.0"` in
-`depends`. A 1.1.0 client connected to a server simply does not show the list rules. Keys and category names are camelCase. A default outside its limits, a key
-declared twice or a key that is not camelCase throws while the class loads, so the first launch
-fails on the mistake before it can reach a player's file.
+number of entries as its last argument. Keys and category names are camelCase. A default outside its
+limits, a key declared twice or a key that is not camelCase throws while the class loads, so the
+first launch fails on the mistake before it can reach a player's file.
 
 ```java
 public static final ListOption<String> IGNORED_BLOCKS =
@@ -156,7 +161,8 @@ public static final IntOption SEARCH_RADIUS =
 
 ### Names on screen
 
-The tab takes the mod's `name` and `icon` from its `fabric.mod.json`. Everything else on the screen
+The tab takes the mod's name and icon from its metadata: `name` and `icon` in `fabric.mod.json`,
+`displayName` and `logoFile` in `neoforge.mods.toml` or `mods.toml`. Everything else on the screen
 comes from the mod's own lang files:
 
 ```
@@ -169,7 +175,7 @@ comes from the mod's own lang files:
 The English file also feeds the `<modid>.md` explanation, which is why a dedicated server writes it
 in English too.
 
-### Declaring dependencies
+### Declaring dependencies on Fabric
 
 Fabric checks every entry of `depends` on its own, before OasCore can say anything. So an OAS mod
 keeps in `depends` what Fabric has to check itself, `minecraft` and `fabricloader` as in any Fabric
@@ -182,7 +188,7 @@ Fabric an empty entry point instead of the mod's class, and none of the mod's co
 
 ```json
 "depends": {
-  "oascore": ">=1.0.0"
+  "oascore": ">=1.3.0"
 },
 "recommends": {
   "java": ">=<Java release>",
@@ -206,45 +212,53 @@ A mixin config that already has a plugin of its own makes it extend `GatedMixinP
 
 ### Adding OasCore to the build
 
-OasCore reaches the other builds through the local Maven repository. Publish it from its own Gradle
-project, `versions/fabric/<version>/`, with `./gradlew publishToMavenLocal`, once and again after
-each change. The OAS mod then embeds it, with `oascore_version` set in its own `gradle.properties`:
+There is one artifact per loader and Minecraft version, `oas.dreyka.oascore:oascore-<loader>-<minecraft>`.
+Publish them to the local Maven repository with `./gradlew publishToMavenLocal`, once and again after
+each change, then depend on the one that fits:
 
-```kotlin
-repositories {
-    mavenLocal()
-}
+```groovy
+repositories { mavenLocal() }
 
-dependencies {
-    implementation("oas.dreyka.oascore:oascore:${project.property("oascore_version")}")
-    include("oas.dreyka.oascore:oascore:${project.property("oascore_version")}")
-}
+// fabric-loom from 26.1
+implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.3.0"
+// fabric-loom-remap before 26.1
+modImplementation "oas.dreyka.oascore:oascore-fabric-1.21.1:1.3.0"
+// ModDevGradle and ForgeGradle
+implementation "oas.dreyka.oascore:oascore-neoforge-1.21.1:1.3.0"
 ```
 
-`include` puts the OasCore jar inside the mod's jar, which is why players never install it.
+The mod's jar then carries OasCore, so players never install it. On Fabric the jar goes in
+`META-INF/jars/`, named in `fabric.mod.json` as `"jars": [{ "file": "META-INF/jars/<jar>" }]`, which
+`include` does for you. On NeoForge and Forge it goes in `META-INF/jarjar/` next to a `metadata.json`.
+`gradle/demo.gradle` writes both with a plain `Jar` task, for every version.
 
 ## Building and testing
 
-Building needs Java 27. The Gradle project sits in `versions/fabric/<version>/` and its wrapper
-downloads Gradle 9.8.0. From there:
+One Gradle project holds every version and loader. The Java versions it looks for are listed in
+`gradle.properties`. Jars land in `build/jars/`.
 
 ```
-./gradlew build                 compiles, runs the unit tests, builds the jar in build/libs/
-./gradlew test                  unit tests only
-./gradlew runGameTest           server game tests
-./gradlew runClientGameTest     client game tests in a game window, screenshots in
-                                build/run/clientGameTest/screenshots/
-./gradlew publishToMavenLocal   makes OasCore available to the other OAS mods' builds
+./gradlew build                                  every jar, with the unit tests
+./gradlew :neoforge-1.21.1:jar                   one jar, :<loader>-<minecraft>:
+./gradlew :fabric-26.4.1:test                    unit tests on one version
+./gradlew :fabric-26.4.1:runGameTest             tests inside a server
+./gradlew :fabric-26.4.1:runClientGameTest       tests inside a game window
+./gradlew demoJar                                the demo mod carrying OasCore, in build/demo/
 ```
 
-The `fixtures/` subproject builds the small test mods that trigger each case of the startup check.
-They never ship.
+`src/common` holds the behaviour, `src/<loader>` what one loader needs, and `src/compat` the few
+classes that change between Minecraft versions: `versions/<loader>/<minecraft>/gradle.properties`
+says which of them a version takes. `projet/tests/suite.md` lists every test and how to run it.
 
 ## Reporting a problem
 
-Bugs and questions go to the public tracker,
-[oascore-support](https://github.com/Dreyka-Oas/oascore-support), which has a form in English and
-one in French. Say which Minecraft version and which OAS mods you run, and attach `latest.log`.
+Bugs and ideas go to the [issues](https://github.com/Dreyka-Oas/OasCore/issues), in English or in
+French. Say which Minecraft version, loader and OAS mods you run, and attach `latest.log`.
+
+## Support
+
+OasCore is free. If it helps you, you can support its author on
+[Patreon](https://www.patreon.com/DreykaOas).
 
 ## License
 
