@@ -59,7 +59,7 @@ shutil.copy(JAR, D / "mods")
 if L == "fabric":
     launcher.fill_mods(D, [str(JAR)], V, L)
 (D / "eula.txt").write_text("eula=true\n")
-(D / "server.properties").write_text(f"online-mode=false\nserver-port={PORT}\nlevel-type=minecraft\\:flat\nview-distance=5\n"
+(D / "server.properties").write_text(f"online-mode=false\nwhite-list=false\nserver-port={PORT}\nlevel-type=minecraft\\:flat\nview-distance=5\n"
     "simulation-distance=5\nspawn-protection=0\ndifficulty=peaceful\ngamemode=creative\nmax-tick-time=-1\nenforce-secure-profile=false\n")
 oas = D / "config/oas"
 own = oas / "oascore_demo"
