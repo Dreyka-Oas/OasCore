@@ -102,8 +102,9 @@ def open_screen(done):
 
 
 def complaints(log):
+    # The address of the update notice answers once the site is online: a test of its own (see suite.md).
     return [l[:240] for l in log.read_text(errors="replace").splitlines()
-            if re.search(r"(?i)oascore|oas[./]dreyka", l) and "Assets URL" not in l and re.search(r"ERROR|FATAL|Exception|WARN|^\s+at ", l)]
+            if re.search(r"(?i)oascore|oas[./]dreyka", l) and "Assets URL" not in l and "Failed to process update information" not in l and re.search(r"ERROR|FATAL|Exception|WARN|^\s+at ", l)]
 
 
 def single():
