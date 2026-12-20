@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "contact": {
+    "homepage": "https://oascore.persodreykaoas.workers.dev",
+    "sources": "https://github.com/Dreyka-Oas/OasCore",
+    "issues": "https://github.com/Dreyka-Oas/OasCore/issues"
+  },
+  "icon": "assets/oascore/icon.png",
+  "environment": "*",
+  "languageAdapters": {
+    "oas": "oas.dreyka.oascore.boot.GatedLanguageAdapter"
+  },
+  "entrypoints": {
+    "preLaunch": ["oas.dreyka.oascore.boot.OasCorePreLaunch"],
+    "main": [{ "adapter": "oas", "value": "oas.dreyka.oascore.OasCoreMod" }],
+    "client": [{ "adapter": "oas", "value": "oas.dreyka.oascore.client.OasCoreClient" }],
+    "modmenu": [{ "adapter": "oas", "value": "oas.dreyka.oascore.client.entry.ModMenuEntry" }]
+  },
+  "mixins": ["${mixins}"],
+  "depends": {
+    "minecraft": "${minecraft_version}",
+    "fabricloader": ">=${loader_minimum}",
+    "java": ">=${java_version}"
+  },
+  "recommends": {
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": ["library"],
+      "links": {
+        "modmenu.youtube": "https://www.youtube.com/@OasWork",
+        "modmenu.patreon": "https://www.patreon.com/DreykaOas"
+      }
+    }
+  }
+}

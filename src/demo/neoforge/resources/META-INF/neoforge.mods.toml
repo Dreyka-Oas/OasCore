@@ -1,0 +1,16 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="oascore_demo"
+version="1.0.0"
+displayName="OasCore Demo"
+description="Tries every type of option of OasCore."
+
+[[dependencies.oascore_demo]]
+    modId="oascore"
+    type="required"
+    versionRange="[${mod_version},)"
+    ordering="AFTER"
+    side="BOTH"

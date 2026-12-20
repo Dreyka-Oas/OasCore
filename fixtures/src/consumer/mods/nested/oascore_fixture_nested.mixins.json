@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "oas.dreyka.oascore.fixture.nested.mixin",
+  "plugin": "oas.dreyka.oascore.boot.GatedMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["FixtureNestedMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,40 @@
+// A mod that exists only to try OasCore in the game: demoJar builds it with OasCore inside, as a real mod carries it.
+sourceSets {
+    demo {
+        java.srcDirs = [rootProject.file('src/demo/common/java'), rootProject.file("src/demo/$loader/java")]
+        resources.srcDirs = [rootProject.file('src/demo/common/resources'), rootProject.file("src/demo/$loader/resources")]
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
+def artifact = base.archivesName.get()
+def nested = "$artifact-${mod_version}.jar".toString()
+
+tasks.named('processDemoResources', ProcessResources) {
+    inputs.properties(mod_version: mod_version, nested: nested)
+    filesMatching(['fabric.mod.json', 'META-INF/*.toml']) { expand(mod_version: mod_version, nested: nested) }
+}
+
+// Forge and NeoForge find the jars inside a jar through this list. They keep the newest of each group and artifact.
+def jarList = tasks.register('demoJarList') {
+    def list = layout.buildDirectory.file('demo/metadata.json')
+    def text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([jars: [[
+        identifier: [group: 'oas.dreyka.oascore', artifact: artifact],
+        version: [range: "[$mod_version,)".toString(), artifactVersion: mod_version],
+        path: "META-INF/jarjar/$nested".toString(),
+        isObfuscated: minecraft_version == '1.20.1']]]))
+    inputs.property('text', text)
+    outputs.file(list)
+    doLast { list.get().asFile.text = text }
+}
+
+tasks.register('demoJar', Jar) {
+    dependsOn findProperty('shipped_task') ?: 'jar'
+    archiveFileName = "oascore-demo-$loader-${minecraft_version}.jar"
+    destinationDirectory = rootProject.layout.projectDirectory.dir('build/demo')
+    from sourceSets.demo.output
+    from(rootProject.file("build/jars/$nested")) { into(loader == 'fabric' ? 'META-INF/jars' : 'META-INF/jarjar') }
+    if (loader != 'fabric') {
+        from(jarList) { into 'META-INF/jarjar' }
+    }
+}

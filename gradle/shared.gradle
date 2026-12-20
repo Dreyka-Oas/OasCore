@@ -1,0 +1,52 @@
+// What every version of every loader has in common.
+apply plugin: 'maven-publish'
+
+version = mod_version
+group = 'oas.dreyka.oascore'
+base.archivesName = "${mod_id}-${loader}-${minecraft_version}"
+base.libsDirectory = rootProject.layout.projectDirectory.dir('build/jars')
+
+int classes = java_version as int
+java.toolchain.languageVersion = JavaLanguageVersion.of(classes)
+
+sourceSets.main {
+    def folders = ['common', loader] + compat.split(',').collect { "compat/${it.trim()}" }
+    java.srcDirs = folders.collect { rootProject.file("src/$it/java") }
+    resources.srcDirs = folders.collect { rootProject.file("src/$it/resources") }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = classes
+}
+
+// On Fabric the oldest loader accepted is the one Fabric API asks for, so nobody has to update for this mod alone.
+tasks.named('processResources', ProcessResources) {
+    def values = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license, mod_authors: mod_authors,
+                  mod_description: mod_description, minecraft_version: minecraft_version, java_version: java_version,
+                  loader_minimum: findProperty('loader_minimum') ?: loader_version.replaceAll(/^(\d+\.\d+).*/, '$1'),
+                  mixins: minecraft_version == '1.20.1' ? 'oascore.boot.mixins.json", "oascore.players.mixins.json' : 'oascore.boot.mixins.json']
+    inputs.properties values
+    filesMatching(['fabric.mod.json', 'META-INF/*.toml', '*.mixins.json']) { expand values }
+}
+
+tasks.named('jar', Jar) {
+    from rootProject.file('LICENSE')
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+// A mod carries the jar of its own version and loader: oas.dreyka.oascore:oascore-<loader>-<minecraft>:<version>
+afterEvaluate {
+    publishing.publications {
+        mod(MavenPublication) {
+            artifactId = base.archivesName.get()
+            artifact(tasks.named(findProperty('shipped_task') ?: 'jar'))
+        }
+    }
+}
+
+apply from: rootProject.file('gradle/demo.gradle')

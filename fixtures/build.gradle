@@ -1,0 +1,52 @@
+// Small Fabric mods that ask for things which are missing, to try the startup check. They never ship.
+// They touch nothing of the game, so one jar of each serves every Minecraft version.
+plugins {
+    id 'java'
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+sourceSets {
+    api
+    consumer { compileClasspath += sourceSets.api.output }
+}
+
+dependencies {
+    consumerCompileOnly 'net.fabricmc:fabric-loader:0.19.5'
+    consumerCompileOnly 'net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7'
+    consumerCompileOnly 'org.slf4j:slf4j-api:2.0.17'
+}
+
+def output = rootProject.layout.projectDirectory.dir('build/fixtures')
+
+def apiJars = ['1.0.0', '2.0.0'].collect { apiVersion ->
+    tasks.register("apiJar${apiVersion.replace('.', '')}", Jar) {
+        archiveFileName = "api-${apiVersion}.jar"
+        destinationDirectory = output
+        from sourceSets.api.output
+        from('src/api/template') { expand(version: apiVersion) }
+    }
+}
+
+// The jars of "nested" and "newer" miss the OasCore they carry: projet/tests/boot.py puts in the one of each version.
+def consumerJars = ['a', 'b', 'javaneed', 'nested', 'newer'].collect { fixture ->
+    tasks.register("${fixture}Jar", Jar) {
+        archiveFileName = "${fixture}.jar"
+        destinationDirectory = output
+        from(sourceSets.consumer.output) { include "oas/dreyka/oascore/fixture/$fixture/**" }
+        from "src/consumer/mods/$fixture"
+    }
+}
+
+tasks.register('fixtureJars') {
+    dependsOn apiJars, consumerJars
+}

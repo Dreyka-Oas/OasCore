@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "oascore_demo",
+  "version": "1.0.0",
+  "name": "OasCore Demo",
+  "environment": "*",
+  "entrypoints": {
+    "main": [{ "adapter": "oas", "value": "oas.dreyka.oascore.demo.DemoMod" }]
+  },
+  "jars": [{ "file": "META-INF/jars/${nested}" }],
+  "depends": {
+    "oascore": ">=${mod_version}"
+  }
+}

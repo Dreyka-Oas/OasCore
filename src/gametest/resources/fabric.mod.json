@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "oascore-gametest",
+  "version": "1.0.0",
+  "name": "OasCore Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["oas.dreyka.oascore.gametest.RuleEditGameTest"],
+    "fabric-client-gametest": [
+      "oas.dreyka.oascore.gametest.PendingEditClientGameTest",
+      "oas.dreyka.oascore.gametest.PopupKeysClientGameTest",
+      "oas.dreyka.oascore.gametest.ConfigScreenClientGameTest",
+      "oas.dreyka.oascore.gametest.EntryClientGameTest",
+      "oas.dreyka.oascore.gametest.ListFieldClientGameTest",
+      "oas.dreyka.oascore.gametest.ReadyRowClientGameTest",
+      "oas.dreyka.oascore.gametest.FallbackIconClientGameTest",
+      "oas.dreyka.oascore.gametest.InstallProblemClientGameTest",
+      "oas.dreyka.oascore.gametest.OneSidedRangeClientGameTest",
+      "oas.dreyka.oascore.gametest.WorldLeaveClientGameTest"
+    ]
+  },
+  "mixins": ["oascore-gametest.mixins.json"],
+  "depends": {
+    "oascore": "*",
+    "oascore_demo": "*"
+  }
+}

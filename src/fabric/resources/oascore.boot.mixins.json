@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "oas.dreyka.oascore.client.boot.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": ["SetScreenMixin", "QuickPlayConnectMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

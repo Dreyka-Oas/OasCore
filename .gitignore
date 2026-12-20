@@ -30,6 +30,8 @@ Thumbs.db
 docs/superpowers/
 PLAN.md
 projet/PROJECT.md
-projet/store/
-versions/*/*/scripts/
+projet/store/*
+!projet/store/links.md
+__pycache__/
+.ia/
 .superpowers/

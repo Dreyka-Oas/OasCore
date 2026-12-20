@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="${mod_license}"
+issueTrackerURL="https://github.com/Dreyka-Oas/OasCore/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+displayURL="https://oascore.persodreykaoas.workers.dev"
+updateJSONURL="https://oascore.persodreykaoas.workers.dev/updates/neoforge.json"
+logoFile="assets/oascore/icon.png"
+logoBlur=false
+authors="${mod_authors}"
+credits="${mod_authors}"
+description='''
+${mod_description}
+
+Patreon: https://www.patreon.com/DreykaOas
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${loader_minimum},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="[${minecraft_version}]"
+    ordering="NONE"
+    side="BOTH"
