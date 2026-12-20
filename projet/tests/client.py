@@ -1,0 +1,201 @@
+"""In-game check of one demo jar in mcweb: client.py <version> <loader> [--single | --join] [--keep].
+
+--single: a single player world, the pause menu button, the screen, every type of control.
+--join: the dedicated server of server.py with this client on it, rules sent by the server, rights, sync both ways.
+Both when none is given. Pictures go to $OASCORE_SHOTS, to be looked at."""
+import json, os, re, shutil, subprocess, sys, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+V, L = sys.argv[1:3]
+JAR = ROOT / f"build/demo/oascore-demo-{L}-{V}.jar"
+SHOTS = Path(os.environ.get("OASCORE_SHOTS", "/tmp/oascore-shots"))
+SHOTS.mkdir(parents=True, exist_ok=True)
+SERVER = Path(os.environ.get("OASCORE_SERVERS", "/tmp/oascore-servers")) / f"{V}-{L}"
+INSTANCES = Path.home() / ".local/share/mcweb/instances"
+TOGGLE, SLIDER_END, CHOICE, DONE = (969, 318), (1120, 390), (969, 534), (640, 671)
+LIMITS, DISPLAY, MACHINE = (100, 299), (120, 359), (110, 419)
+res = {}
+
+
+def mc(*words):
+    return subprocess.run(["mcweb", *map(str, words)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+
+
+def shot(name):
+    # The picture can be one frame late on a busy computer.
+    time.sleep(.7)
+    mc("shot", SHOTS / f"{V}-{L}-{name}.png")
+
+
+def click(at):
+    mc("click", *at)
+    time.sleep(.5)
+
+
+def key(code):
+    mc("key", code)
+    time.sleep(.5)
+
+
+def say(text):
+    key("KeyT")
+    mc("type", text)
+    time.sleep(.2)
+    key("Enter")
+
+
+def until(check, limit=6):
+    end = time.time() + limit
+    while time.time() < end:
+        if check():
+            return True
+        time.sleep(.1)
+    return False
+
+
+def play(*options):
+    """Starts the game and returns its log and its config folder."""
+    for old in INSTANCES.glob(f"{V}-{L}*/config/oas"):
+        shutil.rmtree(old / "oascore_demo", ignore_errors=True)
+    said = SHOTS / f"{V}-{L}-play.txt"
+    for _ in range(2):
+        mc("stop")
+        # A file, not a pipe: the game keeps the pipe open and reading it would never end.
+        with said.open("w") as f:
+            subprocess.run(["mcweb", "play", V, L, str(JAR), "--lock", "--wait", "200", *options], stdout=f, stderr=f, stdin=subprocess.DEVNULL, timeout=500)
+        if "in the world" in said.read_text():
+            break
+    else:
+        sys.exit(f"{V} {L} START FAIL {said.read_text()[-400:]}")
+    time.sleep(1.5)
+    log = Path(json.loads(re.search(r"\{.*\}", mc("status").stdout)[0])["log"])
+    configs = INSTANCES.glob(f"{V}-{L}*/config/oas/oascore_demo")
+    return log, max(configs, key=lambda folder: folder.stat().st_mtime)
+
+
+def values(file):
+    return {k: v for group in json.loads(file.read_text()).values() for k, v in group.items()}
+
+
+def open_screen(done):
+    """The first key after a world opens can be lost: tries again until a click on the first switch does its effect."""
+    for _ in range(4):
+        say("/oas oascore_demo")
+        time.sleep(.8)
+        click(TOGGLE)
+        if until(done, 3):
+            return True
+        key("Escape")
+    return False
+
+
+def complaints(log):
+    return [l[:240] for l in log.read_text(errors="replace").splitlines()
+            if re.search(r"(?i)oascore|oas[./]dreyka", l) and "Assets URL" not in l and re.search(r"ERROR|FATAL|Exception|WARN|^\s+at ", l)]
+
+
+def single():
+    log, config = play("--new", "--world", "flat")
+    rules, client, local = (config / f"oascore_demo{end}.json" for end in ("", "-client", "-local"))
+    res["three files"] = rules.exists() and client.exists() and local.exists()
+    key("Escape")
+    shot("pause")
+    click((290, 432))
+    shot("from-pause")
+    key("Escape")
+    key("Escape")
+    res["command and switch"] = open_screen(lambda: values(rules)["enabled"] is False)
+    res["switch read by the mod"] = until(lambda: "demo enabled = false" in log.read_text(errors="replace"))
+    click(SLIDER_END)
+    res["slider"] = until(lambda: values(rules)["sleepDistance"] > 200)
+    shot("general")
+    click(CHOICE)
+    shot("choice")
+    click((860, 636))
+    res["choice"] = until(lambda: values(rules)["sendMode"] == "one_by_one")
+    click(LIMITS)
+    click((1120, 390))
+    for _ in range(8):
+        mc("key", "Backspace")
+    mc("type", "Zzz")
+    key("Enter")
+    res["text"] = until(lambda: "Zzz" in values(rules)["nameTag"])
+    click((969, 534))
+    shot("list")
+    key("Escape")
+    click(DISPLAY)
+    click(TOGGLE)
+    res["display switch"] = until(lambda: values(client)["showParticles"] is False)
+    shot("display")
+    click(MACHINE)
+    click((1120, 449))
+    res["machine slider"] = until(lambda: values(local)["workerThreads"] > 10)
+    shot("machine")
+    click((640, 87))
+    mc("type", "son")
+    time.sleep(.4)
+    shot("search")
+    click(DONE)
+    time.sleep(.4)
+    rules.write_text(rules.read_text().replace('"enabled": false', '"enabled": true'))
+    res["hand edit in game"] = until(lambda: "demo enabled = true" in log.read_text(errors="replace"), 15)
+    say("/oas nothing_here")
+    shot("unknown")
+    res["no complaint"] = complaints(log) or True
+
+
+def join(server):
+    text = lambda file: file.read_text(errors="replace")
+    console = SERVER / "out.txt"
+    if "SERVER UP" not in server.stdout.readline():
+        sys.exit(f"{V} {L} SERVER FAIL")
+    log, config = play("--join", "localhost:25590")
+    rules = SERVER / "config/oas/oascore_demo/oascore_demo.json"
+    own = config / "oascore_demo.json"
+    res["rules of the server"] = until(lambda: "demo sleepDistance = 256" in text(log))
+    res["own file untouched"] = values(own)["sleepDistance"] == 48
+    say("/oas oascore_demo")
+    time.sleep(1)
+    click(TOGGLE)
+    shot("not-op")
+    key("Escape")
+    key("Escape")
+    key("Escape")
+    res["refused without rights"] = values(rules)["enabled"] is False
+    with (SERVER / "commands").open("a") as f:
+        f.write("op Testeur\n")
+    until(lambda: re.search("(?i)made testeur a server operator", text(console)))
+    time.sleep(.5)
+    res["operator changes a rule"] = open_screen(lambda: values(rules)["enabled"] is True)
+    res["heard by the server"] = until(lambda: "demo enabled = true" in text(console))
+    res["sent back to the client"] = until(lambda: "demo enabled = true" in text(log))
+    shot("op")
+    key("Escape")
+    rules.write_text(rules.read_text().replace('"sleepDistance": 256', '"sleepDistance": 33'))
+    res["hand edit sent to the client"] = until(lambda: "demo sleepDistance = 33" in text(log), 15)
+    res["own file still untouched"] = values(own)["sleepDistance"] == 48 and values(own)["enabled"] is True
+    # The server tells operators about the files it repaired: normal here. A packet refused is not.
+    res["no complaint, joined"] = complaints(log) or True
+    bad = [l[:240] for l in text(console).splitlines() if re.search(r"(?i)lost connection|disconnect|Exception", l) and "kqueue" not in l and "Only supported" not in l]
+    res["no complaint, server"] = bad or True
+
+
+# The server starts while the first game is being tested.
+server = None
+if "--single" not in sys.argv:
+    server = subprocess.Popen([sys.executable, "-I", str(HERE / "server.py"), V, L, "--stay", "--port", "25590"], stdout=subprocess.PIPE, text=True)
+try:
+    if "--join" not in sys.argv:
+        single()
+    if server:
+        join(server)
+finally:
+    if server and server.poll() is None:
+        (SERVER / "stop").write_text("")
+        server.wait(90)
+if "--keep" not in sys.argv:
+    mc("stop")
+good = sum(v is True for v in res.values())
+print(V, L, "PASS" if good == len(res) else "CHECK", good, "/", len(res), {k: v for k, v in res.items() if v is not True}, flush=True)
