@@ -2,10 +2,12 @@ package oas.dreyka.oascore.client.screen.row.control;
 
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.client.screen.IdLookup;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
@@ -13,9 +15,11 @@ import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.client.screen.model.PendingEntries;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
+import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.screen.widget.popup.entries.EntriesPopup;
 import oas.dreyka.oascore.client.screen.widget.popup.entries.IdSuggestions;
+import oas.dreyka.oascore.client.screen.widget.popup.grid.GridPopup;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class EntriesRow extends OptionRow {
@@ -24,7 +28,7 @@ public final class EntriesRow extends OptionRow {
     private final ListEdit edit;
     private final ChoiceButton button;
     private List<String> entries = List.of();
-    private Optional<EntriesPopup> panel = Optional.empty();
+    private Optional<ListPopup> panel = Optional.empty();
 
     public EntriesRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
@@ -37,17 +41,26 @@ public final class EntriesRow extends OptionRow {
 
     @Override
     public Optional<Popup> reopen(Popup previous) {
-        EntriesPopup reopened = panel();
+        ListPopup reopened = panel();
         reopened.keepPlace(previous);
         return Optional.of(reopened);
     }
 
-    private EntriesPopup panel() {
-        IdSuggestions ids = edit.idKind().map(kind -> IdSuggestions.of(IdLookup.game(), kind)).orElseGet(IdSuggestions::none);
-        EntriesPopup opened = new EntriesPopup(modId, key(), button, host.getFont(), edit, () -> pending().shown(entries),
-            this::send, ids);
+    private ListPopup panel() {
+        ListPopup opened = edit.idKind().filter(GridPopup::offers).map(this::grid).orElseGet(this::lines);
         panel = Optional.of(opened);
         return opened;
+    }
+
+    private ListPopup grid(IdKind kind) {
+        return new GridPopup(modId, key(), ScreenTexts.optionName(modId, option()), host.getFont(),
+            Minecraft.getInstance().getWindow().getGuiScaledWidth(), kind, edit, () -> pending().shown(entries), this::send);
+    }
+
+    private ListPopup lines() {
+        IdSuggestions ids = edit.idKind().map(kind -> IdSuggestions.of(IdLookup.game(), kind)).orElseGet(IdSuggestions::none);
+        return new EntriesPopup(modId, key(), button, host.getFont(), edit, () -> pending().shown(entries),
+            this::send, ids);
     }
 
     private void send(String json) {

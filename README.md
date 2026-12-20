@@ -135,7 +135,8 @@ client. A player changes them in the settings screen, a server owner in the file
 `bool`, then `integer` and `decimal` with or without limits, `text` with a maximum length, and
 `choice` over any enum, and the lists `textList`, `integerList`, `decimalList` and `idList`. A list is stored as a JSON array, and the settings
 screen edits it from a field that opens a panel with suggestions. An `idList` takes an `IdKind`
-(`BLOCK`, `ITEM`, `ENTITY`, `DIMENSION` or `BIOME`), and every list takes an optional maximum
+(`BLOCK`, `ITEM`, `ENTITY`, `DIMENSION` or `BIOME`; the first three open as a
+clickable grid of icons with a search field), and every list takes an optional maximum
 number of entries as its last argument. Keys and category names are camelCase. A default outside its
 limits, a key declared twice or a key that is not camelCase throws while the class loads, so the
 first launch fails on the mistake before it can reach a player's file.

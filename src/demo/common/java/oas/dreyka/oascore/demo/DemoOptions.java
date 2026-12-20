@@ -31,6 +31,7 @@ public final class DemoOptions {
     public static final ListOption<String> BANNED_WORDS = LIMITS.textList("bannedWords", List.of("creeper"), 16);
     public static final ListOption<String> CALM_MOBS = LIMITS.idList("calmMobs", IdKind.ENTITY,
         List.of("zombie", "skeleton", "creeper", "spider", "husk"));
+    public static final ListOption<String> SOFT_ITEMS = LIMITS.idList("softItems", IdKind.ITEM, List.of("white_wool", "feather"), 4);
 
     private static final OptionGroup DISPLAY = OPTIONS.display("display");
     public static final BoolOption SHOW_PARTICLES = DISPLAY.bool("showParticles", true);

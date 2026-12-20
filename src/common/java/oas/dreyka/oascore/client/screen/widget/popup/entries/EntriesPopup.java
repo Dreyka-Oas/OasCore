@@ -9,12 +9,13 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
+import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 
-public final class EntriesPopup implements Popup {
+public final class EntriesPopup implements ListPopup {
     private static final int FRAME_INSET = 4;
 
     private final String modId;
@@ -51,6 +52,7 @@ public final class EntriesPopup implements Popup {
         return key;
     }
 
+    @Override
     public void keepPlace(Popup previous) {
         if (previous instanceof EntriesPopup panel) {
             field.keepPlace(panel.field);
@@ -63,6 +65,7 @@ public final class EntriesPopup implements Popup {
         layout.fit(screenHeight);
     }
 
+    @Override
     public void answered(boolean accepted, Optional<Refusal> reason) {
         field.answered(accepted, reason);
     }

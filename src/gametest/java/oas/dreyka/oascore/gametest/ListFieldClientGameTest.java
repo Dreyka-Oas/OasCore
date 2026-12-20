@@ -22,8 +22,7 @@ import org.joml.Vector2i;
 
 public final class ListFieldClientGameTest implements FabricClientGameTest {
     private static final List<String> LANGUAGES = List.of("fr_fr", "en_us");
-    private static final String MOBS = "[\"minecraft:zombie\",\"minecraft:skeleton\",\"oasdemo:ghost\",\"minecraft:creeper\","
-        + "\"minecraft:spider\",\"minecraft:husk\",\"minecraft:cow\",\"minecraft:pig\",\"minecraft:sheep\"]";
+    private static final String WORDS = "[\"zombie\",\"skeleton\",\"ghost\",\"creeper\",\"spider\",\"husk\",\"cow\",\"pig\",\"sheep\"]";
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -43,7 +42,7 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
             context.getInput().resizeWindow(1920, 1080);
             TestScreens.useLanguage(context, "fr_fr");
             ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
-            addRefuseRemove(context, screen, "calmMobs", "ghast", "minecraft:ghast", DemoOptions.CALM_MOBS::get);
+            addRefuseRemove(context, screen, "bannedWords", "ghast", "ghast", DemoOptions.BANNED_WORDS::get);
             addRefuseRemove(context, screen, "highlightLevels", "7", 7, DemoOptions.HIGHLIGHT_LEVELS::get);
             addRefuseRemove(context, screen, "hiddenNames", "Steve", "Steve", DemoOptions.HIDDEN_NAMES::get);
             context.setScreen(() -> null);
@@ -51,28 +50,21 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
     }
 
     private static void capture(ClientGameTestContext context, TestSingleplayerContext world, String name) {
-        edit(context, world, "calmMobs", MOBS, Side.RULES);
+        edit(context, world, "bannedWords", WORDS, Side.RULES);
         edit(context, world, "highlightLevels", "[1,5,9,12]", Side.DISPLAY);
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
-        OptionRow mobs = ScreenSteps.readyRow(context, screen, "calmMobs");
+        OptionRow words = ScreenSteps.readyRow(context, screen, "bannedWords");
         context.takeScreenshot("oascore-list-closed-" + name);
 
-        EntriesPopup panel = open(context, screen, mobs);
+        EntriesPopup panel = open(context, screen, words);
         ScreenRectangle ghost = context.computeOnClient(client -> panel.line(2));
         TestScreens.pointAt(context, new Vector2i(ghost.left() + 10, ghost.top() + ghost.height() / 2));
         context.takeScreenshot("oascore-list-open-" + name);
 
-        context.getInput().typeChars("zom");
-        context.getInput().pressKey(InputConstants.KEY_DOWN);
-        TestScreens.pointAt(context, new Vector2i(0, 0));
-        context.takeScreenshot("oascore-list-suggestions-" + name);
-        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-
-        EntriesPopup again = open(context, screen, ScreenSteps.readyRow(context, screen, "calmMobs"));
         context.getInput().typeChars("zombie");
         context.getInput().pressKey(InputConstants.KEY_RETURN);
         ScreenSteps.await(context, "zombie refused as a duplicate", client ->
-            again.refusal().map(Refusal::reason).filter(Refusal.Reason.DUPLICATE::equals).isPresent());
+            panel.refusal().map(Refusal::reason).filter(Refusal.Reason.DUPLICATE::equals).isPresent());
         context.takeScreenshot("oascore-list-refused-" + name);
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 
@@ -80,7 +72,7 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
         open(context, screen, levels);
         context.takeScreenshot("oascore-list-full-" + name);
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-        edit(context, world, "calmMobs", DemoOptions.CALM_MOBS.format(DemoOptions.CALM_MOBS.defaultValue()), Side.RULES);
+        edit(context, world, "bannedWords", DemoOptions.BANNED_WORDS.format(DemoOptions.BANNED_WORDS.defaultValue()), Side.RULES);
         edit(context, world, "highlightLevels", "[1,5]", Side.DISPLAY);
     }
 

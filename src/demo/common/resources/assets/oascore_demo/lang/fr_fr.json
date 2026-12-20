@@ -49,6 +49,8 @@
   "oascore_demo.config.workerThreads.tooltip": "Fils que cette machine donne aux mobs endormis.",
   "oascore_demo.config.bannedWords": "Mots interdits",
   "oascore_demo.config.bannedWords.tooltip": "Mots que le nom d'un mob endormi ne peut pas contenir.",
+  "oascore_demo.config.softItems": "Objets doux",
+  "oascore_demo.config.softItems.tooltip": "Objets qui font un bon lit.",
   "oascore_demo.config.calmMobs": "Mobs calmes",
   "oascore_demo.config.calmMobs.tooltip": "Mobs qui s'endorment plus tôt.",
   "oascore_demo.config.highlightLevels": "Niveaux en relief",

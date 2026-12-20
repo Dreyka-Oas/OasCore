@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 import oas.dreyka.oascore.game.Names;
 
 /** What the screens draw with. Each group of versions has its own class of this name, over the drawing calls of the game. */
@@ -62,6 +63,10 @@ public final class Canvas {
 
     public void texture(String name, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, id(name), x, y, u, v, width, height, textureWidth, textureHeight);
+    }
+
+    public void item(ItemStack stack, int x, int y) {
+        graphics.renderItem(stack, x, y);
     }
 
     /** Shown over everything else once the screen is drawn. */

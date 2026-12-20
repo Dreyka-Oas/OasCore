@@ -49,6 +49,8 @@
   "oascore_demo.config.workerThreads.tooltip": "Threads this computer gives to sleeping mobs.",
   "oascore_demo.config.bannedWords": "Banned words",
   "oascore_demo.config.bannedWords.tooltip": "Words a sleeping mob's name may not hold.",
+  "oascore_demo.config.softItems": "Soft items",
+  "oascore_demo.config.softItems.tooltip": "Items that make a good bed.",
   "oascore_demo.config.calmMobs": "Calm mobs",
   "oascore_demo.config.calmMobs.tooltip": "Mobs that fall asleep sooner.",
   "oascore_demo.config.highlightLevels": "Highlighted levels",

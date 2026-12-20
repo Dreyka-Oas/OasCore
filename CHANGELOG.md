@@ -9,6 +9,8 @@ This version brings OasCore to every major version of the game, on three loaders
 - It needs the Java version of the game and nothing newer: 17 on 1.20.1, 21 on 1.21, 25 on 26. It asked for Java 27.
 - Fixed: after scrolling the settings, a button that had left the screen could still take the click meant for another
   setting.
+- A list of items, blocks or creatures opens as a grid of icons, like the creative inventory: click one to add or
+  remove it, or search it by name.
 - On Fabric the oldest loader accepted is the one Fabric API itself asks for, from 0.15.11 on 1.21.1 to 0.20.0 on 26.4.1.
 - There is one artifact per loader and version, `oas.dreyka.oascore:oascore-<loader>-<minecraft>`.
 - Names, commands and files did not change: existing settings are kept.

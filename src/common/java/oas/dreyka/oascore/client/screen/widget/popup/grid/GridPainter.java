@@ -1,0 +1,91 @@
+package oas.dreyka.oascore.client.screen.widget.popup.grid;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import oas.dreyka.oascore.client.screen.ScreenTexts;
+import oas.dreyka.oascore.client.screen.widget.ShortText;
+import oas.dreyka.oascore.client.view.Canvas;
+
+final class GridPainter {
+    private static final int FRAME_INSET = 4;
+    private static final int ICON_INSET = 2;
+    private static final int LETTERS_DROP = 6;
+    private static final int TEXT_DROP = 2;
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final int RED = 0xFFFF5555;
+    private static final int CHOSEN_EDGE = 0xFF55FF55;
+    private static final int CHOSEN_FILL = 0xFF1F5F1F;
+    private static final int CELL_FILL = 0xFF2B2B2B;
+    private static final int POINTED_FILL = 0xFF6A6A6A;
+    private static final String SCROLLER = "minecraft:widget/scroller";
+    private static final String SCROLLER_TRACK = "minecraft:widget/scroller_background";
+    private static final Component UNKNOWN = Component.translatable("oascore.screen.list.unknown");
+    private static final Component NOTHING = Component.translatable("oascore.screen.grid.nothing");
+    private static final Component HELP = Component.translatable("oascore.screen.grid.help");
+
+    private final GridLayout layout;
+
+    GridPainter(GridLayout layout) {
+        this.layout = layout;
+    }
+
+    void frame(Canvas canvas) {
+        canvas.frame(layout.left() + FRAME_INSET, layout.top() + FRAME_INSET,
+            layout.width() - 2 * FRAME_INSET, layout.height() - 2 * FRAME_INSET);
+    }
+
+    void title(Canvas canvas, Font font, Component title, String count) {
+        int countX = layout.contentLeft() + layout.contentWidth() - font.width(count);
+        canvas.text(font, count, countX, layout.titleTop(), ScreenTexts.GREY);
+        int room = countX - layout.contentLeft() - GridLayout.GAP;
+        canvas.text(font, ShortText.of(font, title.getString(), room).shown(), layout.contentLeft(), layout.titleTop(), WHITE);
+    }
+
+    void cells(Canvas canvas, Font font, List<GridEntry> shown, Set<String> chosen, int pointed) {
+        if (shown.isEmpty()) {
+            canvas.centered(font, NOTHING, layout.left() + layout.width() / 2, layout.cellsTop() + LETTERS_DROP, ScreenTexts.GREY);
+        }
+        for (int index = layout.firstShown(); index < layout.endShown(); index++) {
+            cell(canvas, font, shown.get(index), chosen.contains(shown.get(index).id()), index == pointed, index);
+        }
+        if (layout.scrolls()) {
+            canvas.sprite(SCROLLER_TRACK, layout.scrollbarX(), layout.cellsTop(), GridLayout.SCROLLBAR, layout.cellsHeight());
+            canvas.sprite(SCROLLER, layout.scrollbarX(), layout.handleTop(), GridLayout.SCROLLBAR, layout.handleHeight());
+        }
+    }
+
+    private void cell(Canvas canvas, Font font, GridEntry entry, boolean chosen, boolean pointed, int index) {
+        int left = layout.cellX(index) + 1;
+        int top = layout.cellY(index) + 1;
+        int right = left + GridLayout.CELL - 2;
+        int bottom = top + GridLayout.CELL - 2;
+        if (chosen) {
+            canvas.fill(left - 1, top - 1, right + 1, bottom + 1, CHOSEN_EDGE);
+        }
+        canvas.fill(left, top, right, bottom, pointed ? POINTED_FILL : chosen ? CHOSEN_FILL : CELL_FILL);
+        if (entry.icon().isEmpty()) {
+            canvas.centered(font, entry.letters(), (left + right) / 2, layout.cellY(index) + LETTERS_DROP,
+                entry.known() ? WHITE : RED);
+        } else {
+            canvas.item(entry.icon(), layout.cellX(index) + ICON_INSET, layout.cellY(index) + ICON_INSET);
+        }
+    }
+
+    void message(Canvas canvas, Font font, Component refusal) {
+        boolean refused = !refusal.getString().isEmpty();
+        String text = ShortText.of(font, (refused ? refusal : HELP).getString(), layout.contentWidth()).shown();
+        canvas.text(font, text, layout.contentLeft(), layout.messageTop() + TEXT_DROP, refused ? RED : ScreenTexts.GREY);
+    }
+
+    void tooltip(Canvas canvas, Font font, GridEntry entry, int mouseX, int mouseY) {
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        lines.add(entry.name().getVisualOrderText());
+        Component second = entry.known() ? Component.literal(entry.id()) : UNKNOWN;
+        lines.add(second.copy().withStyle(style -> style.withColor(ScreenTexts.GREY & 0xFFFFFF)).getVisualOrderText());
+        canvas.tooltip(font, lines, mouseX, mouseY);
+    }
+}

@@ -3,12 +3,8 @@ package oas.dreyka.oascore.client.entry;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -26,17 +22,16 @@ public final class OasCommand {
     }
 
     public static <S> LiteralArgumentBuilder<S> tree(ConfigRegistry registry, BiConsumer<S, Component> errors) {
-        return LiteralArgumentBuilder.<S>literal("oas")
-            .executes(context -> open(context.getSource(), errors, registry, ""))
-            .then(RequiredArgumentBuilder.<S, String>argument(MOD, StringArgumentType.word())
-                .suggests((context, builder) -> suggest(registry, builder))
-                .executes(context -> open(context.getSource(), errors, registry, StringArgumentType.getString(context, MOD))));
-    }
-
-    private static CompletableFuture<Suggestions> suggest(ConfigRegistry registry, SuggestionsBuilder builder) {
-        String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
-        modIds(registry).stream().filter(modId -> modId.startsWith(typed)).forEach(builder::suggest);
-        return builder.buildFuture();
+        LiteralArgumentBuilder<S> oas = LiteralArgumentBuilder.<S>literal("oas")
+            .executes(context -> open(context.getSource(), errors, registry, ""));
+        // Each mod is a word of the command, which the game completes by itself. From 26.4 it refuses suggestions that
+        // are not of its own types, and NeoForge then lets nobody into a world.
+        for (String modId : modIds(registry)) {
+            oas.then(LiteralArgumentBuilder.<S>literal(modId)
+                .executes(context -> open(context.getSource(), errors, registry, modId)));
+        }
+        return oas.then(RequiredArgumentBuilder.<S, String>argument(MOD, StringArgumentType.word())
+            .executes(context -> open(context.getSource(), errors, registry, StringArgumentType.getString(context, MOD))));
     }
 
     private static <S> int open(S source, BiConsumer<S, Component> errors, ConfigRegistry registry, String modId) {
