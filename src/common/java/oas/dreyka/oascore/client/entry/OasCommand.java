@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.entry;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -26,12 +27,14 @@ public final class OasCommand {
             .executes(context -> open(context.getSource(), errors, registry, ""));
         // Each mod is a word of the command, which the game completes by itself. From 26.4 it refuses suggestions that
         // are not of its own types, and NeoForge then lets nobody into a world.
-        for (String modId : modIds(registry)) {
+        List<String> known = modIds(registry);
+        for (String modId : known) {
             oas.then(LiteralArgumentBuilder.<S>literal(modId)
                 .executes(context -> open(context.getSource(), errors, registry, modId)));
         }
-        return oas.then(RequiredArgumentBuilder.<S, String>argument(MOD, StringArgumentType.word())
-            .executes(context -> open(context.getSource(), errors, registry, StringArgumentType.getString(context, MOD))));
+        return oas.then(new OtherWord<>(known, RequiredArgumentBuilder.<S, String>argument(MOD, StringArgumentType.word())
+            .executes(context -> open(context.getSource(), errors, registry, StringArgumentType.getString(context, MOD)))
+            .build()));
     }
 
     private static <S> int open(S source, BiConsumer<S, Component> errors, ConfigRegistry registry, String modId) {
@@ -52,5 +55,21 @@ public final class OasCommand {
 
     private static List<String> modIds(ConfigRegistry registry) {
         return registry.registered().stream().map(ModSettings::modId).toList();
+    }
+
+    /** Any word but the known mods. Without this the game writes in its log that each mod name could be read in two ways. */
+    private static final class OtherWord<S> extends ArgumentCommandNode<S, String> {
+        private final List<String> known;
+
+        OtherWord(List<String> known, ArgumentCommandNode<S, String> word) {
+            super(word.getName(), word.getType(), word.getCommand(), word.getRequirement(), word.getRedirect(),
+                word.getRedirectModifier(), word.isFork(), word.getCustomSuggestions());
+            this.known = known;
+        }
+
+        @Override
+        public boolean isValidInput(String input) {
+            return !known.contains(input) && super.isValidInput(input);
+        }
     }
 }

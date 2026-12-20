@@ -9,6 +9,7 @@ import com.mojang.brigadier.tree.ArgumentCommandNode;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.config.ConfigRegistry;
@@ -34,6 +35,21 @@ class OasCommandTest {
             assertEquals(List.of("second_mod"), completed(dispatcher, "oas se"));
             dispatcher.getRoot().getChild("oas").getChildren().stream().filter(ArgumentCommandNode.class::isInstance)
                 .forEach(node -> assertNull(((ArgumentCommandNode<?, ?>) node).getCustomSuggestions()));
+        }
+    }
+
+    @Test
+    void theNameOfAModIsReadInOneWayOnly() throws IOException {
+        try (ConfigRegistry registry = new ConfigRegistry(oasRoot, true, Clock.systemUTC(), TestTexts.NONE)) {
+            TestOptions.wrap(registry.define("first_mod")).local("machine").integer("cpuThreads", 2, 1, 64);
+            registry.register("first_mod");
+            CommandDispatcher<Object> dispatcher = new CommandDispatcher<>();
+            dispatcher.register(OasCommand.tree(registry, (source, error) -> { }));
+
+            List<String> ambiguities = new ArrayList<>();
+            dispatcher.findAmbiguities((parent, child, sibling, inputs) -> ambiguities.addAll(inputs));
+            assertEquals(List.of(), ambiguities);
+            assertEquals(0, dispatcher.parse("oas nothing_here", new Object()).getExceptions().size());
         }
     }
 
