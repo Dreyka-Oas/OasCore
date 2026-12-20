@@ -188,7 +188,9 @@ def join(server):
     res["own file still untouched"] = values(own)["sleepDistance"] == 48 and values(own)["enabled"] is True
     # The server tells operators about the files it repaired: normal here. A packet refused is not.
     res["no complaint, joined"] = complaints(log) or True
-    bad = [l[:240] for l in text(console).splitlines() if re.search(r"(?i)lost connection|disconnect|Exception", l) and "kqueue" not in l and "Only supported" not in l]
+    # On a busy start netty's missing macOS part is logged as a failed log line: the cause is on the next line.
+    lines = re.sub(r"[^\n]*An exception occurred processing Appender[^\n]*\n(?=[^\n]*netty\.channel\.kqueue)", "", text(console))
+    bad = [l[:240] for l in lines.splitlines() if re.search(r"(?i)lost connection|disconnect|Exception", l) and "kqueue" not in l and "Only supported" not in l]
     res["no complaint, server"] = bad or True
 
 
