@@ -3,7 +3,7 @@
 --single: a single player world, the pause menu button, the screen, every type of control.
 --join: the dedicated server of server.py with this client on it, rules sent by the server, rights, sync both ways.
 Both when none is given. Pictures go to $OASCORE_SHOTS, to be looked at."""
-import json, os, re, shutil, subprocess, sys, time
+import json, os, re, shutil, socket, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -17,6 +17,16 @@ INSTANCES = Path.home() / ".local/share/mcweb/instances"
 TOGGLE, SLIDER_END, CHOICE, DONE = (969, 318), (1120, 390), (969, 534), (640, 671)
 LIMITS, DISPLAY, MACHINE = (100, 299), (120, 359), (110, 419)
 res = {}
+
+
+def free_port():
+    # Other checks may run on the same computer.
+    with socket.socket() as probe:
+        probe.bind(("", 0))
+        return str(probe.getsockname()[1])
+
+
+PORT = free_port()
 
 
 def mc(*words):
@@ -151,7 +161,7 @@ def join(server):
     console = SERVER / "out.txt"
     if "SERVER UP" not in server.stdout.readline():
         sys.exit(f"{V} {L} SERVER FAIL")
-    log, config = play("--join", "localhost:25590")
+    log, config = play("--join", f"localhost:{PORT}")
     rules = SERVER / "config/oas/oascore_demo/oascore_demo.json"
     own = config / "oascore_demo.json"
     res["rules of the server"] = until(lambda: "demo sleepDistance = 256" in text(log))
@@ -185,7 +195,7 @@ def join(server):
 # The server starts while the first game is being tested.
 server = None
 if "--single" not in sys.argv:
-    server = subprocess.Popen([sys.executable, "-I", str(HERE / "server.py"), V, L, "--stay", "--port", "25590"], stdout=subprocess.PIPE, text=True)
+    server = subprocess.Popen([sys.executable, "-I", str(HERE / "server.py"), V, L, "--stay", "--port", PORT], stdout=subprocess.PIPE, text=True)
 try:
     if "--join" not in sys.argv:
         single()
