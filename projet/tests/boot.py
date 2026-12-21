@@ -1,4 +1,5 @@
-"""Startup check on a dedicated server: boot.py <version> [--port 25571]. Fabric only, the one loader that needs it.
+"""Startup check on a dedicated server: boot.py <version> [--port 25571] [--oldest]. Fabric only, the one
+loader that needs it. --oldest takes the oldest Fabric loader the mod accepts.
 
 Each scenario starts the real server with the small mods of fixtures/ and reads its log. Run `./gradlew fixtureJars`
 first. It shares the server folders of server.py: never run both at once on the same version."""
@@ -11,11 +12,12 @@ import launcher
 
 V = sys.argv[1]
 PORT = sys.argv[sys.argv.index("--port") + 1] if "--port" in sys.argv else "25571"
+OLDEST = "--oldest" in sys.argv
 FIX = ROOT / "build/fixtures"
 # The number of this version: jars of older ones may still lie in the same folder.
 NUMBER = re.search(r"mod_version=(.*)", (ROOT / "gradle.properties").read_text())[1]
 OASCORE = ROOT / f"build/jars/oascore-fabric-{V}-{NUMBER}.jar"
-D = Path(os.environ.get("OASCORE_SERVERS", "/tmp/oascore-servers")) / f"{V}-fabric"
+D = Path(os.environ.get("OASCORE_SERVERS", "/tmp/oascore-servers")) / (f"{V}-fabric" + "-oldest" * OLDEST)
 t = tuple(map(int, V.split(".")))
 JAVA = "/usr/lib/jvm/java-%s-openjdk/bin/java" % (25 if t >= (26,) else 21 if t >= (1, 20, 5) else 17)
 env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS")}
@@ -82,5 +84,5 @@ for name, (mods, api, expected, unwanted) in SCENARIOS.items():
         wrong.append(f"exit {p.returncode}")
     res[name] = wrong or True
 ok = all(v is True for v in res.values())
-print(V, "fabric boot", "PASS" if ok else "CHECK", sum(v is True for v in res.values()), "/", len(res), {k: v for k, v in res.items() if v is not True}, flush=True)
+print(V, "fabric boot" + " oldest loader" * OLDEST, "PASS" if ok else "CHECK", sum(v is True for v in res.values()), "/", len(res), {k: v for k, v in res.items() if v is not True}, flush=True)
 sys.exit(not ok)

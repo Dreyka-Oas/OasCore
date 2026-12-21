@@ -9,7 +9,7 @@ in `results.md`. A bug found gets a test that fails first.
 | 2 | Jars: the 26 build, metadata filled, icon inside | 26 | `./gradlew build demoJar` | build succeeds |
 | 3 | Dedicated server, one demo mod carrying OasCore (14 points) | 26 | `projet/tests/servers.sh`, then `server.py <version> fabric --oldest` | `PASS 14 / 14` |
 | 4 | In the game: single player, then joined to the dedicated server (22 points) | 26 | `projet/tests/clients.sh` | `PASS 22 / 22`, pictures looked at |
-| 5 | Startup check with missing, old and nested mods (7 scenarios) | 9 on Fabric | `./gradlew fixtureJars`, `projet/tests/boot.sh` | `PASS 7 / 7` |
+| 5 | Startup check with missing, old and nested mods (7 scenarios), on the newest and the oldest accepted loader | 9 on Fabric, twice | `./gradlew fixtureJars`, `projet/tests/boot.sh` | `PASS 7 / 7` |
 | 6 | Server game tests: a rule edited by an operator, refused to others | 26.1.2 and later, Fabric | `./gradlew runGameTest` | all pass |
 | 7 | Client game tests: every control with mouse and keyboard, search, lists, popups, icons, long names, startup screen, leaving a world, French and English | 26.1.2 and later, Fabric | `./gradlew runClientGameTest` | all pass, pictures looked at |
 | 8 | Update notice: the address in the jar answers, read by the loader without error | NeoForge, Forge | after the site is online: start one server of each with `versionCheck = true` in `config/fml.toml` | no `Failed to process update information` in the log |
