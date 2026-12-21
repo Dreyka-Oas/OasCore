@@ -15,7 +15,8 @@ public final class FieldRow extends OptionRow {
     public FieldRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
         int maxLength = option.kind() == OptionSchema.Kind.TEXT ? option.maxLength() : NUMBER_LENGTH;
-        this.box = new CommitBox(host.getFont(), ScreenTexts.optionName(modId, option), CONTROL_WIDTH, maxLength, this::submit);
+        this.box = new CommitBox(host.getFont(), ScreenTexts.optionName(modId, option), CONTROL_WIDTH, this::submit);
+        box.setMaxLength(maxLength);
         box.show(option.currentText());
     }
 

@@ -43,16 +43,16 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
             context.getInput().resizeWindow(1920, 1080);
             TestScreens.useLanguage(context, "fr_fr");
             ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
-            addRefuseRemove(context, screen, "bannedWords", "ghast", "ghast", DemoOptions.BANNED_WORDS::get);
-            addRefuseRemove(context, screen, "highlightLevels", "7", 7, DemoOptions.HIGHLIGHT_LEVELS::get);
-            addRefuseRemove(context, screen, "hiddenNames", "Steve", "Steve", DemoOptions.HIDDEN_NAMES::get);
+            addRefuseRemove(context, screen, new ListCase<>("bannedWords", "ghast", "ghast", DemoOptions.BANNED_WORDS::get));
+            addRefuseRemove(context, screen, new ListCase<>("highlightLevels", "7", 7, DemoOptions.HIGHLIGHT_LEVELS::get));
+            addRefuseRemove(context, screen, new ListCase<>("hiddenNames", "Steve", "Steve", DemoOptions.HIDDEN_NAMES::get));
             context.setScreen(() -> null);
         }
     }
 
     private static void capture(ClientGameTestContext context, TestSingleplayerContext world, String name) {
-        edit(context, world, "bannedWords", WORDS, Side.RULES);
-        edit(context, world, "highlightLevels", "[1,5,9,12]", Side.DISPLAY);
+        DemoRules.edit(world, "bannedWords", WORDS);
+        editDisplay(context, "highlightLevels", "[1,5,9,12]");
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         OptionRow words = ScreenSteps.readyRow(context, screen, "bannedWords");
         context.takeScreenshot("oascore-list-closed-" + name);
@@ -73,12 +73,15 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
         open(context, screen, levels);
         context.takeScreenshot("oascore-list-full-" + name);
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-        edit(context, world, "bannedWords", DemoOptions.BANNED_WORDS.format(DemoOptions.BANNED_WORDS.defaultValue()), Side.RULES);
-        edit(context, world, "highlightLevels", "[1,5]", Side.DISPLAY);
+        DemoRules.edit(world, "bannedWords", DemoOptions.BANNED_WORDS.format(DemoOptions.BANNED_WORDS.defaultValue()));
+        editDisplay(context, "highlightLevels", "[1,5]");
     }
 
-    private static <E> void addRefuseRemove(ClientGameTestContext context, ConfigScreen screen, String key, String typed,
-                                            E added, Supplier<List<E>> value) {
+    private static <E> void addRefuseRemove(ClientGameTestContext context, ConfigScreen screen, ListCase<E> tried) {
+        String key = tried.key();
+        String typed = tried.typed();
+        E added = tried.added();
+        Supplier<List<E>> value = tried.value();
         open(context, screen, ScreenSteps.readyRow(context, screen, key));
         context.getInput().typeChars(typed);
         context.getInput().pressKey(InputConstants.KEY_RETURN);
@@ -113,11 +116,10 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
         return context.computeOnClient(client -> (EntriesPopup) screen.overlay().popup().orElseThrow());
     }
 
-    private static void edit(ClientGameTestContext context, TestSingleplayerContext world, String key, String text, Side side) {
-        if (side == Side.RULES) {
-            DemoRules.edit(world, key, text);
-        } else {
-            context.runOnClient(client -> ConfigRegistry.global().edit(DemoOptions.MOD_ID, key, text, side));
-        }
+    private static void editDisplay(ClientGameTestContext context, String key, String text) {
+        context.runOnClient(client -> ConfigRegistry.global().edit(DemoOptions.MOD_ID, key, text, Side.DISPLAY));
+    }
+
+    private record ListCase<E>(String key, String typed, E added, Supplier<List<E>> value) {
     }
 }

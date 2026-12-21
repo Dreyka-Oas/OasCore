@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.view;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 
 /** Text on a button. One too long for its place slides from end to end, as in the game. */
@@ -14,8 +15,12 @@ final class Labels {
     private Labels() {
     }
 
-    static void centered(Canvas canvas, Component text, int left, int right, int top, int height, int color) {
+    static void centered(Canvas canvas, Component text, ScreenRectangle box, int color) {
         Font font = Minecraft.getInstance().font;
+        int left = box.left();
+        int right = box.right();
+        int top = box.top();
+        int height = box.height();
         int y = top + (height - font.lineHeight) / 2 + 1;
         int tooWide = font.width(text) - (right - left);
         if (tooWide <= 0) {

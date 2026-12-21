@@ -32,25 +32,23 @@ public final class HeadingRow extends ListRow {
     private ShortText shownTitle;
     private ShortText shownSubtitle;
 
-    private HeadingRow(String modId, String category, Component title, Component subtitle, boolean modHeading,
-                       ToIntFunction<String> measure) {
-        this.modId = modId;
-        this.category = category;
+    private HeadingRow(Section section, Component title, Component subtitle, ToIntFunction<String> measure) {
+        this.modId = section.modId();
+        this.category = section.category();
         this.title = title;
         this.subtitle = subtitle;
-        this.modHeading = modHeading;
+        this.modHeading = category.isEmpty();
         this.measure = measure;
         fit();
     }
 
     public static HeadingRow mod(String modId, Component name, ToIntFunction<String> measure) {
-        return new HeadingRow(modId, "", name, Component.empty(), true, measure);
+        return new HeadingRow(new Section(modId, ""), name, Component.empty(), measure);
     }
 
-    public static HeadingRow category(String modId, String category, Component title, Side side,
-                                      ToIntFunction<String> measure) {
+    public static HeadingRow category(Section section, Component title, Side side, ToIntFunction<String> measure) {
         Component subtitle = Component.translatable("oascore.screen.side." + side.name().toLowerCase(Locale.ROOT));
-        return new HeadingRow(modId, category, title, subtitle, false, measure);
+        return new HeadingRow(section, title, subtitle, measure);
     }
 
     @Override
@@ -107,5 +105,9 @@ public final class HeadingRow extends ListRow {
         if (hovered) {
             shownTitle.tooltip(canvas, font, mouseX, mouseY);
         }
+    }
+
+    /** The mod and category a heading opens; a mod heading has an empty category. */
+    public record Section(String modId, String category) {
     }
 }

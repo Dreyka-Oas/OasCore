@@ -29,6 +29,10 @@ final class EntriesTail {
         this.font = font;
     }
 
+    Font font() {
+        return font;
+    }
+
     void suggest(List<String> matching) {
         clearRefusal();
         suggestions = matching;

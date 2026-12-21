@@ -11,6 +11,7 @@ import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
 import oas.dreyka.oascore.client.screen.widget.popup.ChoicePopup;
+import oas.dreyka.oascore.client.screen.widget.popup.Choices;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
@@ -38,7 +39,7 @@ public final class ChoiceRow extends OptionRow {
             .mapToObj(index -> ScreenTexts.choiceName(modId, option, index))
             .toList();
         int selected = option.choices().indexOf(option.currentText());
-        return new ChoicePopup(modId, option.key(), button, names, selected, index -> pick(option.choices().get(index)));
+        return new ChoicePopup(modId, option.key(), button, new Choices(names, selected, index -> pick(option.choices().get(index))));
     }
 
     private void pick(String choice) {

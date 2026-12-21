@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.boot;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,6 +14,7 @@ import oas.dreyka.oascore.boot.text.BootKeys;
 import oas.dreyka.oascore.boot.text.BootText;
 import oas.dreyka.oascore.boot.text.ProblemText;
 import oas.dreyka.oascore.client.screen.ScreenLayout;
+import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.Links;
 import oas.dreyka.oascore.client.view.ScrollRow;
@@ -29,8 +31,8 @@ public final class ProblemRow extends ScrollRow {
     private final List<Line> lines = new ArrayList<>();
     private final TextButton download;
 
-    public ProblemRow(InstallProblem problem, BootText text, Font font, int textWidth, Screen owner) {
-        this.font = font;
+    public ProblemRow(InstallProblem problem, BootText text, int textWidth, Screen owner) {
+        this.font = Minecraft.getInstance().font;
         ChatFormatting kindColor = problem.kind() == InstallProblem.Kind.DOES_NOT_FIT ? ChatFormatting.GOLD : ChatFormatting.RED;
         Component kind = InstallProblemScreen.translated(text, BootKeys.kind(problem.kind())).withStyle(kindColor);
         add(InstallProblemScreen.translated(text, BootKeys.ROW, Component.literal(problem.targetName()), kind), textWidth, InstallProblemScreen.WHITE);
@@ -40,8 +42,8 @@ public final class ProblemRow extends ScrollRow {
         problem.violations().forEach(violation -> add(InstallProblemScreen.translated(text, BootKeys.VIOLATION,
             violation.requesterName(), violation.constraint()), textWidth, InstallProblemScreen.GRAY));
         download = new TextButton(BUTTON_WIDTH, ScreenLayout.WIDGET_HEIGHT, InstallProblemScreen.translated(text, BootKeys.DOWNLOAD),
-            () -> Links.ask(owner, problem.link()),
-            () -> InstallProblemScreen.translated(text, BootKeys.DOWNLOAD_NARRATION, problem.targetName()));
+            new ButtonPress(() -> Links.ask(owner, problem.link()),
+                () -> InstallProblemScreen.translated(text, BootKeys.DOWNLOAD_NARRATION, problem.targetName())));
     }
 
     @Override

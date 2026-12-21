@@ -1,7 +1,6 @@
 package oas.dreyka.oascore.client.screen.row;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
@@ -44,21 +43,25 @@ final class RowFace {
         return stacked ? row.bottom() - HEIGHT : row.middle() - HEIGHT / 2;
     }
 
-    void draw(OptionRow row, Canvas canvas, int mouseX, int mouseY, boolean hovered) {
-        Font font = Minecraft.getInstance().font;
+    void highlight(OptionRow row, Canvas canvas) {
+        canvas.fill(row.x(), row.y(), row.x() + row.width(), row.y() + row.height(), HOVER_FILL);
+    }
+
+    void draw(OptionRow row, Canvas canvas, int mouseX, int mouseY) {
         boolean stacked = ScreenLayout.stacks(row.contentWidth());
         int nameY = stacked ? row.top() + 1 : row.middle() - ScreenTexts.TEXT_HALF_HEIGHT;
-        if (hovered) {
-            canvas.fill(row.x(), row.y(), row.x() + row.width(), row.y() + row.height(), HOVER_FILL);
-        }
-        canvas.text(font, name.shown(), row.left(), nameY, NAME_COLOR);
+        canvas.text(Minecraft.getInstance().font, name.shown(), row.left(), nameY, NAME_COLOR);
         for (AbstractWidget widget : row.widgets()) {
             canvas.draw(widget, mouseX, mouseY);
         }
+    }
+
+    void tooltip(OptionRow row, Canvas canvas, int mouseX, int mouseY) {
+        boolean stacked = ScreenLayout.stacks(row.contentWidth());
         int nameRight = row.left() + ScreenLayout.nameWidth(row.contentWidth(), controlsWidth(row));
         boolean overName = stacked ? mouseY < controlsY(row, true) : mouseX < nameRight;
-        if (hovered && overName) {
-            canvas.tooltip(font, text.tooltip(row.option()), mouseX, mouseY);
+        if (overName) {
+            canvas.tooltip(Minecraft.getInstance().font, text.tooltip(row.option()), mouseX, mouseY);
         }
     }
 }

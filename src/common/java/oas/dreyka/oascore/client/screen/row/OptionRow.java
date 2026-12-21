@@ -109,7 +109,13 @@ public abstract class OptionRow extends ListRow {
 
     @Override
     protected void draw(Canvas canvas, int mouseX, int mouseY, boolean hovered) {
-        face.draw(this, canvas, mouseX, mouseY, hovered);
+        if (hovered) {
+            face.highlight(this, canvas);
+        }
+        face.draw(this, canvas, mouseX, mouseY);
+        if (hovered) {
+            face.tooltip(this, canvas, mouseX, mouseY);
+        }
     }
 
     protected void submit(String text) {

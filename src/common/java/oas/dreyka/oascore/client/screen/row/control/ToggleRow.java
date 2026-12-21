@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
+import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.TextButton;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
@@ -20,8 +21,8 @@ public final class ToggleRow extends OptionRow {
 
     public ToggleRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
-        this.toggle = new TextButton(CONTROL_WIDTH, CONTROL_HEIGHT, CommonComponents.EMPTY, this::turn,
-            () -> CommonComponents.optionNameValue(ScreenTexts.optionName(modId, option), CommonComponents.optionStatus(on)));
+        this.toggle = new TextButton(CONTROL_WIDTH, CONTROL_HEIGHT, CommonComponents.EMPTY, new ButtonPress(this::turn,
+            () -> CommonComponents.optionNameValue(ScreenTexts.optionName(modId, option), CommonComponents.optionStatus(on))));
         showValue(option.currentText());
     }
 

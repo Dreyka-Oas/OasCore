@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.game.GameScreens;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
+import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.IconButton;
 import oas.dreyka.oascore.config.ConfigRegistry;
 
@@ -37,8 +38,8 @@ public final class PauseMenuButton {
 
     private static IconButton leftOf(AbstractWidget options, Screen pause) {
         Component name = Component.translatable("oascore.pause.button");
-        IconButton button = new IconButton(SIZE, ICON, ICON_SIZE, name,
-            () -> GameScreens.open(new ConfigScreen(pause, "")), () -> name);
+        IconButton button = new IconButton(SIZE, new IconButton.Icon(ICON, ICON_SIZE), name,
+            ButtonPress.readingItsMessage(name, () -> GameScreens.open(new ConfigScreen(pause, ""))));
         button.setPosition(options.getX() - SIZE - GAP, options.getY());
         return button;
     }

@@ -79,9 +79,9 @@ class ListEditTest {
         assertTrue(ListEdit.of(ids(0)).isEmpty());
         assertTrue(ListEdit.of(ids(257)).isEmpty());
         assertTrue(ListEdit.of(ids(256)).isPresent());
-        assertTrue(ListEdit.of(list(ListFlavour.TEXT, Optional.empty(), "", "", 0, 8)).isEmpty());
-        assertTrue(ListEdit.of(list(ListFlavour.INTEGER, Optional.empty(), "a", "10", 0, 8)).isEmpty());
-        assertTrue(ListEdit.of(list(ListFlavour.ID, Optional.empty(), "", "", 256, 8)).isEmpty());
+        assertTrue(ListEdit.of(list(ListFlavour.TEXT, Optional.empty(), new Limits("", "", 0, 8))).isEmpty());
+        assertTrue(ListEdit.of(list(ListFlavour.INTEGER, Optional.empty(), new Limits("a", "10", 0, 8))).isEmpty());
+        assertTrue(ListEdit.of(list(ListFlavour.ID, Optional.empty(), new Limits("", "", 256, 8))).isEmpty());
     }
 
     private static ListEdit edit(OptionSchema option) {
@@ -89,23 +89,27 @@ class ListEditTest {
     }
 
     private static OptionSchema ids(int maxEntries) {
-        return list(ListFlavour.ID, Optional.of(IdKind.ENTITY), "", "", 256, maxEntries);
+        return list(ListFlavour.ID, Optional.of(IdKind.ENTITY), new Limits("", "", 256, maxEntries));
     }
 
     private static OptionSchema integers() {
-        return list(ListFlavour.INTEGER, Optional.empty(), "0", "10", 0, 8);
+        return list(ListFlavour.INTEGER, Optional.empty(), new Limits("0", "10", 0, 8));
     }
 
     private static OptionSchema decimals() {
-        return list(ListFlavour.DECIMAL, Optional.empty(), "0", "2", 0, 8);
+        return list(ListFlavour.DECIMAL, Optional.empty(), new Limits("0", "2", 0, 8));
     }
 
     private static OptionSchema texts() {
-        return list(ListFlavour.TEXT, Optional.empty(), "", "", 16, 8);
+        return list(ListFlavour.TEXT, Optional.empty(), new Limits("", "", 16, 8));
     }
 
-    static OptionSchema list(ListFlavour flavour, Optional<IdKind> kind, String min, String max, int maxLength, int maxEntries) {
+    private static OptionSchema list(ListFlavour flavour, Optional<IdKind> kind, Limits limits) {
         return new OptionSchema("mobs", "general", "General", false, OptionSchema.Kind.LIST, "Mobs", "", "[]", "[]",
-            min, max, maxLength, List.of(), List.of(), Optional.of(flavour), kind, maxEntries, Optional.empty());
+            limits.min(), limits.max(), limits.maxLength(), List.of(), List.of(), Optional.of(flavour), kind, limits.maxEntries(),
+            Optional.empty());
+    }
+
+    private record Limits(String min, String max, int maxLength, int maxEntries) {
     }
 }

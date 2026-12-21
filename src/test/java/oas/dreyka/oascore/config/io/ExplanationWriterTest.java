@@ -23,8 +23,8 @@ class ExplanationWriterTest {
 
     @Test
     void everyOptionGetsOneLineWithItsKeyTypeDefaultAndBounds() {
-        String text = ExplanationWriter.render(DemoSettings.standalone().settings, List.of(Side.values()), "Demo", ENGLISH,
-            LangFile.read("en_us"));
+        String text = ExplanationWriter.render(DemoSettings.standalone().settings, List.of(Side.values()), "Demo",
+            new ExplanationWriter.English(ENGLISH, LangFile.read("en_us")));
         List<String> lines = text.lines().toList();
         assertEquals("# Demo settings", lines.get(0));
         assertTrue(lines.contains("## General, in demo.json"), text);
@@ -43,7 +43,7 @@ class ExplanationWriterTest {
         general.integerList("levels", List.of(), 0, 10, 8);
         general.textList("names", List.of(), 16);
         general.decimalList("chances", List.of(), 0, 1);
-        List<String> lines = ExplanationWriter.render(settings, List.of(Side.RULES), "Demo", ENGLISH, LangFile.read("en_us")).lines().toList();
+        List<String> lines = ExplanationWriter.render(settings, List.of(Side.RULES), "Demo", new ExplanationWriter.English(ENGLISH, LangFile.read("en_us"))).lines().toList();
         assertTrue(lines.contains("- `blocks`: blocks. List of block ids, 64 at most. Default: [\"minecraft:stone\"]."), lines.toString());
         assertTrue(lines.contains("- `levels`: levels. List of whole numbers between 0 and 10, 8 at most. Default: []."), lines.toString());
         assertTrue(lines.contains("- `names`: names. List of texts of 16 characters at most, 64 at most. Default: []."), lines.toString());
@@ -56,7 +56,7 @@ class ExplanationWriterTest {
         OptionGroup general = TestOptions.wrap(settings).rules("general");
         general.decimal("radius", 4, 0, Double.POSITIVE_INFINITY);
         general.decimal("offset", 0, Double.NEGATIVE_INFINITY, 10);
-        List<String> lines = ExplanationWriter.render(settings, List.of(Side.RULES), "Demo", ENGLISH, LangFile.read("en_us")).lines().toList();
+        List<String> lines = ExplanationWriter.render(settings, List.of(Side.RULES), "Demo", new ExplanationWriter.English(ENGLISH, LangFile.read("en_us"))).lines().toList();
         assertTrue(lines.contains("- `radius`: radius. Number. Default: 4. At least 0."), lines.toString());
         assertTrue(lines.contains("- `offset`: offset. Number. Default: 0. At most 10."), lines.toString());
     }

@@ -21,12 +21,12 @@ final class ModItem extends ColumnItem {
     private final Consumer<String> onMod;
     private ShortText label;
 
-    ModItem(String modId, String name, String count, ToIntFunction<String> measure, Consumer<String> onMod) {
+    ModItem(String modId, String name, String count, ColumnHooks hooks) {
         this.modId = modId;
         this.name = name;
         this.count = count;
-        this.measure = measure;
-        this.onMod = onMod;
+        this.measure = hooks.measure();
+        this.onMod = hooks.onMod();
         this.label = fit();
     }
 

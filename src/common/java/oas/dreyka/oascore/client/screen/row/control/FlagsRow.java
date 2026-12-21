@@ -14,6 +14,7 @@ import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.FlagTexts;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
+import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.TextButton;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
@@ -32,8 +33,8 @@ public final class FlagsRow extends OptionRow {
         super(host, modId, option);
         for (int index = 0; index < option.choices().size(); index++) {
             int flag = index;
-            buttons.add(new TextButton(BUTTON_WIDTH, CONTROL_HEIGHT, CommonComponents.EMPTY, () -> turn(option.choices().get(flag)),
-                () -> CommonComponents.optionNameValue(ScreenTexts.optionName(modId, option), state(flag))));
+            buttons.add(new TextButton(BUTTON_WIDTH, CONTROL_HEIGHT, CommonComponents.EMPTY, new ButtonPress(() -> turn(option.choices().get(flag)),
+                () -> CommonComponents.optionNameValue(ScreenTexts.optionName(modId, option), state(flag)))));
         }
         showValue(option.currentText());
     }

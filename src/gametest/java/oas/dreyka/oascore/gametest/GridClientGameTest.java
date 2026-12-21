@@ -2,7 +2,6 @@ package oas.dreyka.oascore.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
-import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -51,20 +50,20 @@ public final class GridClientGameTest implements FabricClientGameTest {
 
     private static void clickAddsThenTakesOff(ClientGameTestContext context, ConfigScreen screen) {
         open(context, screen, "softItems");
-        toggle(context, screen, "minecraft:glass", DemoOptions.SOFT_ITEMS::get, true);
-        toggle(context, screen, "minecraft:glass", DemoOptions.SOFT_ITEMS::get, false);
+        toggle(context, screen, "minecraft:glass", true);
+        toggle(context, screen, "minecraft:glass", false);
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
     }
 
     private static void refusesOneTooMany(ClientGameTestContext context, ConfigScreen screen) {
         open(context, screen, "softItems");
-        toggle(context, screen, "minecraft:glass", DemoOptions.SOFT_ITEMS::get, true);
-        toggle(context, screen, "minecraft:sand", DemoOptions.SOFT_ITEMS::get, true);
+        toggle(context, screen, "minecraft:glass", true);
+        toggle(context, screen, "minecraft:sand", true);
         click(context, screen, "minecraft:stone");
         ScreenSteps.await(context, "a fifth item refused", client -> current(screen).refusal().map(Refusal::reason).isPresent());
         ScreenSteps.check(context.computeOnClient(client -> DemoOptions.SOFT_ITEMS.get().size() == 4), "softItems still at its limit");
-        toggle(context, screen, "minecraft:glass", DemoOptions.SOFT_ITEMS::get, false);
-        toggle(context, screen, "minecraft:sand", DemoOptions.SOFT_ITEMS::get, false);
+        toggle(context, screen, "minecraft:glass", false);
+        toggle(context, screen, "minecraft:sand", false);
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
     }
 
@@ -74,7 +73,7 @@ public final class GridClientGameTest implements FabricClientGameTest {
         context.getInput().pressKey(InputConstants.KEY_DOWN);
         context.getInput().pressKey(InputConstants.KEY_RETURN);
         ScreenSteps.await(context, "the ghast added from the keyboard", client -> DemoOptions.CALM_MOBS.get().contains("minecraft:ghast"));
-        toggle(context, screen, "minecraft:ghast", DemoOptions.CALM_MOBS::get, false);
+        toggle(context, screen, "minecraft:ghast", false);
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
     }
 
@@ -85,9 +84,9 @@ public final class GridClientGameTest implements FabricClientGameTest {
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
     }
 
-    private static void toggle(ClientGameTestContext context, ConfigScreen screen, String id, Supplier<List<String>> value, boolean held) {
+    private static void toggle(ClientGameTestContext context, ConfigScreen screen, String id, boolean held) {
         click(context, screen, id);
-        ScreenSteps.await(context, id + (held ? " added" : " taken off"), client -> value.get().contains(id) == held);
+        ScreenSteps.await(context, id + (held ? " added" : " taken off"), client -> chosen(screen).contains(id) == held);
         ScreenSteps.check(context.computeOnClient(client -> screen.overlay().showsPopup()), "the grid still open after a click");
     }
 
@@ -107,6 +106,10 @@ public final class GridClientGameTest implements FabricClientGameTest {
     private static void open(ClientGameTestContext context, ConfigScreen screen, String key) {
         OptionRow row = ScreenSteps.readyRow(context, screen, key);
         ScreenSteps.openPopup(context, screen, row, "the grid of " + key + " open");
+    }
+
+    private static List<String> chosen(ConfigScreen screen) {
+        return "calmMobs".equals(current(screen).key()) ? DemoOptions.CALM_MOBS.get() : DemoOptions.SOFT_ITEMS.get();
     }
 
     private static GridPopup current(ConfigScreen screen) {

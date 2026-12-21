@@ -9,6 +9,7 @@ import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import oas.dreyka.oascore.client.screen.widget.NumberSlider;
+import oas.dreyka.oascore.client.screen.widget.SliderActions;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
@@ -22,10 +23,10 @@ public final class SliderRow extends OptionRow {
 
     public SliderRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
-        this.box = new CommitBox(host.getFont(), ScreenTexts.optionName(modId, option), CONTROL_WIDTH, NUMBER_LENGTH,
-            this::submit);
+        this.box = new CommitBox(host.getFont(), ScreenTexts.optionName(modId, option), CONTROL_WIDTH, this::submit);
+        box.setMaxLength(NUMBER_LENGTH);
         this.slider = new NumberSlider(ScreenTexts.optionName(modId, option), SliderScale.of(option), CONTROL_WIDTH,
-            this::submit, this::askExact);
+            SliderActions.of(this::submit, this::askExact));
         box.whenFocusLost(this::leaveExact);
         showValue(option.currentText());
     }

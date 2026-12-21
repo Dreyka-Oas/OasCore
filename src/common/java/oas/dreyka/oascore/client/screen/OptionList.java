@@ -98,16 +98,12 @@ public final class OptionList extends ScrollList<ListRow> {
     public boolean showsSection(String modId, String category) {
         List<HeadingRow> headings = rows().stream()
             .filter(HeadingRow.class::isInstance).map(HeadingRow.class::cast).toList();
-        int index = sectionInView(headings.stream().map(HeadingRow::y).toList(), getY(), getHeight(),
-            scroll(), maxScroll());
+        boolean atEnd = maxScroll() > 0 && scroll() >= maxScroll();
+        int index = sectionInView(headings.stream().map(HeadingRow::y).toList(), getY(), getHeight(), atEnd);
         return index >= 0 && headings.get(index).isHeading(modId, category);
     }
 
-    static int sectionInView(List<Integer> headingTops, int listTop, int listHeight, double scroll, int maxScroll) {
-        return chosen(headingTops, listTop, listHeight, maxScroll > 0 && scroll >= maxScroll);
-    }
-
-    private static int chosen(List<Integer> headingTops, int listTop, int listHeight, boolean atEnd) {
+    static int sectionInView(List<Integer> headingTops, int listTop, int listHeight, boolean atEnd) {
         int chosen = -1;
         for (int index = 0; index < headingTops.size(); index++) {
             int top = headingTops.get(index);
@@ -118,7 +114,7 @@ public final class OptionList extends ScrollList<ListRow> {
                 chosen = index;
             }
         }
-        return atEnd && chosen < 0 ? chosen(headingTops, listTop, listHeight, false) : chosen;
+        return atEnd && chosen < 0 ? sectionInView(headingTops, listTop, listHeight, false) : chosen;
     }
 
     public Optional<OptionRow> row(String modId, String key) {
@@ -130,7 +126,7 @@ public final class OptionList extends ScrollList<ListRow> {
         for (OptionSchema option : modOptions) {
             if (!option.category().equals(category)) {
                 category = option.category();
-                rows.add(HeadingRow.category(modId, category, ScreenTexts.categoryTitle(modId, option),
+                rows.add(HeadingRow.category(new HeadingRow.Section(modId, category), ScreenTexts.categoryTitle(modId, option),
                     side(modId, option), host.getFont()::width));
             }
             rows.add(rowFor(modId, option));

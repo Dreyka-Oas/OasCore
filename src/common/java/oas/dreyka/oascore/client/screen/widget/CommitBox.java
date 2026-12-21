@@ -16,8 +16,8 @@ public final class CommitBox extends CodePointBox {
     private Runnable focusLost = () -> {
     };
 
-    public CommitBox(Font font, Component name, int width, int maxLength, Consumer<String> commit) {
-        super(font, width, ScreenLayout.WIDGET_HEIGHT, name, maxLength);
+    public CommitBox(Font font, Component name, int width, Consumer<String> commit) {
+        super(font, width, ScreenLayout.WIDGET_HEIGHT, name);
         this.commit = commit;
         setResponder(text -> markRefused(false));
     }

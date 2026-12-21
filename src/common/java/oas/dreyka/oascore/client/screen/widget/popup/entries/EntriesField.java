@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option.Parsed;
@@ -12,6 +11,7 @@ import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.client.screen.widget.CodePointBox;
+import oas.dreyka.oascore.client.screen.widget.popup.ListSource;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.Click;
 import oas.dreyka.oascore.client.view.KeyPress;
@@ -30,16 +30,15 @@ final class EntriesField {
     private final CodePointBox box;
     private Optional<String> sentText = Optional.empty();
 
-    EntriesField(EntriesLayout layout, EntriesTail tail, Font font, ListEdit edit, Supplier<List<String>> entries,
-                 Consumer<String> submit, IdSuggestions ids) {
+    EntriesField(EntriesLayout layout, EntriesTail tail, ListSource source, IdSuggestions ids) {
         this.layout = layout;
         this.tail = tail;
-        this.edit = edit;
-        this.entries = entries;
-        this.submit = submit;
+        this.edit = source.edit();
+        this.entries = source.entries();
+        this.submit = source.submit();
         this.ids = ids;
-        this.box = new CodePointBox(font, layout.width() - 2 * EntriesLayout.MARGIN, EntriesLayout.BOX_HEIGHT, ADD,
-            ListOption.LONGEST_ENTRY);
+        this.box = new CodePointBox(tail.font(), layout.width() - 2 * EntriesLayout.MARGIN, EntriesLayout.BOX_HEIGHT, ADD);
+        box.setMaxLength(ListOption.LONGEST_ENTRY);
         box.setResponder(this::typed);
         typed("");
     }

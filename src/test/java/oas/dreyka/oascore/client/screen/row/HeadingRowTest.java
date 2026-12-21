@@ -18,7 +18,7 @@ class HeadingRowTest {
 
     @Test
     void aHeadingWiderThanItsRowIsCutWithAnEllipsis() {
-        HeadingRow row = HeadingRow.category("demo", "general", Component.literal("Settings for sleeping players"), Side.RULES,
+        HeadingRow row = HeadingRow.category(new HeadingRow.Section("demo", "general"), Component.literal("Settings for sleeping players"), Side.RULES,
             text -> text.length() * 6);
 
         row.place(0, 0, 104);
@@ -58,6 +58,6 @@ class HeadingRowTest {
     }
 
     private static HeadingRow category(Side side) {
-        return HeadingRow.category("demo", "general", Component.literal("General"), side, String::length);
+        return HeadingRow.category(new HeadingRow.Section("demo", "general"), Component.literal("General"), side, String::length);
     }
 }

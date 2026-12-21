@@ -65,7 +65,8 @@ final class StatusBar {
         shown = text.get(new Shown(status, refusal, width - 2 * MARGIN));
     }
 
-    void extract(Canvas canvas, Font font, int y, int mouseX, int mouseY) {
+    void extract(Canvas canvas, int y, int mouseX, int mouseY) {
+        Font font = Minecraft.getInstance().font;
         int color = refusal.isPresent() ? REFUSAL_COLOR : STATUS_COLOR;
         int secondY = y + font.lineHeight + LINE_GAP;
         canvas.centered(font, shown.first(), width / 2, y, color);

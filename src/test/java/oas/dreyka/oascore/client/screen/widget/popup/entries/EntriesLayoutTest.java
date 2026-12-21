@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.row.TestFont;
 import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -75,7 +76,7 @@ class EntriesLayoutTest {
     @Test
     void theScrollbarHandleFollowsTheFirstLine() {
         EntriesLayout layout = fitted(200, new Shown(20, false, 0));
-        EntriesLines lines = new EntriesLines(layout, id -> false);
+        EntriesLines lines = new EntriesLines(layout, TestFont.fixedWidth(), id -> false);
         assertEquals(51, lines.handleHeight());
         assertEquals(48, lines.handleTop());
         for (int step = 0; step < 12; step++) {

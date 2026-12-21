@@ -102,7 +102,7 @@ public final class ScreenOverlay implements RowHost {
     }
 
     public void extract(Canvas canvas, int pointerX, int mouseX, int mouseY) {
-        status.extract(canvas, getFont(), screen.height - ScreenLayout.BOTTOM + ScreenTexts.TEXT_HALF_HEIGHT, pointerX, mouseY);
+        status.extract(canvas, screen.height - ScreenLayout.BOTTOM + ScreenTexts.TEXT_HALF_HEIGHT, pointerX, mouseY);
         popups.extract(canvas, getFont(), mouseX, mouseY);
     }
 

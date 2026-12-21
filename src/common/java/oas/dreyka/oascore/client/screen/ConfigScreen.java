@@ -7,12 +7,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.game.GameScreens;
+import oas.dreyka.oascore.client.screen.column.ColumnHooks;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ModelSource;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.overlay.ScreenOverlay;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.sync.SchemaReceiver;
+import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.Click;
 import oas.dreyka.oascore.client.view.KeyPress;
@@ -61,13 +63,14 @@ public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
         search.setValue(typed);
         search.setResponder(text -> refresh(0));
         ScreenLayout layout = ScreenLayout.of(width);
-        column = addRenderableWidget(new ModColumn(layout.columnWidth(), this::selectMod,
+        column = addRenderableWidget(new ModColumn(layout.columnWidth(), new ColumnHooks(font::width, this::selectMod,
             (modId, category) -> list.scrollTo(modId, category),
-            (modId, category) -> list.showsSection(modId, category)));
+            (modId, category) -> list.showsSection(modId, category))));
         column.place(0, ScreenLayout.TOP, layout.columnWidth(), layout.listHeight(height));
         list = addRenderableWidget(new OptionList(overlay));
         list.place(layout.listX(), ScreenLayout.TOP, layout.listWidth(), layout.listHeight(height));
-        TextButton done = addRenderableWidget(new TextButton(ScreenLayout.WIDE_WIDGET, ScreenLayout.WIDGET_HEIGHT, CommonComponents.GUI_DONE, this::onClose));
+        TextButton done = addRenderableWidget(new TextButton(ScreenLayout.WIDE_WIDGET, ScreenLayout.WIDGET_HEIGHT, CommonComponents.GUI_DONE,
+            ButtonPress.readingItsMessage(CommonComponents.GUI_DONE, this::onClose)));
         done.setPosition((width - ScreenLayout.WIDE_WIDGET) / 2, height - DONE_FROM_BOTTOM);
         refresh(scroll);
     }

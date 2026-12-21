@@ -10,6 +10,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
+import oas.dreyka.oascore.client.screen.widget.popup.ListSource;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
@@ -29,17 +30,16 @@ public final class EntriesPopup implements ListPopup {
     private final EntriesField field;
     private boolean closed;
 
-    public EntriesPopup(String modId, String key, AbstractWidget anchor, Font font, ListEdit edit,
-                        Supplier<List<String>> entries, Consumer<String> submit, IdSuggestions ids) {
-        this.modId = modId;
-        this.key = key;
-        this.edit = edit;
-        this.entries = entries;
-        this.submit = submit;
+    public EntriesPopup(ListSource source, AbstractWidget anchor, Font font, IdSuggestions ids) {
+        this.modId = source.modId();
+        this.key = source.key();
+        this.edit = source.edit();
+        this.entries = source.entries();
+        this.submit = source.submit();
         this.tail = new EntriesTail(font);
         this.layout = new EntriesLayout(anchor, new LiveEntries(entries, edit, tail, ids));
-        this.lines = new EntriesLines(layout, ids::isUnknown);
-        this.field = new EntriesField(layout, tail, font, edit, entries, submit, ids);
+        this.lines = new EntriesLines(layout, font, ids::isUnknown);
+        this.field = new EntriesField(layout, tail, source, ids);
     }
 
     @Override
@@ -142,12 +142,12 @@ public final class EntriesPopup implements ListPopup {
         canvas.frame(layout.left() + FRAME_INSET, layout.top() + FRAME_INSET,
             layout.width() - 2 * FRAME_INSET, layout.height() - 2 * FRAME_INSET);
         List<String> shown = entries.get();
-        lines.extract(canvas, font, shown, mouseX, mouseY);
+        lines.extract(canvas, shown, mouseX, mouseY);
         if (field.full()) {
-            lines.extractCount(canvas, font, shown.size() + " / " + edit.maxEntries());
+            lines.extractCount(canvas, shown.size() + " / " + edit.maxEntries());
         }
         field.extract(canvas, mouseX, mouseY);
         tail.extract(canvas, layout, mouseX, mouseY);
-        lines.extractTooltip(canvas, font, shown, mouseX, mouseY);
+        lines.extractTooltip(canvas, shown, mouseX, mouseY);
     }
 }

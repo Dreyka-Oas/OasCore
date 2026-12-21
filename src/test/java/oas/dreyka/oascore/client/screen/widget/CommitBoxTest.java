@@ -44,7 +44,9 @@ class CommitBoxTest {
     }
 
     private static CommitBox box(int maxLength) {
-        return new CommitBox(TestFont.fixedWidth(), Component.literal("Name"), 120, maxLength, text -> {
+        CommitBox box = new CommitBox(TestFont.fixedWidth(), Component.literal("Name"), 120, text -> {
         });
+        box.setMaxLength(maxLength);
+        return box;
     }
 }

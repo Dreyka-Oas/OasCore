@@ -7,7 +7,6 @@ import java.util.StringJoiner;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
-import oas.dreyka.oascore.api.option.DoubleOption;
 import oas.dreyka.oascore.api.option.FlagsOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
@@ -23,9 +22,8 @@ public final class ExplanationWriter {
     private ExplanationWriter() {
     }
 
-    public static String render(ModSettings settings, List<Side> sides, String modName, Map<String, String> modEnglish,
-                                Map<String, String> oasEnglish) {
-        Texts texts = new Texts(settings.modId(), modEnglish, oasEnglish);
+    public static String render(ModSettings settings, List<Side> sides, String modName, English english) {
+        Texts texts = new Texts(settings.modId(), english.mod(), english.oas());
         StringBuilder out = new StringBuilder();
         out.append("# ").append(texts.oas("oascore.explain.title", modName)).append(PARAGRAPH_END);
         out.append(texts.oas("oascore.explain.intro", modName)).append("\n");
@@ -99,6 +97,10 @@ public final class ExplanationWriter {
 
     private static String sentence(String text) {
         return text.endsWith(".") || text.endsWith("!") || text.endsWith("?") ? text : text + ".";
+    }
+
+    /** The English texts of the mod and of OasCore the explanation is written with. */
+    public record English(Map<String, String> mod, Map<String, String> oas) {
     }
 
     private record Texts(String modId, Map<String, String> modEnglish, Map<String, String> oasEnglish) {

@@ -9,6 +9,7 @@ import oas.dreyka.oascore.boot.report.InstallReport;
 import oas.dreyka.oascore.boot.text.BootKeys;
 import oas.dreyka.oascore.boot.text.BootText;
 import oas.dreyka.oascore.client.screen.ScreenLayout;
+import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.TextButton;
 import oas.dreyka.oascore.client.view.ViewScreen;
@@ -44,11 +45,13 @@ public final class InstallProblemScreen extends ViewScreen {
         int rowWidth = Math.min(width - SIDES, WIDEST_ROW);
         intro = font.split(translated(text, BootKeys.INTRO), rowWidth);
         List<ProblemRow> rows = report.problems().stream()
-            .map(problem -> new ProblemRow(problem, text, font, rowWidth - ProblemRow.BUTTON_WIDTH - BUTTON_GAP, this))
+            .map(problem -> new ProblemRow(problem, text, rowWidth - ProblemRow.BUTTON_WIDTH - BUTTON_GAP, this))
             .toList();
         ProblemList list = addRenderableWidget(new ProblemList(rowWidth, rows));
         list.place(0, LIST_TOP, width, height - LIST_TOP - FOOTER);
-        TextButton quit = addRenderableWidget(new TextButton(ScreenLayout.WIDE_WIDGET, ScreenLayout.WIDGET_HEIGHT, translated(text, BootKeys.QUIT), Minecraft.getInstance()::stop));
+        Component quitText = translated(text, BootKeys.QUIT);
+        TextButton quit = addRenderableWidget(new TextButton(ScreenLayout.WIDE_WIDGET, ScreenLayout.WIDGET_HEIGHT, quitText,
+            ButtonPress.readingItsMessage(quitText, Minecraft.getInstance()::stop)));
         quit.setPosition((width - ScreenLayout.WIDE_WIDGET) / 2, height - QUIT_FROM_BOTTOM);
     }
 

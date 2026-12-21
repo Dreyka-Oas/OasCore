@@ -17,6 +17,7 @@ import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.client.screen.widget.CodePointBox;
 import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
+import oas.dreyka.oascore.client.screen.widget.popup.ListSource;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.Click;
@@ -47,18 +48,18 @@ public final class GridPopup implements ListPopup {
     private int rowToRestore;
     private boolean closed;
 
-    public GridPopup(String modId, String key, Component title, Font font, int screenWidth, IdKind kind, ListEdit edit,
-                     Supplier<List<String>> entries, Consumer<String> submit) {
-        this.modId = modId;
-        this.key = key;
+    public GridPopup(ListSource source, Component title, Font font, int screenWidth) {
+        this.modId = source.modId();
+        this.key = source.key();
         this.title = title;
-        this.kind = kind;
-        this.edit = edit;
-        this.entries = entries;
-        this.submit = submit;
+        this.kind = source.edit().idKind().orElseThrow();
+        this.edit = source.edit();
+        this.entries = source.entries();
+        this.submit = source.submit();
         this.layout = new GridLayout(screenWidth);
-        this.painter = new GridPainter(layout);
-        this.box = new CodePointBox(font, layout.contentWidth(), GridLayout.BOX_HEIGHT, SEARCH, ListOption.LONGEST_ENTRY);
+        this.painter = new GridPainter(layout, font);
+        this.box = new CodePointBox(font, layout.contentWidth(), GridLayout.BOX_HEIGHT, SEARCH);
+        box.setMaxLength(ListOption.LONGEST_ENTRY);
         box.setResponder(this::search);
     }
 
@@ -195,12 +196,12 @@ public final class GridPopup implements ListPopup {
         List<String> chosen = entries.get();
         int pointed = layout.cellAt(mouseX, mouseY);
         painter.frame(canvas);
-        painter.title(canvas, font, title, chosen.size() + " / " + edit.maxEntries());
+        painter.title(canvas, title, chosen.size() + " / " + edit.maxEntries());
         canvas.draw(box, mouseX, mouseY);
-        painter.cells(canvas, font, shown, new HashSet<>(chosen), pointed == NONE ? keyboardCell : pointed);
-        painter.message(canvas, font, message);
+        painter.cells(canvas, shown, new HashSet<>(chosen), pointed == NONE ? keyboardCell : pointed);
+        painter.message(canvas, message);
         if (pointed != NONE) {
-            painter.tooltip(canvas, font, shown.get(pointed), mouseX, mouseY);
+            painter.tooltip(canvas, shown.get(pointed), mouseX, mouseY);
         }
     }
 

@@ -18,7 +18,7 @@ class NumberSliderTest {
     private int exactEntries;
     private long now = 1000;
     private final NumberSlider slider = new NumberSlider(Component.literal("Sleep distance"), new SliderScale(8, 256, 0),
-        90, sent::add, () -> exactEntries++, () -> now);
+        90, new SliderActions(sent::add, () -> exactEntries++, () -> now));
 
     @BeforeAll
     static void bootstrap() {

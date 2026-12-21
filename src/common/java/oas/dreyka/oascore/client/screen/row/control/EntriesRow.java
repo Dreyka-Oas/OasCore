@@ -7,7 +7,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.option.Refusal;
-import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.client.screen.IdLookup;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
@@ -16,6 +15,7 @@ import oas.dreyka.oascore.client.screen.model.PendingEntries;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
 import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
+import oas.dreyka.oascore.client.screen.widget.popup.ListSource;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.screen.widget.popup.entries.EntriesPopup;
 import oas.dreyka.oascore.client.screen.widget.popup.entries.IdSuggestions;
@@ -47,20 +47,23 @@ public final class EntriesRow extends OptionRow {
     }
 
     private ListPopup panel() {
-        ListPopup opened = edit.idKind().filter(GridPopup::offers).map(this::grid).orElseGet(this::lines);
+        ListPopup opened = edit.idKind().filter(GridPopup::offers).map(kind -> grid()).orElseGet(this::lines);
         panel = Optional.of(opened);
         return opened;
     }
 
-    private ListPopup grid(IdKind kind) {
-        return new GridPopup(modId, key(), ScreenTexts.optionName(modId, option()), host.getFont(),
-            Minecraft.getInstance().getWindow().getGuiScaledWidth(), kind, edit, () -> pending().shown(entries), this::send);
+    private ListPopup grid() {
+        return new GridPopup(source(), ScreenTexts.optionName(modId, option()), host.getFont(),
+            Minecraft.getInstance().getWindow().getGuiScaledWidth());
     }
 
     private ListPopup lines() {
         IdSuggestions ids = edit.idKind().map(kind -> IdSuggestions.of(IdLookup.game(), kind)).orElseGet(IdSuggestions::none);
-        return new EntriesPopup(modId, key(), button, host.getFont(), edit, () -> pending().shown(entries),
-            this::send, ids);
+        return new EntriesPopup(source(), button, host.getFont(), ids);
+    }
+
+    private ListSource source() {
+        return new ListSource(modId, key(), edit, () -> pending().shown(entries), this::send);
     }
 
     private void send(String json) {

@@ -1,6 +1,5 @@
 package oas.dreyka.oascore.client.view;
 
-import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -9,9 +8,10 @@ import net.minecraft.network.chat.Component;
 public abstract class ViewButton extends Button {
     private final Runnable action;
 
-    protected ViewButton(int width, int height, Component message, Runnable action, Supplier<Component> narration) {
-        super(0, 0, width, height, message, pressed -> action.run(), name -> wrapDefaultNarrationMessage(narration.get()));
-        this.action = action;
+    protected ViewButton(int width, int height, Component message, ButtonPress press) {
+        super(0, 0, width, height, message, pressed -> press.action().run(),
+            name -> wrapDefaultNarrationMessage(press.narration().get()));
+        this.action = press.action();
     }
 
     protected abstract void paint(Canvas canvas, int mouseX, int mouseY);

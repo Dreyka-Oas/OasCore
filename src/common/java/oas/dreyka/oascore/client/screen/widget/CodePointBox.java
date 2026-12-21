@@ -12,9 +12,8 @@ public class CodePointBox extends ViewBox {
 
     private int maxLength;
 
-    public CodePointBox(Font font, int width, int height, Component name, int maxLength) {
+    public CodePointBox(Font font, int width, int height, Component name) {
         super(font, width, height, name);
-        setMaxLength(maxLength);
     }
 
     @Override

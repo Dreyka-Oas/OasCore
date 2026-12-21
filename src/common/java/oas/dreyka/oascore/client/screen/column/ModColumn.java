@@ -5,9 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.BiPredicate;
-import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -27,18 +24,13 @@ public final class ModColumn extends ScrollList<ColumnItem> {
     private static final int OUTLINED = 0xFF000000;
 
     private final int wide;
-    private final Consumer<String> onMod;
-    private final BiConsumer<String, String> onCategory;
-    private final BiPredicate<String, String> inView;
+    private final ColumnHooks hooks;
     private ColumnItem selected;
 
-    public ModColumn(int width, Consumer<String> onMod, BiConsumer<String, String> onCategory,
-                     BiPredicate<String, String> inView) {
+    public ModColumn(int width, ColumnHooks hooks) {
         super(true, ColumnItem.HEIGHT);
         this.wide = width;
-        this.onMod = onMod;
-        this.onCategory = onCategory;
-        this.inView = inView;
+        this.hooks = hooks;
     }
 
     @Override
@@ -64,10 +56,10 @@ public final class ModColumn extends ScrollList<ColumnItem> {
     public void showMods(ScreenModel model, String selectedMod) {
         List<ColumnItem> items = new ArrayList<>();
         for (String modId : model.modIds()) {
-            items.add(new ModItem(modId, model.modName(modId), "", Minecraft.getInstance().font::width, onMod));
+            items.add(new ModItem(modId, model.modName(modId), "", hooks));
             if (modId.equals(selectedMod) && wide >= WIDTH) {
                 categories(model, modId).forEach((category, title) ->
-                    items.add(new CategoryItem(modId, category, title, Minecraft.getInstance().font::width, onCategory, inView)));
+                    items.add(new CategoryItem(modId, category, title, hooks)));
             }
         }
         show(items);
@@ -78,7 +70,7 @@ public final class ModColumn extends ScrollList<ColumnItem> {
         selected = null;
         show(found.entrySet().stream()
             .<ColumnItem>map(entry -> new ModItem(entry.getKey(), model.modName(entry.getKey()),
-                " (" + entry.getValue().size() + ")", Minecraft.getInstance().font::width, onMod))
+                " (" + entry.getValue().size() + ")", hooks))
             .toList());
     }
 

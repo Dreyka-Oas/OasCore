@@ -25,16 +25,18 @@ final class EntriesLines {
     private static final String SCROLLER_BACKGROUND = "minecraft:widget/scroller_background";
 
     private final EntriesLayout layout;
+    private final Font font;
     private final Predicate<String> unknown;
     private List<String> labelled = List.of();
     private List<ShortText> labels = List.of();
 
-    EntriesLines(EntriesLayout layout, Predicate<String> unknown) {
+    EntriesLines(EntriesLayout layout, Font font, Predicate<String> unknown) {
         this.layout = layout;
+        this.font = font;
         this.unknown = unknown;
     }
 
-    void extract(Canvas canvas, Font font, List<String> shown, int mouseX, int mouseY) {
+    void extract(Canvas canvas, List<String> shown, int mouseX, int mouseY) {
         List<ShortText> names = labels(font, shown);
         int hovered = layout.entryAt(mouseX, mouseY);
         int left = layout.left() + EntriesLayout.MARGIN;
@@ -51,7 +53,7 @@ final class EntriesLines {
         }
     }
 
-    void extractTooltip(Canvas canvas, Font font, List<String> shown, int mouseX, int mouseY) {
+    void extractTooltip(Canvas canvas, List<String> shown, int mouseX, int mouseY) {
         int hovered = layout.entryAt(mouseX, mouseY);
         if (hovered < 0 || mouseX >= layout.crossX()) {
             return;
@@ -63,7 +65,7 @@ final class EntriesLines {
         }
     }
 
-    void extractCount(Canvas canvas, Font font, String count) {
+    void extractCount(Canvas canvas, String count) {
         int x = layout.right() - EntriesLayout.MARGIN - font.width(count);
         canvas.text(font, count, x, layout.boxTop() - EntriesLayout.TAIL_LINE + COUNT_DROP, ScreenTexts.GREY);
     }

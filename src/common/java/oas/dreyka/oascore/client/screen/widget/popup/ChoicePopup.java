@@ -22,14 +22,13 @@ public final class ChoicePopup implements Popup {
     private int pointerY = UNSEEN;
     private boolean closed;
 
-    public ChoicePopup(String modId, String key, AbstractWidget anchor, List<Component> names, int selected,
-                       IntConsumer onPick) {
+    public ChoicePopup(String modId, String key, AbstractWidget anchor, Choices choices) {
         this.modId = modId;
         this.key = key;
-        this.onPick = onPick;
-        List<Component> kept = List.copyOf(names);
-        this.window = new ChoiceWindow(anchor, kept.size(), Math.max(selected, 0));
-        this.painter = new ChoicePainter(anchor, kept, selected, window);
+        this.onPick = choices.onPick();
+        List<Component> kept = List.copyOf(choices.names());
+        this.window = new ChoiceWindow(anchor, kept.size(), Math.max(choices.selected(), 0));
+        this.painter = new ChoicePainter(anchor, kept, choices.selected(), window);
         fit(Integer.MAX_VALUE);
     }
 

@@ -25,6 +25,6 @@ final class TestChoices {
     }
 
     static ChoicePopup choices(Button anchor, List<Component> names, int selected, IntConsumer onPick) {
-        return new ChoicePopup("demo", "sendMode", anchor, names, selected, onPick);
+        return new ChoicePopup("demo", "sendMode", anchor, new Choices(names, selected, onPick));
     }
 }

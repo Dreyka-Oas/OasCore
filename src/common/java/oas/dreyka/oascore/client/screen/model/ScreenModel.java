@@ -30,13 +30,15 @@ public final class ScreenModel {
     private final SettingEditor displayEditor;
     private State state;
 
-    private ScreenModel(State state, List<ModSchema> rules, List<ModSchema> display, SettingEditor rulesEditor,
-                        SettingEditor displayEditor) {
+    private ScreenModel(State state, EditedMods rules, EditedMods display) {
         this.state = state;
-        this.rulesEditor = rulesEditor;
-        this.displayEditor = displayEditor;
-        rules.forEach(mod -> this.rules.put(mod.modId(), DrawableOptions.drawn(mod)));
-        display.forEach(mod -> this.display.put(mod.modId(), DrawableOptions.drawn(mod)));
+        this.rulesEditor = rules.editor();
+        this.displayEditor = display.editor();
+        rules.mods().forEach(mod -> this.rules.put(mod.modId(), DrawableOptions.drawn(mod)));
+        display.mods().forEach(mod -> this.display.put(mod.modId(), DrawableOptions.drawn(mod)));
+    }
+
+    private record EditedMods(List<ModSchema> mods, SettingEditor editor) {
     }
 
     /** A new connection reports again the options the screen cannot draw. */
@@ -46,16 +48,16 @@ public final class ScreenModel {
 
     public static ScreenModel local(List<ModSchema> rules, List<ModSchema> display, SettingEditor rulesEditor,
                                     SettingEditor displayEditor) {
-        return new ScreenModel(State.LOCAL, rules, display, rulesEditor, displayEditor);
+        return new ScreenModel(State.LOCAL, new EditedMods(rules, rulesEditor), new EditedMods(display, displayEditor));
     }
 
     public static ScreenModel awaitingServer(List<ModSchema> display, SettingEditor serverEditor,
                                              SettingEditor displayEditor) {
-        return new ScreenModel(State.WAITING, List.of(), display, serverEditor, displayEditor);
+        return new ScreenModel(State.WAITING, new EditedMods(List.of(), serverEditor), new EditedMods(display, displayEditor));
     }
 
     public static ScreenModel withoutOasCore(List<ModSchema> display, SettingEditor displayEditor) {
-        return new ScreenModel(State.NO_OASCORE, List.of(), display, NO_RULES, displayEditor);
+        return new ScreenModel(State.NO_OASCORE, new EditedMods(List.of(), NO_RULES), new EditedMods(display, displayEditor));
     }
 
     public void acceptServer(RulesSchemaPayload payload) {

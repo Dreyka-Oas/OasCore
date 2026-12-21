@@ -128,8 +128,8 @@ public final class ConfigLoad {
 
     public void explain(ConfigPaths paths, ModSettings settings, List<Side> sides) {
         String modId = settings.modId();
-        String content = ExplanationWriter.render(settings, sides, texts.name(modId), texts.lang(modId, ModTexts.ENGLISH),
-            LangFile.read(ModTexts.ENGLISH));
+        String content = ExplanationWriter.render(settings, sides, texts.name(modId),
+            new ExplanationWriter.English(texts.lang(modId, ModTexts.ENGLISH), LangFile.read(ModTexts.ENGLISH)));
         try {
             ConfigFileWriter.writeIfChanged(paths.explanation(), content);
         } catch (IOException e) {

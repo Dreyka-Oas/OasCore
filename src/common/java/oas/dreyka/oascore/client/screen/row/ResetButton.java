@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
+import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.IconButton;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
@@ -15,8 +16,8 @@ final class ResetButton {
 
     ResetButton(String modId, OptionSchema option, Supplier<OptionSchema> current, Runnable press) {
         Component back = Component.translatable("oascore.screen.reset", ScreenTexts.value(modId, option, option.defaultText()));
-        this.button = new IconButton(OptionRow.CONTROL_HEIGHT, SPRITE, ICON, back, press,
-            () -> CommonComponents.optionNameValue(ScreenTexts.optionName(modId, current.get()), back));
+        this.button = new IconButton(OptionRow.CONTROL_HEIGHT, new IconButton.Icon(SPRITE, ICON), back, new ButtonPress(press,
+            () -> CommonComponents.optionNameValue(ScreenTexts.optionName(modId, current.get()), back)));
     }
 
     IconButton widget() {

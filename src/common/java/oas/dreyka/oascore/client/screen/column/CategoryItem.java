@@ -25,14 +25,13 @@ final class CategoryItem extends ColumnItem {
     private final BiPredicate<String, String> inView;
     private ShortText label;
 
-    CategoryItem(String modId, String category, Component title, ToIntFunction<String> measure,
-                 BiConsumer<String, String> onCategory, BiPredicate<String, String> inView) {
-        this.inView = inView;
+    CategoryItem(String modId, String category, Component title, ColumnHooks hooks) {
+        this.inView = hooks.inView();
         this.modId = modId;
         this.category = category;
         this.title = title;
-        this.measure = measure;
-        this.onCategory = onCategory;
+        this.measure = hooks.measure();
+        this.onCategory = hooks.onCategory();
         this.label = fit();
     }
 

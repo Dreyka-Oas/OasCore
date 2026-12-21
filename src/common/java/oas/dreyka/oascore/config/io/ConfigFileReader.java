@@ -38,11 +38,11 @@ public final class ConfigFileReader {
         } catch (JsonFile.Unreadable e) {
             return unreadable(file, e.getMessage());
         }
-        return readValues(file, values, settings, side, parsing);
+        return readValues(file, new Written(values, parsing), settings, side);
     }
 
-    private static Outcome readValues(Path file, Map<String, JsonElement> values, ModSettings settings, Side side,
-            List<LoadReport.Problem> parsing) {
+    private static Outcome readValues(Path file, Written read, ModSettings settings, Side side) {
+        Map<String, JsonElement> values = read.values();
         List<Setting<?>> sideSettings = settings.settings(side);
         Set<String> optionKeys = sideSettings.stream().map(Setting::key).collect(Collectors.toCollection(LinkedHashSet::new));
         Set<String> exact = values.keySet().stream().filter(optionKeys::contains).collect(Collectors.toSet());
@@ -54,7 +54,7 @@ public final class ConfigFileReader {
         Map<String, JsonElement> byOption = new LinkedHashMap<>();
         repair.repaired().forEach((written, key) -> byOption.put(key, values.get(written)));
         exact.forEach(key -> byOption.put(key, values.get(key)));
-        List<LoadReport.Problem> problems = new ArrayList<>(parsing);
+        List<LoadReport.Problem> problems = new ArrayList<>(read.parsing());
         problems.addAll(repair.problems());
         List<Found<?>> found = new ArrayList<>();
         for (Setting<?> setting : sideSettings) {
@@ -64,6 +64,9 @@ public final class ConfigFileReader {
             }
         }
         return new Outcome(Status.READ, found, new LoadReport(file, problems));
+    }
+
+    private record Written(Map<String, JsonElement> values, List<LoadReport.Problem> parsing) {
     }
 
     private static Map<String, JsonElement> flatten(JsonObject root, List<LoadReport.Problem> problems) {
