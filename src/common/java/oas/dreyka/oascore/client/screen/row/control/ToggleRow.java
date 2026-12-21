@@ -9,7 +9,7 @@ import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.TextButton;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 /** A yes or no option: a button that says which, a click turns it over. */
 public final class ToggleRow extends OptionRow {

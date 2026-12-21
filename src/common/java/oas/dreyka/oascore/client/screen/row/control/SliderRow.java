@@ -12,7 +12,7 @@ import oas.dreyka.oascore.client.screen.widget.NumberSlider;
 import oas.dreyka.oascore.client.screen.widget.SliderActions;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;
 import oas.dreyka.oascore.client.view.KeyPress;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public final class SliderRow extends OptionRow {
     private final NumberSlider slider;

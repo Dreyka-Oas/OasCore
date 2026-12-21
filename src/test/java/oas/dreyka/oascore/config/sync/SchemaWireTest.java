@@ -10,13 +10,13 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ModTexts;
-import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.settings.DemoSettings;
 import oas.dreyka.oascore.config.fixture.GameBoot;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import static oas.dreyka.oascore.config.sync.payload.TestSchemas.option;
+import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.option;
 
 class SchemaWireTest {
     private static final String LONG_TOOLTIP = "a" + "\uD840\uDC00".repeat(699);

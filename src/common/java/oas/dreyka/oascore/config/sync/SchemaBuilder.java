@@ -23,8 +23,8 @@ import oas.dreyka.oascore.config.EditKey;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.Setting;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public final class SchemaBuilder {
     static final int MAX_TEXT = 500;

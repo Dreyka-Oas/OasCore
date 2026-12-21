@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Optional;
 import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.client.sync.SettingEditor;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 /** Mods and options as the screen model gets them, for its tests. */
 final class TestModels {

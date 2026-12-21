@@ -2,9 +2,10 @@ package oas.dreyka.oascore.client.screen.model;
 
 import java.math.BigDecimal;
 import java.util.stream.Stream;
+import oas.dreyka.oascore.client.screen.model.list.ListEdit;
 import oas.dreyka.oascore.config.sync.ReportedOnce;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -14,7 +14,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
-import oas.dreyka.oascore.config.fixture.MachineSettings;
+import oas.dreyka.oascore.config.fixture.settings.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.fixture.Waits;
 import org.junit.jupiter.api.AfterEach;

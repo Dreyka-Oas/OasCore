@@ -10,7 +10,7 @@ import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.view.Canvas;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public abstract class OptionRow extends ListRow {
     public static final int CONTROL_WIDTH = 140;

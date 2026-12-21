@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.IconButton;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 final class ResetButton {
     private static final int ICON = 13;

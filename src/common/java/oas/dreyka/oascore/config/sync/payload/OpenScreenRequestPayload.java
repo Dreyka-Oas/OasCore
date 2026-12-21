@@ -1,5 +1,7 @@
 package oas.dreyka.oascore.config.sync.payload;
 
+import oas.dreyka.oascore.config.sync.payload.wire.WireCodec;
+
 public record OpenScreenRequestPayload() implements OasPacket {
     public static final OpenScreenRequestPayload INSTANCE = new OpenScreenRequestPayload();
     public static final WireCodec<OpenScreenRequestPayload> CODEC = WireCodec.of((buffer, request) -> {

@@ -13,7 +13,7 @@ import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.scroll.ScrollList;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public final class ModColumn extends ScrollList<ColumnItem> {
     public static final int WIDTH = 130;

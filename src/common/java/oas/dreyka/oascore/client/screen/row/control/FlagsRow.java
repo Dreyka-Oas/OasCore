@@ -16,7 +16,7 @@ import oas.dreyka.oascore.client.screen.model.FlagTexts;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.TextButton;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 /**
  * One line of a FlagsOption: a button per flag, red when blocked, green when let in, paler while the line has no flags of

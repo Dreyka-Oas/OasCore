@@ -9,11 +9,12 @@ import java.util.Map;
 import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.config.ModSettings;
-import oas.dreyka.oascore.config.io.ConfigFileReader.Outcome;
+import oas.dreyka.oascore.config.io.read.ConfigFileReader.Outcome;
+import oas.dreyka.oascore.config.io.read.ReadOutcomes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import static oas.dreyka.oascore.config.io.ReadOutcomes.problems;
-import static oas.dreyka.oascore.config.io.ReadOutcomes.values;
+import static oas.dreyka.oascore.config.io.read.ReadOutcomes.problems;
+import static oas.dreyka.oascore.config.io.read.ReadOutcomes.values;
 
 class NumberReportTest {
     @TempDir

@@ -6,7 +6,7 @@ import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.model.SearchFilter;
 import oas.dreyka.oascore.client.screen.model.StatusLine;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public final class ScreenContent {
     private final ScreenModel model;

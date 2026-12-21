@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ModSettings;
-import oas.dreyka.oascore.config.io.ConfigFileWriter;
+import oas.dreyka.oascore.config.io.write.ConfigFileWriter;
 import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.io.backup.ConfigBackup;

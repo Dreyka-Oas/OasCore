@@ -10,7 +10,7 @@ import oas.dreyka.oascore.client.screen.EnglishScreen;
 import oas.dreyka.oascore.client.screen.OptionList;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.row.control.ToggleRow;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

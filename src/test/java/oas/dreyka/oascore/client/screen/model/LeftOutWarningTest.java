@@ -4,16 +4,16 @@ import static oas.dreyka.oascore.client.screen.model.TestModels.DISPLAY;
 import static oas.dreyka.oascore.client.screen.model.TestModels.mod;
 import static oas.dreyka.oascore.client.screen.model.TestModels.number;
 import static oas.dreyka.oascore.client.screen.model.TestModels.RULES;
-import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
+import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.keys;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.storage.LogLines;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
-import oas.dreyka.oascore.config.sync.payload.TestSchemas;
+import oas.dreyka.oascore.config.sync.payload.schema.TestSchemas;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

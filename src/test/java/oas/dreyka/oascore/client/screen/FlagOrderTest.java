@@ -4,14 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import oas.dreyka.oascore.api.Side;
-import oas.dreyka.oascore.config.fixture.FlagSettings;
-import oas.dreyka.oascore.config.fixture.ListSettings;
+import oas.dreyka.oascore.config.fixture.settings.FlagSettings;
+import oas.dreyka.oascore.config.fixture.settings.ListSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.sync.SchemaBuilder;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
+import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.keys;
 
 class FlagOrderTest {
     @BeforeAll

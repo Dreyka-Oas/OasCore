@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.Test;
 
 class ProtocolTest {

@@ -10,7 +10,7 @@ import java.util.Map;
 import oas.dreyka.oascore.client.sync.RemoteRules;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.GameBoot;
-import oas.dreyka.oascore.config.fixture.MachineSettings;
+import oas.dreyka.oascore.config.fixture.settings.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import org.junit.jupiter.api.AfterEach;

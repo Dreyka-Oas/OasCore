@@ -10,8 +10,8 @@ import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.IdLookup;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
-import oas.dreyka.oascore.client.screen.model.ListEdit;
-import oas.dreyka.oascore.client.screen.model.PendingEntries;
+import oas.dreyka.oascore.client.screen.model.list.ListEdit;
+import oas.dreyka.oascore.client.screen.model.list.PendingEntries;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
 import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
@@ -20,7 +20,7 @@ import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.screen.widget.popup.entries.EntriesPopup;
 import oas.dreyka.oascore.client.screen.widget.popup.entries.IdSuggestions;
 import oas.dreyka.oascore.client.screen.widget.popup.grid.GridPopup;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public final class EntriesRow extends OptionRow {
     private static final int TEXT_ROOM = 36;

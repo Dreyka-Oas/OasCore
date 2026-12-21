@@ -11,7 +11,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
-import oas.dreyka.oascore.config.sync.payload.Payloads;
+import oas.dreyka.oascore.config.sync.payload.wire.WireLists;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import oas.dreyka.oascore.platform.ServerNetwork;
 
@@ -40,7 +40,7 @@ public final class RuleBroadcast {
 
     private static int wireSize(String text) {
         int bytes = ByteBufUtil.utf8Bytes(text);
-        return Payloads.countSize(bytes) + bytes;
+        return WireLists.countSize(bytes) + bytes;
     }
 
     public static void sendAll(MinecraftServer server, ModSettings settings) {

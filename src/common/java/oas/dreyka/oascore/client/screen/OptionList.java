@@ -13,7 +13,7 @@ import oas.dreyka.oascore.client.screen.row.control.OptionRows;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.scroll.ScrollList;
 import oas.dreyka.oascore.client.view.scroll.ScrollRow;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public final class OptionList extends ScrollList<ListRow> {
     public static final int ROW_HEIGHT = 24;

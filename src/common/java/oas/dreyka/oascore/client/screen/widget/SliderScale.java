@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.config.Numbers;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public record SliderScale(double min, double max, int decimals) {
     public static final double MAX_SLIDER_SPAN = 1000;

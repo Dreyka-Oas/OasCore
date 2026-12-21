@@ -22,7 +22,7 @@ import oas.dreyka.oascore.client.sync.SettingEditor;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.ViewButton;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

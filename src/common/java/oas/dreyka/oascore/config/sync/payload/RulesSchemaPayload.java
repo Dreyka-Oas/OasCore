@@ -1,10 +1,12 @@
 package oas.dreyka.oascore.config.sync.payload;
 
 import java.util.List;
-import net.minecraft.network.FriendlyByteBuf;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.wire.WireCodec;
+import oas.dreyka.oascore.config.sync.payload.wire.WireLists;
 
 public record RulesSchemaPayload(boolean canEdit, List<ModSchema> mods) implements OasPacket {
-    private static final WireCodec<List<ModSchema>> MODS = Payloads.list(ModSchema.CODEC);
+    private static final WireCodec<List<ModSchema>> MODS = WireLists.list(ModSchema.CODEC);
     public static final WireCodec<RulesSchemaPayload> CODEC = WireCodec.of(
         (buffer, rules) -> {
             buffer.writeBoolean(rules.canEdit);

@@ -9,15 +9,15 @@ import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 
-final class TestHost implements RowHost {
+public final class TestHost implements RowHost {
     private static final Font FONT = TestFont.fixedWidth();
 
     private final ScreenModel model;
-    Optional<Component> refusal = Optional.empty();
-    Optional<Popup> popup = Optional.empty();
-    final List<OptionRow> shown = new ArrayList<>();
+    public Optional<Component> refusal = Optional.empty();
+    public Optional<Popup> popup = Optional.empty();
+    public final List<OptionRow> shown = new ArrayList<>();
 
-    TestHost(ScreenModel model) {
+    public TestHost(ScreenModel model) {
         this.model = model;
     }
 

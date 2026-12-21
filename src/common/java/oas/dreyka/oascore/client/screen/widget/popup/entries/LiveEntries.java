@@ -2,7 +2,7 @@ package oas.dreyka.oascore.client.screen.widget.popup.entries;
 
 import java.util.List;
 import java.util.function.Supplier;
-import oas.dreyka.oascore.client.screen.model.ListEdit;
+import oas.dreyka.oascore.client.screen.model.list.ListEdit;
 
 record LiveEntries(Supplier<List<String>> entries, ListEdit edit, EntriesTail tail, IdSuggestions ids) implements EntriesContent {
     @Override

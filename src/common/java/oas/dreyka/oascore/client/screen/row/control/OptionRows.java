@@ -9,7 +9,7 @@ import oas.dreyka.oascore.client.screen.row.ListRow;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.Setting;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 /** The rows of the options of one mod, each category under its heading. */
 public final class OptionRows {

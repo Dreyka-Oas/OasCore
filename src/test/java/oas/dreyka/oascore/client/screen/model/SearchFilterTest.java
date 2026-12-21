@@ -2,7 +2,7 @@ package oas.dreyka.oascore.client.screen.model;
 
 import static oas.dreyka.oascore.client.screen.model.TestModels.DISPLAY;
 import static oas.dreyka.oascore.client.screen.model.TestModels.RULES;
-import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
+import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.keys;
 import static oas.dreyka.oascore.client.screen.model.TestModels.mod;
 import static oas.dreyka.oascore.client.screen.model.TestModels.rule;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import oas.dreyka.oascore.config.fixture.GameBoot;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

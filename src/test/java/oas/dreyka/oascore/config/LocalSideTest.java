@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.TestOptions;
-import oas.dreyka.oascore.config.fixture.MachineSettings;
+import oas.dreyka.oascore.config.fixture.settings.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

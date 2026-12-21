@@ -9,7 +9,7 @@ import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
-import oas.dreyka.oascore.client.screen.model.ListEdit;
+import oas.dreyka.oascore.client.screen.model.list.ListEdit;
 import oas.dreyka.oascore.client.screen.widget.CodePointBox;
 import oas.dreyka.oascore.client.screen.widget.popup.ListSource;
 import oas.dreyka.oascore.client.view.Canvas;

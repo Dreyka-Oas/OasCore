@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import oas.dreyka.oascore.api.option.Refusal.Reason;
 import oas.dreyka.oascore.config.Slot;
-import oas.dreyka.oascore.config.fixture.DemoSettings.Mode;
+import oas.dreyka.oascore.config.fixture.settings.DemoSettings.Mode;
 import oas.dreyka.oascore.config.fixture.TestLetters;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.api.option.ParsedChecks.assertRefused;

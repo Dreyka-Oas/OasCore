@@ -5,7 +5,7 @@ import java.util.function.Predicate;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
-import oas.dreyka.oascore.client.screen.model.ListEdit;
+import oas.dreyka.oascore.client.screen.model.list.ListEdit;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.config.Numbers;

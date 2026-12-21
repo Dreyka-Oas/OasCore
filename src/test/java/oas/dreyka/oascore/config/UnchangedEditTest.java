@@ -13,7 +13,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.concurrent.atomic.AtomicInteger;
 import oas.dreyka.oascore.api.Side;
-import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.settings.DemoSettings;
 import oas.dreyka.oascore.config.fixture.FileSystemSupport;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.AfterEach;

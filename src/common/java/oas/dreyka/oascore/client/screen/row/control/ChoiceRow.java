@@ -13,7 +13,7 @@ import oas.dreyka.oascore.client.screen.widget.ChoiceButton;
 import oas.dreyka.oascore.client.screen.widget.popup.ChoicePopup;
 import oas.dreyka.oascore.client.screen.widget.popup.Choices;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public final class ChoiceRow extends OptionRow {
     private final ChoiceButton button;

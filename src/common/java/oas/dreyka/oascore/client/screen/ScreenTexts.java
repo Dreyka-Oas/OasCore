@@ -10,9 +10,9 @@ import net.minecraft.network.chat.ComponentUtils;
 import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.model.FlagTexts;
-import oas.dreyka.oascore.client.screen.model.ListEdit;
+import oas.dreyka.oascore.client.screen.model.list.ListEdit;
 import oas.dreyka.oascore.config.ModTexts;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 public final class ScreenTexts {
     public static final int GREY = 0xFFA0A0A0;

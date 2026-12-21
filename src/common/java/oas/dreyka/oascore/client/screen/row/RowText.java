@@ -9,7 +9,7 @@ import net.minecraft.util.FormattedCharSequence;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.Remembered;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 final class RowText {
     private static final int TOOLTIP_WIDTH = 220;

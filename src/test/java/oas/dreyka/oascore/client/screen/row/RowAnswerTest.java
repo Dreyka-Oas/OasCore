@@ -19,8 +19,8 @@ import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.ViewButton;
 import oas.dreyka.oascore.client.view.ViewSlider;
 import oas.dreyka.oascore.config.EditOutcome;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

@@ -19,12 +19,12 @@ import java.util.List;
 import java.util.Set;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;
 import oas.dreyka.oascore.config.fixture.GameBoot;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
-import static oas.dreyka.oascore.config.sync.payload.TestSchemas.textList;
+import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.keys;
+import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.textList;
 
 class ScreenModelTest {
     @BeforeAll

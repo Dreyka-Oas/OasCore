@@ -8,15 +8,15 @@ import java.util.List;
 import java.util.Map;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ModSettings;
-import oas.dreyka.oascore.config.fixture.DemoSettings;
-import oas.dreyka.oascore.config.fixture.MachineSettings;
+import oas.dreyka.oascore.config.fixture.settings.DemoSettings;
+import oas.dreyka.oascore.config.fixture.settings.MachineSettings;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.fixture.GameBoot;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import static oas.dreyka.oascore.config.sync.payload.TestSchemas.option;
+import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.option;
 
 class SchemaBuilderTest {
     private static final ModTexts FRENCH = new ModTexts() {

@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.config.EditOutcome;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 /** The value of one row: sent when the player edits it, kept once the server answers. */
 final class OptionEdit {

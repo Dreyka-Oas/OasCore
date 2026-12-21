@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import oas.dreyka.oascore.config.EditKey;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 /** Puts the ids of a FlagsOption in the order of their names in the player's language, which the server does not know. */
 final class FlagOrder {

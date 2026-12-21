@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Set;
 import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.FlagsOption;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
 /** The text of one line of a FlagsOption, read and written by the screen, which may not have the option itself. */
 public final class FlagTexts {

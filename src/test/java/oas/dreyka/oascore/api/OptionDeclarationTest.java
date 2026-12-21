@@ -10,7 +10,7 @@ import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.Slot;
-import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.settings.DemoSettings;
 import org.junit.jupiter.api.Test;
 
 class OptionDeclarationTest {

@@ -14,7 +14,7 @@ import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 import oas.dreyka.oascore.game.Players;
 import org.slf4j.Logger;

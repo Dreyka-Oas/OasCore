@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.EditOutcome;
-import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.settings.DemoSettings;
 import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;

@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.util.List;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema.Kind;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema.Kind;
 import org.junit.jupiter.api.Test;
 
 class SliderScaleTest {

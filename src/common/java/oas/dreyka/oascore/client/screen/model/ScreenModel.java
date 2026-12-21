@@ -12,11 +12,12 @@ import java.util.Optional;
 import java.util.Set;
 import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.client.screen.model.list.PendingEntries;
 import oas.dreyka.oascore.client.sync.SettingEditor;
 import oas.dreyka.oascore.config.EditKey;
 import oas.dreyka.oascore.config.EditOutcome;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 
 public final class ScreenModel {

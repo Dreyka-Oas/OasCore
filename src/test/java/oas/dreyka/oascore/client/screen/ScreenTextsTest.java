@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.option.Refusal;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema.Kind;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema.Kind;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

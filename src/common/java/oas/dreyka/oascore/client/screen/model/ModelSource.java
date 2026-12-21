@@ -10,7 +10,7 @@ import oas.dreyka.oascore.client.sync.SettingEditor;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.sync.SchemaBuilder;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
+import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OpenScreenRequestPayload;
 
 public final class ModelSource {

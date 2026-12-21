@@ -10,7 +10,7 @@ import java.util.Map;
 import net.minecraft.network.FriendlyByteBuf;
 import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.TestOptions;
-import oas.dreyka.oascore.config.fixture.ListSettings;
+import oas.dreyka.oascore.config.fixture.settings.ListSettings;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;

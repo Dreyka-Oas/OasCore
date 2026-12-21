@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
-import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.settings.DemoSettings;
 import oas.dreyka.oascore.config.fixture.TestClock;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.io.LoadReport;

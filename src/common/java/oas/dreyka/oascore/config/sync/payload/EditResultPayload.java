@@ -4,10 +4,12 @@ import java.util.Arrays;
 import java.util.List;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.EditOutcome;
+import oas.dreyka.oascore.config.sync.payload.wire.WireCodec;
+import oas.dreyka.oascore.config.sync.payload.wire.WireLists;
 
 public record EditResultPayload(String modId, String key, String currentText, String reason, List<String> arguments)
     implements OasPacket {
-    private static final WireCodec<List<String>> TEXTS = Payloads.texts();
+    private static final WireCodec<List<String>> TEXTS = WireLists.texts();
     public static final WireCodec<EditResultPayload> CODEC = WireCodec.of(
         (buffer, result) -> {
             buffer.writeUtf(result.modId).writeUtf(result.key).writeUtf(result.currentText).writeUtf(result.reason);

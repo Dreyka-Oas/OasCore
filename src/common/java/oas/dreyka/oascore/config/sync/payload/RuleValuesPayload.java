@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.network.FriendlyByteBuf;
+import oas.dreyka.oascore.config.sync.payload.wire.WireCodec;
+import oas.dreyka.oascore.config.sync.payload.wire.WireLists;
 
 public record RuleValuesPayload(String modId, Map<String, String> values) implements OasPacket {
     public static final WireCodec<RuleValuesPayload> CODEC = WireCodec.of(RuleValuesPayload::write, RuleValuesPayload::read);
@@ -21,13 +23,13 @@ public record RuleValuesPayload(String modId, Map<String, String> values) implem
 
     private static void write(FriendlyByteBuf buffer, RuleValuesPayload payload) {
         buffer.writeUtf(payload.modId);
-        Payloads.writeCount(buffer, payload.values.size());
+        WireLists.writeCount(buffer, payload.values.size());
         payload.values.forEach((key, text) -> buffer.writeUtf(key).writeUtf(text));
     }
 
     private static RuleValuesPayload read(FriendlyByteBuf buffer) {
         String modId = buffer.readUtf();
-        int count = Payloads.readCount(buffer);
+        int count = WireLists.readCount(buffer);
         Map<String, String> values = new LinkedHashMap<>();
         for (int index = 0; index < count; index++) {
             values.put(buffer.readUtf(), buffer.readUtf());
