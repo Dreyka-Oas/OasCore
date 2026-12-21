@@ -15,13 +15,13 @@ import java.util.function.ToIntFunction;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.api.option.list.IdEntries;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ListEdit {
-    private static final String DEFAULT_NAMESPACE = "minecraft:";
 
     private final ListOption<?> option;
 
@@ -130,7 +130,7 @@ public final class ListEdit {
     }
 
     public static String shortName(String entry) {
-        return entry.startsWith(DEFAULT_NAMESPACE) ? entry.substring(DEFAULT_NAMESPACE.length()) : entry;
+        return entry.startsWith(IdEntries.DEFAULT_NAMESPACE) ? entry.substring(IdEntries.DEFAULT_NAMESPACE.length()) : entry;
     }
 
     public static String summary(List<String> entries, int width, ToIntFunction<String> widthOf) {

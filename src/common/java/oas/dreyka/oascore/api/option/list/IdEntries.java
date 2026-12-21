@@ -11,7 +11,7 @@ import oas.dreyka.oascore.config.InputForms;
 
 public record IdEntries(int maxLength) implements ListEntries<String> {
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
-    private static final String DEFAULT_NAMESPACE = "minecraft:";
+    public static final String DEFAULT_NAMESPACE = "minecraft:";
 
     @Override
     public String normalise(String text) {

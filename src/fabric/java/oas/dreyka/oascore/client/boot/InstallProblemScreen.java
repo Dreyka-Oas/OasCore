@@ -15,8 +15,8 @@ import oas.dreyka.oascore.client.view.ViewScreen;
 public final class InstallProblemScreen extends ViewScreen {
     private static final int LIST_TOP = 60;
     private static final int FOOTER = 40;
-    private static final int WHITE = 0xFFFFFFFF;
-    private static final int GRAY = 0xFFB8B8B8;
+    static final int WHITE = 0xFFFFFFFF;
+    static final int GRAY = 0xFFB8B8B8;
 
     private final InstallReport report;
     private final BootText text;

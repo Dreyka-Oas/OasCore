@@ -21,8 +21,6 @@ public final class ProblemRow extends ScrollRow {
     public static final int MIN_HEIGHT = 30;
     public static final int BUTTON_WIDTH = 90;
     private static final int LINE_HEIGHT = 11;
-    private static final int WHITE = 0xFFFFFFFF;
-    private static final int GRAY = 0xFFB8B8B8;
 
     private final Font font;
     private final List<Line> lines = new ArrayList<>();
@@ -32,12 +30,12 @@ public final class ProblemRow extends ScrollRow {
         this.font = font;
         ChatFormatting kindColor = problem.kind() == InstallProblem.Kind.DOES_NOT_FIT ? ChatFormatting.GOLD : ChatFormatting.RED;
         Component kind = InstallProblemScreen.translated(text, BootKeys.kind(problem.kind())).withStyle(kindColor);
-        add(InstallProblemScreen.translated(text, BootKeys.ROW, Component.literal(problem.targetName()), kind), textWidth, WHITE);
+        add(InstallProblemScreen.translated(text, BootKeys.ROW, Component.literal(problem.targetName()), kind), textWidth, InstallProblemScreen.WHITE);
         ProblemText.versions(problem).ifPresent(versions ->
-            add(InstallProblemScreen.translated(text, versions.key(), versions.args().toArray()), textWidth, GRAY));
-        add(InstallProblemScreen.translated(text, BootKeys.NEEDED_BY, ProblemText.requesters(problem)), textWidth, GRAY);
+            add(InstallProblemScreen.translated(text, versions.key(), versions.args().toArray()), textWidth, InstallProblemScreen.GRAY));
+        add(InstallProblemScreen.translated(text, BootKeys.NEEDED_BY, ProblemText.requesters(problem)), textWidth, InstallProblemScreen.GRAY);
         problem.violations().forEach(violation -> add(InstallProblemScreen.translated(text, BootKeys.VIOLATION,
-            violation.requesterName(), violation.constraint()), textWidth, GRAY));
+            violation.requesterName(), violation.constraint()), textWidth, InstallProblemScreen.GRAY));
         download = new TextButton(BUTTON_WIDTH, 20, InstallProblemScreen.translated(text, BootKeys.DOWNLOAD),
             () -> Links.ask(owner, problem.link()),
             () -> InstallProblemScreen.translated(text, BootKeys.DOWNLOAD_NARRATION, problem.targetName()));

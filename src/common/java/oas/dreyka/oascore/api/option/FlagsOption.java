@@ -20,6 +20,7 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import oas.dreyka.oascore.api.option.list.IdEntries;
 import oas.dreyka.oascore.config.Slot;
 
 /**
@@ -176,7 +177,7 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
 
     private String fullKey(String typed) {
         boolean whole = typed.contains(":") || groups.stream().anyMatch(group -> group.key().equals(typed));
-        return whole ? typed : "minecraft:" + typed;
+        return whole ? typed : IdEntries.DEFAULT_NAMESPACE + typed;
     }
 
     private static Optional<List<String>> texts(JsonElement element) {
