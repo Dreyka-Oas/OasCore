@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 public final class InstallProblemGate {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static InstallProblemScreen screen;
+    private static InstallReport shownReport;
 
     private InstallProblemGate() {
     }
@@ -35,9 +36,10 @@ public final class InstallProblemGate {
         if (screen == null && requested == null) {
             return null;
         }
-        if (screen == null) {
+        if (screen == null || shownReport != report) {
             BootText text = BootText.forLanguage(Minecraft.getInstance().getLanguageManager().getSelected());
             screen = new InstallProblemScreen(report, text);
+            shownReport = report;
             LOGGER.info("OasCore shows the install problem screen in {}, {} row(s)", text.languageCode(),
                 report.problems().size());
             screenLines(report, text).forEach(line -> LOGGER.info("OasCore screen line: {}", line));

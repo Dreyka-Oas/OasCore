@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.screen.row;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.gui.components.AbstractWidget;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.RowHost;
@@ -115,12 +116,17 @@ public abstract class OptionRow extends ListRow {
     }
 
     protected void submit(String text, Runnable settled) {
+        AtomicBoolean answered = new AtomicBoolean();
         try {
             host.model().editorFor(option).submit(modId, option.key(), text, outcome -> {
+                answered.set(true);
                 settled.run();
                 host.liveRow(this).receive(outcome);
             });
         } catch (IllegalStateException notConnected) {
+            if (answered.get()) {
+                throw notConnected;
+            }
             settled.run();
             showNotSent();
         }

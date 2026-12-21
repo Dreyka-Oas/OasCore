@@ -92,6 +92,6 @@ public abstract class ViewScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return takesText(new Typed(event.codepoint(), 0)) || super.charTyped(event);
+        return takesText(new Typed(event.codepoint(), event.modifiers())) || super.charTyped(event);
     }
 }
