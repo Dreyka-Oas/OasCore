@@ -1,18 +1,22 @@
 # Results
 
-Checks of the last full run, for 1.4.0, 2026-12-20, on a computer shared with other work.
+Checks of the last full run, on the final jars of 1.4.0, 2026-12-21, on a computer shared with other work.
 
 | Test | Cells | Result |
 |---|---|---|
 | Unit tests, demo and fixture jars | 9 on Fabric, 26 builds | passed |
-| Startup check | 9 | `PASS` each |
+| Startup check, newest and oldest accepted loader | 9, twice | `PASS 7 / 7` each |
 | Dedicated server | 26 | `PASS 14 / 14` each |
+| Dedicated server, oldest accepted Fabric loader | 9 | `PASS 14 / 14` each |
 | Game tests from Gradle (`runGameTest`, `runClientGameTest`) | Fabric 26.1.2 to 26.4.1 | passed |
 | In the game, alone then joined | 26 | `PASS 22 / 22` each, pictures looked at |
 
+Found by this run and fixed before the release:
+
+- With `fabric-api` in `depends`, Fabric Loader stopped the game before OasCore could show its own report.
+- On Minecraft 1.20.1 to 1.21.11 with the oldest accepted loaders, a mod naming `GatedMixinPlugin` crashed at startup.
+
 Seen on the way, none from OasCore:
 
-- The double click test missed its 250 ms once on an overloaded computer; passed again when replayed.
-- Two sessions playing the same version share no folder: the test reads only the folder of its own game.
-- From 26.3 a new server writes `white-list=true`: the test server now writes `false`.
-- `No SystemInfoProvider found` on Forge 26.4.1 servers comes from the game itself on this system.
+- One click of the test was lost on Forge 1.21.1 on an overloaded computer; passed when replayed.
+- 1.20.1 took over a minute to save its spawn on a busy disk: the test servers no longer force each chunk to the disk.
