@@ -31,3 +31,9 @@ still untouched, no complaint in either log.
 
 The game tests of 6 and 7 need the real names of the game, so they run from 26.1.2 on. Older versions are covered by
 1, 3, 4 and 5. Keyboard use of the screen is therefore tried by hand on one older version.
+
+## Traps of the suite
+
+- `fabric-api` stays in `recommends` of OasCore's own `fabric.mod.json`. In `depends`, Fabric Loader stops the game
+  first and the player never sees OasCore's report: the `absent` scenario of test 2 fails.
+- The test servers run with `sync-chunk-writes=false`: on a busy disk 1.20.1 took over a minute to save its spawn.
