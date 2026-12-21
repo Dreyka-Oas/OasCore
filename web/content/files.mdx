@@ -1,0 +1,56 @@
+---
+title: "Les fichiers"
+description: "Chaque mod a son dossier. Vous pouvez y écrire à la main, même pendant la partie."
+icon: FileText
+---
+
+Les réglages sont dans `config/oas`, avec un dossier par mod :
+
+```
+config/oas/<nom_du_mod>/
+  <nom_du_mod>.json          les règles
+  <nom_du_mod>-client.json   votre affichage
+  <nom_du_mod>-local.json    votre ordinateur
+  <nom_du_mod>.md            chaque réglage expliqué
+  backup/                        les fichiers abîmés
+```
+
+Un mod n'a que les fichiers dont il a besoin.
+
+## Écrire à la main [#edit]
+
+Ouvrez le fichier, changez une valeur, enregistrez. Le jeu ou le serveur s'en aperçoit et l'applique, sans redémarrer.
+
+```json title="<nom_du_mod>.json"
+{
+  "cleaning": {
+    "time": 5,
+    "itemMode": "only_listed",
+    "items": ["minecraft:cobblestone"]
+  }
+}
+```
+
+Vous ne savez plus ce que veut dire un nom ? Le fichier `.md` d'à côté donne son effet, sa valeur de départ et ses limites.
+
+## Ce qui est réparé [#repair]
+
+<Picture clip="repair" alt="Le chat du jeu : un message dit que le fichier a été corrigé au chargement et donne les problèmes trouvés.">En entrant dans le monde, le chat dit ce qui a été corrigé.</Picture>
+
+| Vous avez écrit | OasCore |
+| --- | --- |
+| un mot à la place d'un nombre | remet la valeur de départ |
+| un nombre trop grand ou trop petit | le ramène à la limite |
+| un nom de réglage avec une ou deux fautes | retrouve le bon |
+
+Chaque réparation est aussi notée dans le journal du jeu. Sur un serveur, seuls les opérateurs voient le message.
+
+## Un fichier illisible [#broken]
+
+Il manque une accolade, par exemple. Si la partie est en cours, rien ne bouge : les réglages d'avant restent, et vous corrigez votre fichier tranquillement.
+
+Au démarrage, le fichier abîmé est rangé dans `backup` et un neuf le remplace. Les cinq derniers sont gardés.
+
+## Après une mise à jour [#update]
+
+Les nouveaux réglages s'ajoutent au fichier avec leur valeur de départ. Les vôtres ne changent pas.

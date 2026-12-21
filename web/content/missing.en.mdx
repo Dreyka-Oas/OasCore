@@ -1,0 +1,31 @@
+---
+title: "When a mod is missing"
+description: "On Fabric, a screen says what is missing and gives the link, before the main menu even shows."
+icon: AlertTriangle
+---
+
+A mod often needs another one, such as GeckoLib. When it is not there, Fabric refuses to start the game. A mod can hand this check over to OasCore, which then shows its own screen.
+
+<Compare first still clip="missing-en" open="The error window of Fabric, with the technical name of the missing mod." shut="The OasCore screen: GeckoLib is to be installed, with a Download button." />
+
+Both games are started without GeckoLib. On the left, a mod without OasCore. On the right, the same need handed to OasCore.
+
+One exception: OasCore itself needs [Fabric API](https://modrinth.com/mod/fabric-api). When that one is missing, Fabric says so.
+
+## What the screen says [#shows]
+
+Everything that is missing shows up at once, with one line per mod. It gives the version you need and the mod asking for it. The button opens the page to download it.
+
+The screen is in French if your game is in French, and in English for every other language.
+
+## Java too [#java]
+
+A Java that is too old gets its own line, with a link to [Adoptium](https://adoptium.net), a site where Java is free.
+
+## On a server [#server]
+
+There is no screen: the same list goes to the log, then the server stops cleanly.
+
+## What about NeoForge and Forge? [#others]
+
+They already have a screen of their own for this. OasCore leaves it to them.

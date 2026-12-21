@@ -1,0 +1,56 @@
+---
+title: "The files"
+description: "Each mod has its own folder. You can write in it by hand, even while the game runs."
+icon: FileText
+---
+
+Settings are in `config/oas`, with one folder per mod:
+
+```
+config/oas/<mod_name>/
+  <mod_name>.json          the rules
+  <mod_name>-client.json   your display
+  <mod_name>-local.json    your computer
+  <mod_name>.md            every setting explained
+  backup/                        damaged files
+```
+
+A mod only has the files it needs.
+
+## Editing by hand [#edit]
+
+Open the file, change a value, save. The game or the server notices and applies it, with no restart.
+
+```json title="<mod_name>.json"
+{
+  "cleaning": {
+    "time": 5,
+    "itemMode": "only_listed",
+    "items": ["minecraft:cobblestone"]
+  }
+}
+```
+
+Not sure what a name means? The `.md` file next to it gives its effect, its default and its limits.
+
+## What gets repaired [#repair]
+
+<Picture clip="repair-en" alt="The game chat: a message says the file was fixed while loading and lists the problems found.">When you join the world, the chat says what was fixed.</Picture>
+
+| You wrote | OasCore |
+| --- | --- |
+| a word instead of a number | puts the default back |
+| a number too high or too low | brings it back to the limit |
+| a setting name with one or two typos | finds the right one |
+
+Each repair is also written in the game log. On a server, only operators see the message.
+
+## A file that cannot be read [#broken]
+
+Say a brace is missing. While the game runs, nothing moves: the previous settings stay, and you have time to fix your file.
+
+At startup, the damaged file goes to `backup` and a new one takes its place. The last five are kept.
+
+## After an update [#update]
+
+New settings are added to the file with their defaults. Yours do not change.

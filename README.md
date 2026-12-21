@@ -13,13 +13,12 @@ loader keeps the newest.
 | 1.21.1, 1.21.4, 1.21.8, 1.21.11 | 21 | yes | yes | yes |
 | 26.1.2, 26.2, 26.3, 26.4.1 | 25 | yes | yes | yes |
 
-Fabric needs Fabric API. Mod Menu is optional.
+Fabric needs Fabric API.
 
 ## Changing settings
 
 The pause menu has a square OAS button to the left of Options. It opens the settings screen, and so
-does `/oas` in chat, while `/oas <modid>` opens it on one mod. With Mod Menu installed, the config
-button of each OAS mod leads to the same screen, on that mod's tab.
+does `/oas` in chat, while `/oas <modid>` opens it on one mod.
 
 The mods are listed in a column on the left, with the categories of the selected mod under its
 name. Each setting gets the control that fits it: a switch, a slider next to the exact number, a

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "oascore",
+  "compatibility_date": "2026-12-21",
+  "assets": { "directory": "./web/out", "not_found_handling": "404-page" }
+}

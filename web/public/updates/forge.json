@@ -1,0 +1,50 @@
+{
+  "homepage": "https://oascore.persodreykaoas.workers.dev",
+  "1.20.1": {
+    "1.4.0": "OasCore comes inside OAS mods: update the mod that carries it. What changed: https://oascore.persodreykaoas.workers.dev/en/changelog"
+  },
+  "1.21.1": {
+    "1.4.0": "OasCore comes inside OAS mods: update the mod that carries it. What changed: https://oascore.persodreykaoas.workers.dev/en/changelog"
+  },
+  "1.21.4": {
+    "1.4.0": "OasCore comes inside OAS mods: update the mod that carries it. What changed: https://oascore.persodreykaoas.workers.dev/en/changelog"
+  },
+  "1.21.8": {
+    "1.4.0": "OasCore comes inside OAS mods: update the mod that carries it. What changed: https://oascore.persodreykaoas.workers.dev/en/changelog"
+  },
+  "1.21.11": {
+    "1.4.0": "OasCore comes inside OAS mods: update the mod that carries it. What changed: https://oascore.persodreykaoas.workers.dev/en/changelog"
+  },
+  "26.1.2": {
+    "1.4.0": "OasCore comes inside OAS mods: update the mod that carries it. What changed: https://oascore.persodreykaoas.workers.dev/en/changelog"
+  },
+  "26.2": {
+    "1.4.0": "OasCore comes inside OAS mods: update the mod that carries it. What changed: https://oascore.persodreykaoas.workers.dev/en/changelog"
+  },
+  "26.3": {
+    "1.4.0": "OasCore comes inside OAS mods: update the mod that carries it. What changed: https://oascore.persodreykaoas.workers.dev/en/changelog"
+  },
+  "26.4.1": {
+    "1.4.0": "OasCore comes inside OAS mods: update the mod that carries it. What changed: https://oascore.persodreykaoas.workers.dev/en/changelog"
+  },
+  "promos": {
+    "1.20.1-latest": "1.4.0",
+    "1.20.1-recommended": "1.4.0",
+    "1.21.1-latest": "1.4.0",
+    "1.21.1-recommended": "1.4.0",
+    "1.21.4-latest": "1.4.0",
+    "1.21.4-recommended": "1.4.0",
+    "1.21.8-latest": "1.4.0",
+    "1.21.8-recommended": "1.4.0",
+    "1.21.11-latest": "1.4.0",
+    "1.21.11-recommended": "1.4.0",
+    "26.1.2-latest": "1.4.0",
+    "26.1.2-recommended": "1.4.0",
+    "26.2-latest": "1.4.0",
+    "26.2-recommended": "1.4.0",
+    "26.3-latest": "1.4.0",
+    "26.3-recommended": "1.4.0",
+    "26.4.1-latest": "1.4.0",
+    "26.4.1-recommended": "1.4.0"
+  }
+}

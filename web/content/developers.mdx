@@ -1,0 +1,112 @@
+---
+title: "Dans votre mod"
+description: "Vous écrivez un mod ? Déclarez vos réglages, OasCore fait l'écran, le fichier et l'envoi aux joueurs."
+icon: Code
+---
+
+OasCore est libre, sous licence MIT. Voici de quoi démarrer. Le [README](https://github.com/Dreyka-Oas/OasCore#using-oascore-in-a-mod) a tout le détail, en anglais.
+
+## L'ajouter au projet [#build]
+
+OasCore n'est pas sur un dépôt Maven public. Copiez son code depuis GitHub et lancez une fois :
+
+```
+./gradlew publishToMavenLocal
+```
+
+Demandez ensuite le fichier de votre chargeur et de votre version de Minecraft :
+
+```groovy title="build.gradle"
+repositories { mavenLocal() }
+
+dependencies {
+    implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.4.0"
+}
+```
+
+Avec Fabric avant la 26.1, écrivez `modImplementation`.
+
+Mettez enfin OasCore dans votre jar, pour que vos joueurs n'aient rien à installer. Avec Fabric, `include` le fait.
+
+## Déclarer les réglages [#declare]
+
+```java title="ExampleOptions.java"
+public final class ExampleOptions {
+    public static final OasOptions OPTIONS = OasConfig.define("examplemod");
+
+    private static final OptionGroup GENERAL = OPTIONS.rules("general");
+    public static final BoolOption ENABLED = GENERAL.bool("enabled", true);
+    public static final IntOption SEARCH_RADIUS = GENERAL.integer("searchRadius", 48, 8, 256);
+
+    private static final OptionGroup DISPLAY = OPTIONS.display("display");
+    public static final BoolOption SHOW_PARTICLES = DISPLAY.bool("showParticles", true);
+
+    private static final OptionGroup MACHINE = OPTIONS.local("machine");
+    public static final IntOption WORKER_THREADS = MACHINE.integer("workerThreads", 2, 1, 16);
+}
+```
+
+La catégorie dit [à qui est le réglage](/sides) : `rules` au serveur, `display` au joueur, `local` à l'ordinateur.
+
+Enregistrez-les au démarrage du mod :
+
+```java
+OasConfig.register(ExampleOptions.OPTIONS);
+```
+
+Lisez-les où vous voulez :
+
+```java
+if (ExampleOptions.ENABLED.get()) {
+    int radius = ExampleOptions.SEARCH_RADIUS.get();
+}
+```
+
+## Les types [#types]
+
+| Type | Pour |
+| --- | --- |
+| `bool` | oui ou non |
+| `integer`, `decimal` | un nombre, avec ou sans limites |
+| `text` | un texte, avec une longueur maximum |
+| `choice` | un choix d'une `enum` |
+| `textList`, `integerList`, `decimalList` | une liste |
+| `idList` | des blocs, objets, créatures, dimensions ou biomes |
+| `flags` | des règles nom par nom, avec des groupes |
+
+## Les noms à l'écran [#names]
+
+L'icône et le nom de votre mod sont repris de votre jar. Le reste vient de vos fichiers de langue :
+
+```json title="en_us.json"
+{
+  "examplemod.category.general": "General",
+  "examplemod.config.searchRadius": "Search radius",
+  "examplemod.config.searchRadius.tooltip": "How far the mod looks, in blocks."
+}
+```
+
+## Prévenir quand un mod manque [#missing]
+
+C'est pour Fabric seulement. Rangez ce qu'il vous faut dans `recommends`, et passez par l'adaptateur `oas` :
+
+```json title="fabric.mod.json"
+"depends": {
+  "oascore": ">=1.4.0",
+  "fabric-api": "*"
+},
+"recommends": {
+  "java": ">=25"
+},
+"entrypoints": {
+  "main": [{ "adapter": "oas", "value": "oas.dreyka.examplemod.ExampleMod" }]
+}
+```
+
+Vos mixins ont besoin de cette ligne :
+
+```json title="examplemod.mixins.json"
+"plugin": "oas.dreyka.oascore.boot.GatedMixinPlugin"
+```
+
+S'il manque quelque chose, votre code ne démarre pas et le joueur voit [l'écran d'OasCore](/missing).

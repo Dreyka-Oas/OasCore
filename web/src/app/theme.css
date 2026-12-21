@@ -1,0 +1,46 @@
+/* Slate of the settings screen's panel, yellow of the titles in its hover texts, dark edge of the icon. */
+/* main: the first button, the "with" label. second: the infobox title, sliders, gift buttons; dark = edge, ink = text on it. */
+@theme {
+  --color-second: #f3d94a;
+  --color-second-dark: #a88d12;
+  --color-second-ink: #1c1c1c;
+  --color-night: #1c1c1c;
+  --color-main: #43598c;
+  --color-main-dark: #26365c;
+
+  --color-fd-background: #eceff4;
+  --color-fd-foreground: #1c2230;
+  --color-fd-muted: #dfe4ed;
+  --color-fd-muted-foreground: #4b566b;
+  --color-fd-popover: #f8f9fb;
+  --color-fd-popover-foreground: #1c2230;
+  --color-fd-card: #f8f9fb;
+  --color-fd-card-foreground: #1c2230;
+  --color-fd-border: #bcc5d5;
+  --color-fd-primary: #344b80;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #dfe4ed;
+  --color-fd-secondary-foreground: #1c2230;
+  --color-fd-accent: #d3dae7;
+  --color-fd-accent-foreground: #1c2230;
+  --color-fd-ring: #344b80;
+}
+
+.dark {
+  --color-fd-background: #191e29;
+  --color-fd-foreground: #e8ebf1;
+  --color-fd-muted: #252c3b;
+  --color-fd-muted-foreground: #b0bacb;
+  --color-fd-popover: #222938;
+  --color-fd-popover-foreground: #e8ebf1;
+  --color-fd-card: #212836;
+  --color-fd-card-foreground: #e8ebf1;
+  --color-fd-border: #434e64;
+  --color-fd-primary: #f3d94a;
+  --color-fd-primary-foreground: #1c1c1c;
+  --color-fd-secondary: #293143;
+  --color-fd-secondary-foreground: #e8ebf1;
+  --color-fd-accent: #313b50;
+  --color-fd-accent-foreground: #ffffff;
+  --color-fd-ring: #f3d94a;
+}
