@@ -9,8 +9,12 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class LangFile {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+
     private LangFile() {
     }
 
@@ -18,6 +22,7 @@ public final class LangFile {
         try (InputStream in = LangFile.class.getResourceAsStream("/assets/oascore/lang/" + languageCode + ".json")) {
             return in == null ? Map.of() : parse(in);
         } catch (IOException e) {
+            LOGGER.warn("Could not read the {} texts of OasCore", languageCode, e);
             return Map.of();
         }
     }
@@ -26,6 +31,7 @@ public final class LangFile {
         try (file) {
             return parse(file);
         } catch (IOException e) {
+            LOGGER.warn("Could not read a texts file of OasCore", e);
             return Map.of();
         }
     }
@@ -34,12 +40,14 @@ public final class LangFile {
         try {
             JsonElement root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             if (!root.isJsonObject()) {
+                LOGGER.warn("A texts file of OasCore holds no JSON object");
                 return Map.of();
             }
             return root.getAsJsonObject().entrySet().stream()
                 .filter(entry -> isText(entry.getValue()))
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> entry.getValue().getAsString()));
         } catch (JsonParseException e) {
+            LOGGER.warn("A texts file of OasCore is not valid JSON", e);
             return Map.of();
         }
     }
