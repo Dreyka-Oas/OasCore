@@ -31,7 +31,7 @@ public final class ProblemRow extends ScrollRow {
     public ProblemRow(InstallProblem problem, BootText text, Font font, int textWidth, Screen owner) {
         this.font = font;
         ChatFormatting kindColor = problem.kind() == InstallProblem.Kind.DOES_NOT_FIT ? ChatFormatting.GOLD : ChatFormatting.RED;
-        Component kind = InstallProblemScreen.translated(text, ProblemText.kindKey(problem.kind())).withStyle(kindColor);
+        Component kind = InstallProblemScreen.translated(text, BootKeys.kind(problem.kind())).withStyle(kindColor);
         add(InstallProblemScreen.translated(text, BootKeys.ROW, Component.literal(problem.targetName()), kind), textWidth, WHITE);
         ProblemText.versions(problem).ifPresent(versions ->
             add(InstallProblemScreen.translated(text, versions.key(), versions.args().toArray()), textWidth, GRAY));

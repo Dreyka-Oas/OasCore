@@ -9,7 +9,7 @@ public final class ReportedOnce {
     private ReportedOnce() {
     }
 
-    public static boolean first(String problem) {
+    public static boolean firstTime(String problem) {
         return REPORTED.add(problem);
     }
 

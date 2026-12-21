@@ -10,10 +10,6 @@ public final class ProblemText {
     private ProblemText() {
     }
 
-    public static String kindKey(InstallProblem.Kind kind) {
-        return BootKeys.kind(kind);
-    }
-
     public static Optional<KeyedText> versions(InstallProblem problem) {
         Optional<String> installed = problem.installed().map(Version::getFriendlyString);
         Optional<String> minimum = problem.minimum().map(ProblemText::minimum);

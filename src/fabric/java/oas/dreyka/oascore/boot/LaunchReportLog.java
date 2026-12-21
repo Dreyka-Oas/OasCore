@@ -38,7 +38,7 @@ public final class LaunchReportLog {
 
     private static String row(InstallProblem problem, BootText text) {
         StringJoiner row = new StringJoiner(". ");
-        row.add(text.format(BootKeys.ROW, problem.targetName(), text.template(ProblemText.kindKey(problem.kind()))));
+        row.add(text.format(BootKeys.ROW, problem.targetName(), text.template(BootKeys.kind(problem.kind()))));
         ProblemText.versions(problem).ifPresent(versions -> row.add(versions.format(text)));
         row.add(text.format(BootKeys.NEEDED_BY, ProblemText.requesters(problem)));
         row.add(text.format(BootKeys.LOG_LINK, problem.link()));

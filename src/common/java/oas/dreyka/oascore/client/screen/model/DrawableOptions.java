@@ -42,7 +42,7 @@ final class DrawableOptions {
         if (drawable(option)) {
             return true;
         }
-        if (ReportedOnce.first(modId + "/" + option.key() + origin)) {
+        if (ReportedOnce.firstTime(modId + "/" + option.key() + origin)) {
             LOGGER.warn("{} option {}{} is left out of the settings screen, the screen cannot draw it",
                 modId, option.key(), origin);
         }

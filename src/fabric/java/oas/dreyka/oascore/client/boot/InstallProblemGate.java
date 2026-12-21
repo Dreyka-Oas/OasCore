@@ -49,7 +49,7 @@ public final class InstallProblemGate {
         List<String> lines = new ArrayList<>();
         lines.add(text.template(BootKeys.TITLE));
         for (InstallProblem problem : report.problems()) {
-            lines.add(text.format(BootKeys.ROW, problem.targetName(), text.template(ProblemText.kindKey(problem.kind()))));
+            lines.add(text.format(BootKeys.ROW, problem.targetName(), text.template(BootKeys.kind(problem.kind()))));
             ProblemText.versions(problem).ifPresent(versions -> lines.add(versions.format(text)));
             lines.add(text.format(BootKeys.NEEDED_BY, ProblemText.requesters(problem)));
             problem.violations().forEach(violation ->
