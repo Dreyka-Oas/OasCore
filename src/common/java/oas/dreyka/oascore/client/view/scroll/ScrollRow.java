@@ -1,8 +1,11 @@
-package oas.dreyka.oascore.client.view;
+package oas.dreyka.oascore.client.view.scroll;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import oas.dreyka.oascore.client.view.Canvas;
+import oas.dreyka.oascore.client.view.ViewList;
 
 /** One row of a ScrollList. The list places it, the row places and draws what it holds. */
 public abstract class ScrollRow {
@@ -36,6 +39,13 @@ public abstract class ScrollRow {
     }
 
     protected void afterClick() {
+    }
+
+    final boolean around(BooleanSupplier widgets) {
+        beforeClick();
+        boolean handled = widgets.getAsBoolean();
+        afterClick();
+        return handled;
     }
 
     final void attach(ViewList owner) {

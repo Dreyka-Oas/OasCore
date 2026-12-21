@@ -6,22 +6,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
-import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.row.HeadingRow;
 import oas.dreyka.oascore.client.screen.row.ListRow;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
-import oas.dreyka.oascore.client.screen.row.control.ChoiceRow;
-import oas.dreyka.oascore.client.screen.row.control.EntriesRow;
-import oas.dreyka.oascore.client.screen.row.control.FieldRow;
-import oas.dreyka.oascore.client.screen.row.control.FlagsRow;
-import oas.dreyka.oascore.client.screen.row.control.SliderRow;
-import oas.dreyka.oascore.client.screen.row.control.ToggleRow;
-import oas.dreyka.oascore.client.screen.widget.SliderScale;
+import oas.dreyka.oascore.client.screen.row.control.OptionRows;
 import oas.dreyka.oascore.client.view.KeyPress;
-import oas.dreyka.oascore.client.view.ScrollList;
-import oas.dreyka.oascore.client.view.ScrollRow;
-import oas.dreyka.oascore.config.ConfigRegistry;
-import oas.dreyka.oascore.config.Setting;
+import oas.dreyka.oascore.client.view.scroll.ScrollList;
+import oas.dreyka.oascore.client.view.scroll.ScrollRow;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class OptionList extends ScrollList<ListRow> {
@@ -80,7 +71,7 @@ public final class OptionList extends ScrollList<ListRow> {
             if (options.size() > 1) {
                 rows.add(HeadingRow.mod(modId, Component.literal(host.model().modName(modId)), host.getFont()::width));
             }
-            addOptionRows(rows, modId, modOptions);
+            OptionRows.add(rows, host, modId, modOptions);
         });
         show(rows);
         scrollTo(0);
@@ -119,38 +110,5 @@ public final class OptionList extends ScrollList<ListRow> {
 
     public Optional<OptionRow> row(String modId, String key) {
         return optionRows().filter(row -> row.modId().equals(modId) && row.key().equals(key)).findFirst();
-    }
-
-    private void addOptionRows(List<ListRow> rows, String modId, List<OptionSchema> modOptions) {
-        String category = "";
-        for (OptionSchema option : modOptions) {
-            if (!option.category().equals(category)) {
-                category = option.category();
-                rows.add(HeadingRow.category(new HeadingRow.Section(modId, category), ScreenTexts.categoryTitle(modId, option),
-                    side(modId, option), host.getFont()::width));
-            }
-            rows.add(rowFor(modId, option));
-        }
-    }
-
-    private static Side side(String modId, OptionSchema option) {
-        if (!option.display()) {
-            return Side.RULES;
-        }
-        return ConfigRegistry.global().find(modId).flatMap(settings -> settings.find(option.optionKey()))
-            .map(Setting::side).orElse(Side.LOCAL);
-    }
-
-    private ListRow rowFor(String modId, OptionSchema option) {
-        return switch (option.kind()) {
-            case BOOL -> new ToggleRow(host, modId, option);
-            case CHOICE -> new ChoiceRow(host, modId, option);
-            case TEXT -> new FieldRow(host, modId, option);
-            case INTEGER, DECIMAL -> SliderScale.fits(option)
-                ? new SliderRow(host, modId, option)
-                : new FieldRow(host, modId, option);
-            case FLAGS -> new FlagsRow(host, modId, option);
-            case LIST -> new EntriesRow(host, modId, option);
-        };
     }
 }

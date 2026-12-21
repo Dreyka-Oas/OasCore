@@ -27,6 +27,6 @@ class RequirementReaderTest {
     }
 
     private static CheckedMod.Dependency dependency(Kind kind, String target, String predicate) {
-        return new CheckedMod.Dependency(kind, target, List.of(RequirementAggregatorTest.predicate(predicate)));
+        return new CheckedMod.Dependency(kind, target, List.of(TestRequirements.predicate(predicate)));
     }
 }

@@ -1,7 +1,13 @@
 package oas.dreyka.oascore.client.screen;
 
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
+import oas.dreyka.oascore.client.view.ButtonPress;
+import oas.dreyka.oascore.client.view.TextButton;
+import oas.dreyka.oascore.client.view.ViewBox;
 
 public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) {
     public static final int WIDGET_HEIGHT = 20;
@@ -11,7 +17,10 @@ public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) 
     public static final int NAME_FLOOR = 100;
     static final int TOP = 48;
     public static final int BOTTOM = 52;
+    static final Component SEARCH_HINT = Component.translatable("oascore.screen.search");
     private static final int SEPARATOR = 1;
+    private static final int SEARCH_Y = 19;
+    private static final int DONE_FROM_BOTTOM = 26;
 
     public static ScreenLayout of(int screenWidth) {
         ScreenLayout full = at(screenWidth, ModColumn.WIDTH);
@@ -54,5 +63,19 @@ public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) 
 
     int listX() {
         return columnWidth + SEPARATOR;
+    }
+
+    static ViewBox searchBox(Font font, int screenWidth, String typed) {
+        ViewBox search = new ViewBox(font, WIDE_WIDGET, WIDGET_HEIGHT, SEARCH_HINT);
+        search.setPosition((screenWidth - WIDE_WIDGET) / 2, SEARCH_Y);
+        search.setValue(typed);
+        return search;
+    }
+
+    static TextButton doneButton(int screenWidth, int screenHeight, Runnable close) {
+        TextButton done = new TextButton(WIDE_WIDGET, WIDGET_HEIGHT, CommonComponents.GUI_DONE,
+            ButtonPress.readingItsMessage(CommonComponents.GUI_DONE, close));
+        done.setPosition((screenWidth - WIDE_WIDGET) / 2, screenHeight - DONE_FROM_BOTTOM);
+        return done;
     }
 }

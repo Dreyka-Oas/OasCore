@@ -1,28 +1,21 @@
 package oas.dreyka.oascore.api.option;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.function.Supplier;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.api.option.list.IdEntries;
 import oas.dreyka.oascore.config.InputForms;
 import oas.dreyka.oascore.config.Slot;
+import oas.dreyka.oascore.config.flags.FlagMaps;
+import oas.dreyka.oascore.config.flags.FlagWords;
 
 /**
  * What is blocked, line by line: each id or group has its own set of flags, or none and then follows its parent. A flag
@@ -32,21 +25,21 @@ import oas.dreyka.oascore.config.Slot;
  */
 public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set<E>>> {
     /** The text of a line with no flags of its own. */
-    public static final String INHERITED = "inherited";
-    public static final String NONE = "none";
-    public static final String ALL = "all";
+    public static final String INHERITED = FlagWords.INHERITED;
+    public static final String NONE = FlagWords.NONE;
+    public static final String ALL = FlagWords.ALL;
     /** The longest text a packet string carries is 32767. */
     static final int LONGEST_MAP_TEXT = 32_000;
-    private static final Pattern KEY = Pattern.compile("[a-z0-9_.-]{1,64}(:[a-z0-9_./-]{1,192})?");
-    private static final String BUT = "!";
 
-    private final Class<E> type;
+    private final FlagWords<E> words;
+    private final FlagMaps<E> maps;
     private final List<FlagLine> groups;
     private final Supplier<List<FlagLine>> ids;
 
     public FlagsOption(String key, Class<E> type, List<FlagLine> groups, Supplier<List<FlagLine>> ids, Slot<Map<String, Set<E>>> slot) {
         super(key, Map.of(), slot);
-        this.type = type;
+        this.words = new FlagWords<>(type);
+        this.maps = new FlagMaps<>(words);
         this.groups = List.copyOf(groups);
         this.ids = ids;
         if (names().isEmpty() || names().stream().anyMatch(List.of(INHERITED, NONE, ALL)::contains)) {
@@ -64,7 +57,7 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
     }
 
     public List<String> names() {
-        return Arrays.stream(type.getEnumConstants()).map(FlagsOption::name).toList();
+        return words.names();
     }
 
     @Override
@@ -82,7 +75,7 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
         if (flags == null) {
             return INHERITED;
         }
-        return flags.isEmpty() ? NONE : String.join(",", written(flags));
+        return flags.isEmpty() ? NONE : String.join(",", words.written(flags));
     }
 
     @Override
@@ -93,18 +86,11 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
         if (lines().stream().noneMatch(line -> line.key().equals(part))) {
             return Parsed.refused(Refusal.of(Refusal.Reason.UNKNOWN_OPTION));
         }
-        Map<String, Set<E>> changed = new TreeMap<>(value);
-        if (text.equals(INHERITED)) {
-            changed.remove(part);
-        } else {
-            Optional<Set<E>> flags = flags(text.equals(NONE) ? List.of() : List.of(text.split(",")));
-            if (flags.isEmpty()) {
-                return Parsed.refused(Refusal.of(Refusal.Reason.UNKNOWN_CHOICE));
-            }
-            changed.put(part, flags.get());
+        Optional<Map<String, Set<E>>> changed = maps.withLine(value, part, text);
+        if (changed.isEmpty()) {
+            return Parsed.refused(Refusal.of(Refusal.Reason.UNKNOWN_CHOICE));
         }
-        return check(changed).map(Parsed::<Map<String, Set<E>>>refused)
-            .orElseGet(() -> Parsed.accepted(Collections.unmodifiableMap(changed)));
+        return check(changed.get()).map(Parsed::<Map<String, Set<E>>>refused).orElseGet(() -> Parsed.accepted(changed.get()));
     }
 
     @Override
@@ -136,42 +122,18 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
         if (check(value).isEmpty()) {
             return value;
         }
-        JsonObject kept = new JsonObject();
-        int length = "{}".length();
-        for (Map.Entry<String, JsonElement> entry : toJson(value).getAsJsonObject().entrySet()) {
-            length += entry.getKey().length() + entry.getValue().toString().length() + "\"\":,".length();
-            if (length <= LONGEST_MAP_TEXT) {
-                kept.add(entry.getKey(), entry.getValue());
-            }
-        }
+        JsonObject kept = maps.firstLines(value, LONGEST_MAP_TEXT);
         return fromJson(kept).orElseThrow();
     }
 
     @Override
     public JsonElement toJson(Map<String, Set<E>> value) {
-        JsonObject json = new JsonObject();
-        value.forEach((key, flags) -> {
-            JsonArray array = new JsonArray();
-            written(flags).forEach(array::add);
-            json.add(key, array);
-        });
-        return json;
+        return maps.toJson(value);
     }
 
-    /** A line that cannot be read is left out whole: half of its flags would let in what its author blocked. */
     @Override
     public Optional<Map<String, Set<E>>> fromJson(JsonElement element) {
-        if (!element.isJsonObject()) {
-            return Optional.empty();
-        }
-        Map<String, Set<E>> read = new TreeMap<>();
-        element.getAsJsonObject().entrySet().forEach(entry -> {
-            String key = fullKey(entry.getKey().strip().toLowerCase(Locale.ROOT));
-            if (KEY.matcher(key).matches()) {
-                texts(entry.getValue()).flatMap(this::flags).ifPresent(flags -> read.putIfAbsent(key, flags));
-            }
-        });
-        return Optional.of(Collections.unmodifiableMap(read));
+        return maps.fromJson(element, this::fullKey);
     }
 
     private String fullKey(String typed) {
@@ -179,52 +141,8 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
         return whole ? typed : IdEntries.DEFAULT_NAMESPACE + typed;
     }
 
-    private static Optional<List<String>> texts(JsonElement element) {
-        if (!element.isJsonArray()) {
-            return Optional.empty();
-        }
-        List<String> texts = new ArrayList<>();
-        for (JsonElement item : element.getAsJsonArray()) {
-            if (!item.isJsonPrimitive()) {
-                return Optional.empty();
-            }
-            texts.add(item.getAsString());
-        }
-        return Optional.of(texts);
-    }
-
     /** The flags these words ask for: "all", "!spawner" for all but that one, or their names. Empty when one is unknown. */
     public Optional<Set<E>> flags(Collection<String> words) {
-        Set<E> flags = EnumSet.noneOf(type);
-        Set<E> spared = EnumSet.noneOf(type);
-        for (String typed : words) {
-            String word = typed.strip().toLowerCase(Locale.ROOT);
-            boolean but = word.startsWith(BUT);
-            if (word.equals(ALL) || but) {
-                flags.addAll(EnumSet.allOf(type));
-            }
-            if (word.equals(ALL)) {
-                continue;
-            }
-            Optional<E> flag = Arrays.stream(type.getEnumConstants())
-                .filter(constant -> name(constant).equals(but ? word.substring(BUT.length()) : word))
-                .findFirst();
-            if (flag.isEmpty()) {
-                return Optional.empty();
-            }
-            (but ? spared : flags).add(flag.get());
-        }
-        flags.removeAll(spared);
-        return Optional.of(Collections.unmodifiableSet(flags));
-    }
-
-    private List<String> written(Set<E> flags) {
-        return flags.size() == type.getEnumConstants().length
-            ? List.of(ALL)
-            : flags.stream().sorted().map(FlagsOption::name).collect(Collectors.toList());
-    }
-
-    private static String name(Enum<?> flag) {
-        return flag.name().toLowerCase(Locale.ROOT);
+        return this.words.flags(words);
     }
 }

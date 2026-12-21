@@ -1,10 +1,10 @@
 package oas.dreyka.oascore.client.screen.model;
 
-import static oas.dreyka.oascore.client.screen.model.ScreenModelTest.DISPLAY;
-import static oas.dreyka.oascore.client.screen.model.ScreenModelTest.RULES;
+import static oas.dreyka.oascore.client.screen.model.TestModels.DISPLAY;
+import static oas.dreyka.oascore.client.screen.model.TestModels.RULES;
 import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
-import static oas.dreyka.oascore.client.screen.model.ScreenModelTest.mod;
-import static oas.dreyka.oascore.client.screen.model.ScreenModelTest.rule;
+import static oas.dreyka.oascore.client.screen.model.TestModels.mod;
+import static oas.dreyka.oascore.client.screen.model.TestModels.rule;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

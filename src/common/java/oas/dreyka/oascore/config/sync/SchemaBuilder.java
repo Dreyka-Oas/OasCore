@@ -14,7 +14,6 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.BoolOption;
 import oas.dreyka.oascore.api.option.ChoiceOption;
 import oas.dreyka.oascore.api.option.DoubleOption;
-import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.FlagsOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.ListOption;
@@ -137,18 +136,10 @@ public final class SchemaBuilder {
     }
 
     private static OptionSchema.Kind kind(Option<?> option) {
-        if (option instanceof BoolOption) {
-            return OptionSchema.Kind.BOOL;
-        }
-        if (option instanceof IntOption) {
-            return OptionSchema.Kind.INTEGER;
-        }
-        if (option instanceof DoubleOption) {
-            return OptionSchema.Kind.DECIMAL;
-        }
-        if (option instanceof TextOption) {
-            return OptionSchema.Kind.TEXT;
-        }
-        return option instanceof ChoiceOption<?> ? OptionSchema.Kind.CHOICE : OptionSchema.Kind.LIST;
+        return option instanceof BoolOption ? OptionSchema.Kind.BOOL
+            : option instanceof IntOption ? OptionSchema.Kind.INTEGER
+            : option instanceof DoubleOption ? OptionSchema.Kind.DECIMAL
+            : option instanceof TextOption ? OptionSchema.Kind.TEXT
+            : option instanceof ChoiceOption<?> ? OptionSchema.Kind.CHOICE : OptionSchema.Kind.LIST;
     }
 }

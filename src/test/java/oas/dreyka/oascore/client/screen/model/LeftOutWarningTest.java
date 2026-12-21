@@ -1,15 +1,39 @@
 package oas.dreyka.oascore.client.screen.model;
 
+import static oas.dreyka.oascore.client.screen.model.TestModels.DISPLAY;
+import static oas.dreyka.oascore.client.screen.model.TestModels.mod;
+import static oas.dreyka.oascore.client.screen.model.TestModels.number;
+import static oas.dreyka.oascore.client.screen.model.TestModels.RULES;
+import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.storage.LogLines;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 import oas.dreyka.oascore.config.sync.payload.TestSchemas;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class LeftOutWarningTest {
+    @BeforeAll
+    static void bootstrap() {
+        GameBoot.start();
+    }
+
+    @Test
+    void numbersWrittenInOtherDigitsAreLeftOut() {
+        ScreenModel model = ScreenModel.awaitingServer(List.of(), RULES, DISPLAY);
+
+        model.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta",
+            number("good", "48", "8", "256"), number("arabicMax", "48", "8", "\u0662\u0665\u0666"),
+            number("arabicCurrent", "\u0664\u0668", "8", "256")))));
+
+        assertEquals(List.of("good"), keys(model.options("zeta")));
+    }
+
     @Test
     void aLocalOptionTheScreenCannotDrawIsReportedOnceWithoutBlamingTheServer() {
         ModSchema mod = withEmptyChoice("localSound", true);

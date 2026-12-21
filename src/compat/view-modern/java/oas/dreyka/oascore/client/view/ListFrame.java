@@ -9,7 +9,7 @@ public final class ListFrame {
     private ListFrame() {
     }
 
-    static void draw(Canvas canvas, int x, int y, int width, int height, int scroll) {
+    public static void draw(Canvas canvas, int x, int y, int width, int height, int scroll) {
         boolean inWorld = Minecraft.getInstance().level != null;
         canvas.texture(inWorld ? "minecraft:textures/gui/inworld_menu_list_background.png"
             : "minecraft:textures/gui/menu_list_background.png", x, y, x + width, y + height + scroll, width, height, 32, 32);

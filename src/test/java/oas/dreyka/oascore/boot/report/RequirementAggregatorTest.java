@@ -1,23 +1,18 @@
 package oas.dreyka.oascore.boot.report;
 
+import static oas.dreyka.oascore.boot.report.TestRequirements.LINKS;
+import static oas.dreyka.oascore.boot.report.TestRequirements.installed;
+import static oas.dreyka.oascore.boot.report.TestRequirements.need;
+import static oas.dreyka.oascore.boot.report.TestRequirements.only;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import net.fabricmc.loader.api.Version;
-import net.fabricmc.loader.api.VersionParsingException;
-import net.fabricmc.loader.api.metadata.version.VersionPredicate;
 import oas.dreyka.oascore.boot.report.InstallProblem.Kind;
 import org.junit.jupiter.api.Test;
 
 class RequirementAggregatorTest {
-    static final DownloadLinks LINKS = new DownloadLinks(Map.of(
-        "fabric-api", new DownloadLinks.KnownTarget("Fabric API", "https://modrinth.com/mod/fabric-api"),
-        "java", new DownloadLinks.KnownTarget("Java", "https://adoptium.net/")));
     private final RequirementAggregator aggregator = new RequirementAggregator(LINKS);
 
     @Test
@@ -103,35 +98,5 @@ class RequirementAggregatorTest {
             installed("java", "27")));
         assertEquals(Kind.TOO_OLD, problem.kind());
         assertEquals(List.of("OasCore Test Java"), problem.requesters());
-    }
-
-    static InstallProblem only(InstallReport report) {
-        assertEquals(1, report.problems().size(), report.problems().toString());
-        return report.problems().get(0);
-    }
-
-    static Requirement need(String target, String requester, String... predicates) {
-        List<VersionPredicate> parsed = Arrays.stream(predicates).map(RequirementAggregatorTest::predicate).toList();
-        return new Requirement(target, parsed, requester);
-    }
-
-    static VersionPredicate predicate(String text) {
-        try {
-            return VersionPredicate.parse(text);
-        } catch (VersionParsingException e) {
-            throw new IllegalArgumentException(text, e);
-        }
-    }
-
-    static Function<String, Optional<ModFacts>> installed(String id, String version) {
-        return target -> target.equals(id) ? facts(id, id, version) : Optional.empty();
-    }
-
-    static Optional<ModFacts> facts(String id, String name, String version) {
-        try {
-            return Optional.of(new ModFacts(id, name, Version.parse(version), Optional.empty()));
-        } catch (VersionParsingException e) {
-            throw new IllegalArgumentException(version, e);
-        }
     }
 }

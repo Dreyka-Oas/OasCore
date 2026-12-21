@@ -1,9 +1,9 @@
 package oas.dreyka.oascore.boot.report;
 
-import static oas.dreyka.oascore.boot.report.RequirementAggregatorTest.LINKS;
-import static oas.dreyka.oascore.boot.report.RequirementAggregatorTest.facts;
-import static oas.dreyka.oascore.boot.report.RequirementAggregatorTest.installed;
-import static oas.dreyka.oascore.boot.report.RequirementAggregatorTest.need;
+import static oas.dreyka.oascore.boot.report.TestRequirements.LINKS;
+import static oas.dreyka.oascore.boot.report.TestRequirements.facts;
+import static oas.dreyka.oascore.boot.report.TestRequirements.installed;
+import static oas.dreyka.oascore.boot.report.TestRequirements.need;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;

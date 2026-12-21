@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.view;
+package oas.dreyka.oascore.client.view.scroll;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -7,20 +7,19 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.view.Canvas;
+import oas.dreyka.oascore.client.view.Click;
+import oas.dreyka.oascore.client.view.KeyPress;
+import oas.dreyka.oascore.client.view.ViewList;
 
 /** A list of rows of different heights, with the look and the scrolling of the lists of the game. */
 public abstract class ScrollList<R extends ScrollRow> extends ViewList {
     private static final int MARGIN = 2;
-    private static final int BAR_GAP = 8;
-    private static final int BAR_WIDTH = 6;
-    private static final int SHORTEST_HANDLE = 32;
-    private static final int HANDLE_ROOM = 8;
 
     private final int step;
     private List<R> rows = List.of();
+    private final ScrollFrame frame = new ScrollFrame(this);
     private double scroll;
-    private boolean draggingBar;
-    private double dragY;
 
     /** {@code rowHeight} is the usual height, one turn of the wheel goes half of it. */
     protected ScrollList(boolean single, int rowHeight) {
@@ -86,11 +85,7 @@ public abstract class ScrollList<R extends ScrollRow> extends ViewList {
     protected final void reveal(ScrollRow target) {
         double above = above(target);
         double hiddenBelow = above + target.height() + 2 * MARGIN - getHeight();
-        if (above < scroll) {
-            scrollTo(above);
-        } else if (hiddenBelow > scroll) {
-            scrollTo(hiddenBelow);
-        }
+        scrollTo(above < scroll ? above : Math.max(scroll, hiddenBelow));
     }
 
     /** What the rows before this one take in height. */
@@ -100,73 +95,31 @@ public abstract class ScrollList<R extends ScrollRow> extends ViewList {
 
     @Override
     protected void drawList(Canvas canvas, int mouseX, int mouseY) {
-        ListFrame.draw(canvas, getX(), getY(), getWidth(), getHeight(), (int) scroll);
-        R hovered = isMouseOver(mouseX, mouseY) ? rowAt(mouseX, mouseY) : null;
-        canvas.clip(getX(), getY(), getX() + getWidth(), getY() + getHeight());
-        for (R row : rows) {
-            if (row.y() + row.height() >= getY() && row.y() <= getY() + getHeight()) {
-                drawUnder(canvas, row);
-                row.draw(canvas, mouseX, mouseY, row == hovered);
-            }
-        }
-        canvas.unclip();
-        if (maxScroll() > 0) {
-            canvas.sprite("minecraft:widget/scroller_background", barX(), getY(), BAR_WIDTH, getHeight());
-            int handleY = getY() + (int) scroll * (getHeight() - handleHeight()) / maxScroll();
-            canvas.sprite("minecraft:widget/scroller", barX(), handleY, BAR_WIDTH, handleHeight());
-        }
-    }
-
-    private int barX() {
-        return getX() + getWidth() / 2 + rowWidth() / 2 + BAR_GAP;
-    }
-
-    private int handleHeight() {
-        int content = maxScroll() + getHeight();
-        return Math.max(Math.min(SHORTEST_HANDLE, getHeight() - HANDLE_ROOM), getHeight() * getHeight() / content);
-    }
-
-    private R rowAt(double mouseX, double mouseY) {
-        return rows.stream()
-            .filter(row -> mouseX >= row.x() && mouseX < row.x() + row.width())
-            .filter(row -> mouseY >= row.y() && mouseY < row.y() + row.height())
-            .findFirst().orElse(null);
+        frame.draw(this, canvas, mouseX, mouseY);
     }
 
     @Override
     protected final boolean takesClick(Click click) {
-        draggingBar = click.isLeft() && maxScroll() > 0 && click.x() >= barX() && click.x() < barX() + BAR_WIDTH;
-        dragY = click.y();
-        return draggingBar;
+        return frame.grab(click);
     }
 
     @Override
     protected final boolean deliver(Click click, BooleanSupplier widgets) {
-        R row = rowAt(click.x(), click.y());
+        R row = frame.rowAt(rows, click.x(), click.y());
         if (row == null) {
             return false;
         }
-        row.beforeClick();
-        boolean handled = widgets.getAsBoolean();
-        row.afterClick();
-        return handled || click.isLeft() && clickRow(row);
+        return row.around(widgets) || click.isLeft() && clickRow(row);
     }
 
     @Override
     protected final boolean takesDrag(double mouseY) {
-        if (!draggingBar) {
-            return false;
-        }
-        double perPixel = Math.max(1, (double) maxScroll() / (getHeight() - handleHeight()));
-        double moved = mouseY - dragY;
-        dragY = mouseY;
-        scrollTo(mouseY < getY() ? 0 : mouseY > getY() + getHeight() ? maxScroll() : scroll + moved * perPixel);
-        return true;
+        return frame.drag(mouseY);
     }
 
     @Override
     protected final void clickEnded() {
-        draggingBar = false;
+        frame.letGo();
     }
 
     @Override

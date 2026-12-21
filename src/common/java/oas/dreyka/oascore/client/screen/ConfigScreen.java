@@ -4,7 +4,6 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.game.GameScreens;
 import oas.dreyka.oascore.client.screen.column.ColumnHooks;
@@ -14,11 +13,9 @@ import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.overlay.ScreenOverlay;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.sync.SchemaReceiver;
-import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.Click;
 import oas.dreyka.oascore.client.view.KeyPress;
-import oas.dreyka.oascore.client.view.TextButton;
 import oas.dreyka.oascore.client.view.Typed;
 import oas.dreyka.oascore.client.view.ViewBox;
 import oas.dreyka.oascore.client.view.ViewScreen;
@@ -26,10 +23,7 @@ import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 
 public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
-    private static final Component SEARCH_HINT = Component.translatable("oascore.screen.search");
     private static final int TITLE_Y = 7;
-    private static final int SEARCH_Y = 19;
-    private static final int DONE_FROM_BOTTOM = 26;
     private static final int TITLE_COLOR = 0xFFFFFFFF;
     private static final int SEPARATOR_COLOR = 0x33FFFFFF;
 
@@ -51,27 +45,21 @@ public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
 
     @Override
     protected void build() {
-        double scroll = 0;
-        String typed = "";
-        if (list != null) {
+        boolean rebuilt = list != null;
+        if (rebuilt) {
             list.flush();
-            scroll = list.scroll();
-            typed = search.getValue();
         }
-        search = addRenderableWidget(new ViewBox(font, ScreenLayout.WIDE_WIDGET, ScreenLayout.WIDGET_HEIGHT, SEARCH_HINT));
-        search.setPosition((width - ScreenLayout.WIDE_WIDGET) / 2, SEARCH_Y);
-        search.setValue(typed);
+        double scroll = rebuilt ? list.scroll() : 0;
+        String typed = rebuilt ? search.getValue() : "";
+        search = addRenderableWidget(ScreenLayout.searchBox(font, width, typed));
         search.setResponder(text -> refresh(0));
         ScreenLayout layout = ScreenLayout.of(width);
         column = addRenderableWidget(new ModColumn(layout.columnWidth(), new ColumnHooks(font::width, this::selectMod,
-            (modId, category) -> list.scrollTo(modId, category),
-            (modId, category) -> list.showsSection(modId, category))));
+            (modId, category) -> list.scrollTo(modId, category), (modId, category) -> list.showsSection(modId, category))));
         column.place(0, ScreenLayout.TOP, layout.columnWidth(), layout.listHeight(height));
         list = addRenderableWidget(new OptionList(overlay));
         list.place(layout.listX(), ScreenLayout.TOP, layout.listWidth(), layout.listHeight(height));
-        TextButton done = addRenderableWidget(new TextButton(ScreenLayout.WIDE_WIDGET, ScreenLayout.WIDGET_HEIGHT, CommonComponents.GUI_DONE,
-            ButtonPress.readingItsMessage(CommonComponents.GUI_DONE, this::onClose)));
-        done.setPosition((width - ScreenLayout.WIDE_WIDGET) / 2, height - DONE_FROM_BOTTOM);
+        addRenderableWidget(ScreenLayout.doneButton(width, height, this::onClose));
         refresh(scroll);
     }
 
@@ -109,16 +97,13 @@ public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
 
     @Override
     protected boolean takesKey(KeyPress key) {
-        return overlay.keyPressed(key) || key.isEscape() && cancelEdit();
+        return overlay.keyPressed(key)
+            || key.isEscape() && getFocused() == list && list.focusedRow().filter(OptionRow::cancelEdit).isPresent();
     }
 
     @Override
     protected boolean takesText(Typed typed) {
         return overlay.charTyped(typed);
-    }
-
-    private boolean cancelEdit() {
-        return getFocused() == list && list.focusedRow().filter(OptionRow::cancelEdit).isPresent();
     }
 
     @Override
@@ -152,7 +137,7 @@ public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
 
     private void refresh(double scroll) {
         overlay.clearRefusal();
-        search.setSuggestion(search.getValue().isEmpty() ? SEARCH_HINT.getString() : null);
+        search.setSuggestion(search.getValue().isEmpty() ? ScreenLayout.SEARCH_HINT.getString() : null);
         content.show(search.getValue(), column, list);
         list.scrollTo(scroll);
         overlay.refresh();

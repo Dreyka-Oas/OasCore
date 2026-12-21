@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
+import oas.dreyka.oascore.client.screen.widget.popup.grid.catalog.GridEntry;
 import oas.dreyka.oascore.client.view.Canvas;
 
 final class GridPainter {
@@ -52,12 +53,12 @@ final class GridPainter {
         if (shown.isEmpty()) {
             canvas.centered(font, NOTHING, layout.left() + layout.width() / 2, layout.cellsTop() + LETTERS_DROP, ScreenTexts.GREY);
         }
-        for (int index = layout.firstShown(); index < layout.endShown(); index++) {
+        for (int index = layout.scroll().firstShown(); index < layout.scroll().endShown(); index++) {
             cell(canvas, shown.get(index), index, new Look(chosen.contains(shown.get(index).id()), index == pointed));
         }
-        if (layout.scrolls()) {
-            canvas.sprite(SCROLLER_TRACK, layout.scrollbarX(), layout.cellsTop(), GridLayout.SCROLLBAR, layout.cellsHeight());
-            canvas.sprite(SCROLLER, layout.scrollbarX(), layout.handleTop(), GridLayout.SCROLLBAR, layout.handleHeight());
+        if (layout.scroll().barShown()) {
+            canvas.sprite(SCROLLER_TRACK, layout.scroll().barX(), layout.cellsTop(), GridScroll.BAR_WIDTH, layout.cellsHeight());
+            canvas.sprite(SCROLLER, layout.scroll().barX(), layout.scroll().handleTop(), GridScroll.BAR_WIDTH, layout.scroll().handleHeight());
         }
     }
 

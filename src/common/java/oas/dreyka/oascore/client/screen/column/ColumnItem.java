@@ -1,7 +1,7 @@
 package oas.dreyka.oascore.client.screen.column;
 
 import net.minecraft.network.chat.Component;
-import oas.dreyka.oascore.client.view.ScrollRow;
+import oas.dreyka.oascore.client.view.scroll.ScrollRow;
 
 /** A line of the left column: a mod, or a category of the mod on display. */
 public abstract class ColumnItem extends ScrollRow {

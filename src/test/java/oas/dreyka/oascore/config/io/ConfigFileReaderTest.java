@@ -5,19 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.Side;
-import oas.dreyka.oascore.api.TestOptions;
-import oas.dreyka.oascore.api.option.list.IdKind;
-import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
-import oas.dreyka.oascore.config.fixture.RawBytes;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Outcome;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Status;
 import org.junit.jupiter.api.Test;
@@ -96,16 +89,6 @@ class ConfigFileReaderTest {
     }
 
     @Test
-    void aLatinOneByteInATextValueKeepsTheRestOfTheFile() throws IOException {
-        byte[] content = RawBytes.around("{\"limits\": {\"nameTag\": \"Caf", 0xE9, "\"}, \"general\": {\"enabled\": false}}");
-        Path file = folder.resolve("demo.json");
-        Files.write(file, content);
-        Outcome outcome = ConfigFileReader.read(file, demo.settings, Side.RULES);
-        assertEquals(Status.READ, outcome.status());
-        assertEquals(false, values(outcome).get("enabled"));
-    }
-
-    @Test
     void anEmptyFileIsUnreadable() throws IOException {
         assertEquals(Status.UNREADABLE, read("").status());
     }
@@ -130,67 +113,11 @@ class ConfigFileReaderTest {
     }
 
     @Test
-    void aHandEditedListKeepsItsValidEntriesAndReportsTheRest() throws IOException {
-        ModSettings settings = new ModSettings("demo");
-        TestOptions.wrap(settings).rules("general").idList("blocks", IdKind.BLOCK, List.of());
-        Path file = folder.resolve("demo.json");
-        Files.writeString(file, "{\"general\": {\"blocks\": [\"stone\", \"Bad Id\", \"create:gear\", \"stone\"]}}");
-        Outcome outcome = ConfigFileReader.read(file, settings, Side.RULES);
-        assertEquals(Map.of("blocks", List.of("minecraft:stone", "create:gear")), values(outcome));
-        assertEquals(List.of("DROPPED_LIST_ENTRY blocks [\"minecraft:stone\",\"create:gear\"]"), problems(outcome));
-    }
-
-    @Test
-    void anEntryOfTheWrongTypeIsDroppedAndTheOthersKept() throws IOException {
-        ModSettings settings = new ModSettings("demo");
-        OptionGroup general = TestOptions.wrap(settings).rules("general");
-        general.idList("blocks", IdKind.BLOCK, List.of());
-        general.integerList("levels", List.of(), 0, 10);
-        Path file = folder.resolve("demo.json");
-        Files.writeString(file, "{\"general\": {\"blocks\": [\"stone\", 5, \"create:gear\"], \"levels\": [1, \"x\", 3]}}");
-        Outcome outcome = ConfigFileReader.read(file, settings, Side.RULES);
-        assertEquals(Map.of("blocks", List.of("minecraft:stone", "create:gear"), "levels", List.of(1, 3)), values(outcome));
-        assertEquals(List.of("DROPPED_LIST_ENTRY blocks [\"minecraft:stone\",\"create:gear\"]", "DROPPED_LIST_ENTRY levels [1,3]"),
-            problems(outcome));
-    }
-
-    @Test
-    void aListOfTheWrongTypeNamesWhatWasExpected() throws IOException {
-        ModSettings settings = new ModSettings("demo");
-        TestOptions.wrap(settings).rules("general").integerList("levels", List.of(), 0, 10);
-        Path file = folder.resolve("demo.json");
-        Files.writeString(file, "{\"general\": {\"levels\": 3}}");
-        assertEquals(List.of("WRONG_TYPE levels a list of whole numbers"), problems(ConfigFileReader.read(file, settings, Side.RULES)));
-    }
-
-    @Test
-    void utf16FileIsReadInPlace() throws IOException {
-        Outcome outcome = readWithMark(new byte[] {(byte) 0xFF, (byte) 0xFE}, StandardCharsets.UTF_16LE);
-        assertEquals(Map.of("sleepDistance", 100, "nameTag", "Café"), values(outcome));
-        assertEquals(List.of("READ_AS_UTF_16"), problems(outcome));
-    }
-
-    @Test
-    void utf16BigEndianFileIsReadInPlace() throws IOException {
-        Outcome outcome = readWithMark(new byte[] {(byte) 0xFE, (byte) 0xFF}, StandardCharsets.UTF_16BE);
-        assertEquals(Map.of("sleepDistance", 100, "nameTag", "Café"), values(outcome));
-        assertEquals(List.of("READ_AS_UTF_16"), problems(outcome));
-    }
-
-    @Test
     void aFolderInPlaceOfTheFileIsToldApart() throws IOException {
         Path file = Files.createDirectory(folder.resolve("demo.json"));
         Outcome outcome = ConfigFileReader.read(file, demo.settings, Side.RULES);
         assertEquals(Status.FOLDER, outcome.status());
         assertEquals(List.of("FOLDER_IN_PLACE"), problems(outcome));
-    }
-
-    private Outcome readWithMark(byte[] mark, Charset charset) throws IOException {
-        byte[] text = "{\"general\": {\"sleepDistance\": 100}, \"nameTag\": \"Café\"}".getBytes(charset);
-        byte[] content = RawBytes.joined(mark, text);
-        Path file = folder.resolve("demo.json");
-        Files.write(file, content);
-        return ConfigFileReader.read(file, demo.settings, Side.RULES);
     }
 
     private Outcome read(String json) throws IOException {

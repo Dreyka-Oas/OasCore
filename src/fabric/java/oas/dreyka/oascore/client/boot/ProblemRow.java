@@ -17,7 +17,7 @@ import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.Links;
-import oas.dreyka.oascore.client.view.ScrollRow;
+import oas.dreyka.oascore.client.view.scroll.ScrollRow;
 import oas.dreyka.oascore.client.view.TextButton;
 
 public final class ProblemRow extends ScrollRow {

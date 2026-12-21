@@ -3,64 +3,44 @@ package oas.dreyka.oascore.client.screen.widget.popup.grid;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import oas.dreyka.oascore.api.option.ListOption;
-import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
-import oas.dreyka.oascore.client.screen.model.ListEdit;
-import oas.dreyka.oascore.client.screen.widget.CodePointBox;
 import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
 import oas.dreyka.oascore.client.screen.widget.popup.ListSource;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.view.Canvas;
-import oas.dreyka.oascore.client.view.Click;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
-import oas.dreyka.oascore.config.Numbers;
 
 /** A list of items or entities picked like in the creative inventory: a click adds, a second click takes off. */
 public final class GridPopup implements ListPopup {
-    private static final Component SEARCH = Component.translatable("oascore.screen.grid.search");
-    private static final int NONE = -1;
-
-    private final String modId;
-    private final String key;
+    private final ListSource source;
     private final Component title;
     private final IdKind kind;
-    private final ListEdit edit;
-    private final Supplier<List<String>> entries;
-    private final Consumer<String> submit;
+    private final GridChoice choice;
     private final GridLayout layout;
     private final GridPainter painter;
-    private final CodePointBox box;
-    private Optional<GridCatalog> catalog = Optional.empty();
-    private List<GridEntry> shown = List.of();
+    private final GridInput input;
+    private final GridSearch search;
     private Component message = CommonComponents.EMPTY;
     private Optional<Refusal> refusal = Optional.empty();
-    private int keyboardCell = NONE;
     private int rowToRestore;
     private boolean closed;
 
     public GridPopup(ListSource source, Component title, Font font, int screenWidth) {
-        this.modId = source.modId();
-        this.key = source.key();
+        this.source = source;
         this.title = title;
         this.kind = source.edit().idKind().orElseThrow();
-        this.edit = source.edit();
-        this.entries = source.entries();
-        this.submit = source.submit();
+        this.choice = new GridChoice(source);
         this.layout = new GridLayout(screenWidth);
         this.painter = new GridPainter(layout, font);
-        this.box = new CodePointBox(font, layout.contentWidth(), GridLayout.BOX_HEIGHT, SEARCH);
-        box.setMaxLength(ListOption.LONGEST_ENTRY);
-        box.setResponder(this::search);
+        this.input = new GridInput(layout, this::toggle);
+        this.search = new GridSearch(layout, font, input::forget);
     }
 
     public static boolean offers(IdKind kind) {
@@ -69,37 +49,31 @@ public final class GridPopup implements ListPopup {
 
     @Override
     public String modId() {
-        return modId;
+        return source.modId();
     }
 
     @Override
     public String key() {
-        return key;
+        return source.key();
     }
 
     @Override
     public void keepPlace(Popup previous) {
         if (previous instanceof GridPopup grid) {
             // Kept as it is: a cell must not move under the pointer because it was just clicked.
-            catalog = grid.catalog;
-            box.setValue(grid.box.getValue());
+            search.keep(grid.search);
             message = grid.message;
             refusal = grid.refusal;
-            keyboardCell = grid.keyboardCell;
-            rowToRestore = grid.layout.firstRow();
+            input.keep(grid.input);
+            rowToRestore = grid.layout.scroll().firstRow();
         }
     }
 
     @Override
     public void fit(int screenHeight) {
-        if (catalog.isEmpty()) {
-            catalog = Optional.of(GridCatalog.of(kind, entries.get()));
-        }
-        layout.fit(screenHeight, catalog.map(GridCatalog::size).orElse(0));
-        show(box.getValue());
-        layout.scrollTo(rowToRestore);
-        box.setPosition(layout.contentLeft(), layout.boxTop());
-        box.setFocused(true);
+        layout.fit(screenHeight, search.catalogSize(kind, choice.chosen()));
+        search.show();
+        layout.scroll().to(rowToRestore);
     }
 
     @Override
@@ -110,52 +84,23 @@ public final class GridPopup implements ListPopup {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY) {
-        if (!layout.contains(mouseX, mouseY)) {
-            return false;
-        }
-        int cell = layout.cellAt(mouseX, mouseY);
-        if (cell != NONE) {
-            toggle(shown.get(cell).id());
-        } else if (layout.onScrollbar(mouseX, mouseY)) {
-            layout.scrollToPointer(mouseY);
-        } else if (layout.onBox(mouseX, mouseY)) {
-            box.click(Click.left(mouseX, mouseY));
-        }
-        return true;
+        return input.click(mouseX, mouseY, search);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        if (!layout.contains(mouseX, mouseY)) {
-            return false;
-        }
-        layout.scroll(amount);
-        return true;
+        return input.wheel(mouseX, mouseY, amount);
     }
 
     @Override
     public boolean keyPressed(KeyPress key) {
-        if (key.isConfirmation()) {
-            if (keyboardCell != NONE && keyboardCell < shown.size()) {
-                toggle(shown.get(keyboardCell).id());
-            }
-        } else if (key.isDown()) {
-            moveKeyboard(keyboardCell == NONE ? layout.firstShown() + 1 : layout.columns());
-        } else if (keyboardCell != NONE && key.isUp()) {
-            moveKeyboard(-layout.columns());
-        } else if (keyboardCell != NONE && key.isLeft()) {
-            moveKeyboard(-1);
-        } else if (key.isCycleFocus() || keyboardCell != NONE && key.isRight()) {
-            moveKeyboard(keyboardCell == NONE ? layout.firstShown() + 1 : 1);
-        } else {
-            box.press(key);
-        }
+        input.press(key, search);
         return true;
     }
 
     @Override
     public boolean charTyped(Typed typed) {
-        return box.type(typed);
+        return search.box().type(typed);
     }
 
     @Override
@@ -166,7 +111,7 @@ public final class GridPopup implements ListPopup {
     @Override
     public void close() {
         closed = true;
-        box.setFocused(false);
+        search.box().setFocused(false);
     }
 
     @Override
@@ -179,63 +124,28 @@ public final class GridPopup implements ListPopup {
     }
 
     public String typedText() {
-        return box.getValue();
+        return search.box().getValue();
     }
 
     /** Where this id is drawn, nothing when it is filtered out or scrolled away. */
     public Optional<ScreenRectangle> cell(String id) {
-        for (int index = layout.firstShown(); index < layout.endShown(); index++) {
-            if (shown.get(index).id().equals(id)) {
-                return Optional.of(new ScreenRectangle(layout.cellX(index), layout.cellY(index), GridLayout.CELL, GridLayout.CELL));
-            }
-        }
-        return Optional.empty();
+        return search.place(id);
     }
 
     private void paint(Canvas canvas, Font font, int mouseX, int mouseY) {
-        List<String> chosen = entries.get();
+        List<String> chosen = choice.chosen();
         int pointed = layout.cellAt(mouseX, mouseY);
         painter.frame(canvas);
-        painter.title(canvas, title, chosen.size() + " / " + edit.maxEntries());
-        canvas.draw(box, mouseX, mouseY);
-        painter.cells(canvas, shown, new HashSet<>(chosen), pointed == NONE ? keyboardCell : pointed);
+        painter.title(canvas, title, choice.count(chosen));
+        canvas.draw(search.box(), mouseX, mouseY);
+        painter.cells(canvas, search.shown(), new HashSet<>(chosen), input.highlighted(pointed));
         painter.message(canvas, message);
-        if (pointed != NONE) {
-            painter.tooltip(canvas, shown.get(pointed), mouseX, mouseY);
+        if (pointed != GridInput.NONE) {
+            painter.tooltip(canvas, search.shown().get(pointed), mouseX, mouseY);
         }
     }
 
     private void toggle(String id) {
-        List<String> chosen = entries.get();
-        int index = chosen.indexOf(id);
-        if (index >= 0) {
-            submit.accept(edit.remove(chosen, index));
-            return;
-        }
-        Parsed<String> added = edit.add(chosen, id);
-        if (added.isAccepted()) {
-            submit.accept(added.value());
-        } else {
-            answered(false, Optional.of(added.refusal()));
-        }
-    }
-
-    private void search(String typed) {
-        keyboardCell = NONE;
-        layout.scrollTo(0);
-        show(typed);
-    }
-
-    private void show(String typed) {
-        box.setSuggestion(typed.isEmpty() ? SEARCH.getString() : null);
-        shown = catalog.map(all -> all.matching(typed)).orElse(List.of());
-        layout.showCount(shown.size());
-    }
-
-    private void moveKeyboard(int step) {
-        if (!shown.isEmpty()) {
-            keyboardCell = Numbers.clamp(keyboardCell + step, 0, shown.size() - 1);
-            layout.reveal(keyboardCell);
-        }
+        choice.toggle(id).ifPresent(refused -> answered(false, Optional.of(refused)));
     }
 }

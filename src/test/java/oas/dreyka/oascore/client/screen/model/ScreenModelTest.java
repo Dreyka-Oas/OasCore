@@ -1,5 +1,14 @@
 package oas.dreyka.oascore.client.screen.model;
 
+import static oas.dreyka.oascore.client.screen.model.TestModels.choice;
+import static oas.dreyka.oascore.client.screen.model.TestModels.DISPLAY;
+import static oas.dreyka.oascore.client.screen.model.TestModels.display;
+import static oas.dreyka.oascore.client.screen.model.TestModels.line;
+import static oas.dreyka.oascore.client.screen.model.TestModels.mod;
+import static oas.dreyka.oascore.client.screen.model.TestModels.number;
+import static oas.dreyka.oascore.client.screen.model.TestModels.rule;
+import static oas.dreyka.oascore.client.screen.model.TestModels.RULES;
+import static oas.dreyka.oascore.client.screen.model.TestModels.text;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -7,13 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
-import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;
-import oas.dreyka.oascore.client.sync.SettingEditor;
 import oas.dreyka.oascore.config.fixture.GameBoot;
-import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,11 +27,6 @@ import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
 import static oas.dreyka.oascore.config.sync.payload.TestSchemas.textList;
 
 class ScreenModelTest {
-    static final SettingEditor RULES = (modId, key, text, done) -> {
-    };
-    static final SettingEditor DISPLAY = (modId, key, text, done) -> {
-    };
-
     @BeforeAll
     static void bootstrap() {
         GameBoot.start();
@@ -108,17 +108,6 @@ class ScreenModelTest {
     }
 
     @Test
-    void numbersWrittenInOtherDigitsAreLeftOut() {
-        ScreenModel model = ScreenModel.awaitingServer(List.of(), RULES, DISPLAY);
-
-        model.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta",
-            number("good", "48", "8", "256"), number("arabicMax", "48", "8", "\u0662\u0665\u0666"),
-            number("arabicCurrent", "\u0664\u0668", "8", "256")))));
-
-        assertEquals(List.of("good"), keys(model.options("zeta")));
-    }
-
-    @Test
     void aListIsDrawnOnEveryPathUnlessItsCapIsOutOfReach() {
         ScreenModel local = ScreenModel.local(List.of(mod("zeta", "Zeta", rule("speed"), textList("words", 64))), List.of(), RULES, DISPLAY);
         ScreenModel server = ScreenModel.awaitingServer(List.of(), RULES, DISPLAY);
@@ -128,44 +117,6 @@ class ScreenModelTest {
 
         assertEquals(List.of("speed", "words"), keys(local.options("zeta")));
         assertEquals(List.of("speed", "words"), keys(server.options("zeta")));
-    }
-
-    private static OptionSchema line(String id, String parent) {
-        return new OptionSchema("rules/" + id, "general", "General", false, OptionSchema.Kind.FLAGS, id, "", "inherited",
-            "inherited", "", "", 0, List.of("egg"), List.of("Egg"), Optional.empty(), Optional.empty(), 0,
-            Optional.of(new FlagLine(id, parent, id, "general")));
-    }
-
-    static ModSchema mod(String modId, String name, OptionSchema... options) {
-        return new ModSchema(modId, name, List.of(options));
-    }
-
-    static OptionSchema rule(String key) {
-        return option(key, false);
-    }
-
-    static OptionSchema display(String key) {
-        return option(key, true);
-    }
-
-    private static OptionSchema number(String key, String current, String min, String max) {
-        return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.DECIMAL, key, "", "48", current,
-            min, max, 0, List.of(), List.of());
-    }
-
-    private static OptionSchema choice(String key, List<String> choices, List<String> names) {
-        return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.CHOICE, key, "", "a", "a", "", "",
-            0, choices, names);
-    }
-
-    private static OptionSchema text(String key, int maxLength) {
-        return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.TEXT, key, "", "", "", "", "",
-            maxLength, List.of(), List.of());
-    }
-
-    private static OptionSchema option(String key, boolean display) {
-        return new OptionSchema(key, "general", "General", display, OptionSchema.Kind.INTEGER, key, "", "1", "1",
-            "", "", 0, List.of(), List.of());
     }
 
     @Test

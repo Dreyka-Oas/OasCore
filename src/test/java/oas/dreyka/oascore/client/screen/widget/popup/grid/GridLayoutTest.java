@@ -17,8 +17,8 @@ class GridLayoutTest {
     @Test
     void thePointerFindsTheCellItIsOn() {
         GridLayout layout = fitted(640, 360, 1500);
-        layout.scrollTo(3);
-        for (int index = layout.firstShown(); index < layout.endShown(); index++) {
+        layout.scroll().to(3);
+        for (int index = layout.scroll().firstShown(); index < layout.scroll().endShown(); index++) {
             assertEquals(index, layout.cellAt(layout.cellX(index) + 10, layout.cellY(index) + 10));
         }
         assertEquals(-1, layout.cellAt(layout.contentLeft() - 1, layout.cellsTop() + 1));
@@ -28,35 +28,35 @@ class GridLayoutTest {
     void thereIsNoCellAfterTheLastOne() {
         GridLayout layout = fitted(640, 360, 3);
         assertEquals(-1, layout.cellAt(layout.cellX(3) + 1, layout.cellY(3) + 1));
-        assertFalse(layout.scrolls());
+        assertFalse(layout.scroll().barShown());
     }
 
     @Test
     void scrollingStopsAtBothEnds() {
         GridLayout layout = fitted(640, 360, 1500);
-        layout.scroll(1);
-        assertEquals(0, layout.firstRow());
-        layout.scrollTo(Integer.MAX_VALUE);
-        assertEquals(1500, layout.endShown());
-        assertEquals(layout.cellsTop() + layout.cellsHeight(), layout.handleTop() + layout.handleHeight());
+        layout.scroll().by(1);
+        assertEquals(0, layout.scroll().firstRow());
+        layout.scroll().to(Integer.MAX_VALUE);
+        assertEquals(1500, layout.scroll().endShown());
+        assertEquals(layout.cellsTop() + layout.cellsHeight(), layout.scroll().handleTop() + layout.scroll().handleHeight());
     }
 
     @Test
     void aClickOnTheBarGoesToThatPart() {
         GridLayout layout = fitted(640, 360, 1500);
-        layout.scrollToPointer(layout.cellsTop() + layout.cellsHeight() - 1);
-        assertEquals(1500, layout.endShown());
-        layout.scrollToPointer(layout.cellsTop());
-        assertEquals(0, layout.firstRow());
+        layout.scroll().toPointer(layout.cellsTop() + layout.cellsHeight() - 1);
+        assertEquals(1500, layout.scroll().endShown());
+        layout.scroll().toPointer(layout.cellsTop());
+        assertEquals(0, layout.scroll().firstRow());
     }
 
     @Test
     void fewerCellsBringTheListBackToItsStart() {
         GridLayout layout = fitted(640, 360, 1500);
-        layout.scrollTo(40);
-        layout.showCount(5);
-        assertEquals(0, layout.firstShown());
-        assertEquals(5, layout.endShown());
+        layout.scroll().to(40);
+        layout.scroll().showCount(5);
+        assertEquals(0, layout.scroll().firstShown());
+        assertEquals(5, layout.scroll().endShown());
     }
 
     @Test
@@ -71,7 +71,7 @@ class GridLayoutTest {
     void aSearchKeepsTheWindowSize() {
         GridLayout layout = fitted(640, 1080, 9 * new GridLayout(640).columns());
         int height = layout.height();
-        layout.showCount(2);
+        layout.scroll().showCount(2);
         assertEquals(height, layout.height());
     }
 
@@ -83,7 +83,7 @@ class GridLayoutTest {
     private static GridLayout fitted(int width, int height, int count) {
         GridLayout layout = new GridLayout(width);
         layout.fit(height, count);
-        layout.showCount(count);
+        layout.scroll().showCount(count);
         return layout;
     }
 }

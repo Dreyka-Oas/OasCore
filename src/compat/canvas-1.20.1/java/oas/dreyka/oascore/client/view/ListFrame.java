@@ -11,7 +11,7 @@ public final class ListFrame {
     private ListFrame() {
     }
 
-    static void draw(Canvas canvas, int x, int y, int width, int height, int scroll) {
+    public static void draw(Canvas canvas, int x, int y, int width, int height, int scroll) {
         canvas.fill(x, y, x + width, y + height, BACKGROUND);
         separator(canvas, x, y - SEPARATOR, width);
         canvas.texture(FOOTER, x, y + height, 0, 0, width, SEPARATOR, SEPARATOR_TEXTURE_WIDTH, SEPARATOR);

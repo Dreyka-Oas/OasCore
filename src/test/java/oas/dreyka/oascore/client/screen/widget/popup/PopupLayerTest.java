@@ -8,10 +8,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 import oas.dreyka.oascore.config.fixture.GameBoot;
@@ -55,7 +53,7 @@ class PopupLayerTest {
 
     @Test
     void aClickInsideKeepsThePopupAndAClickOutsideClosesIt() {
-        Panel panel = new Panel();
+        TestPanel panel = new TestPanel();
         layer.open(panel, 240);
 
         assertTrue(layer.click(5, 5));
@@ -68,7 +66,7 @@ class PopupLayerTest {
 
     @Test
     void typedCharactersReachThePopup() {
-        Panel panel = new Panel();
+        TestPanel panel = new TestPanel();
         layer.open(panel, 240);
 
         assertTrue(layer.charTyped(new Typed('a', 0)));
@@ -90,8 +88,8 @@ class PopupLayerTest {
 
     @Test
     void refreshKeepsThePopupItsRowStillOffersAndClosesTheOthers() {
-        Panel kept = new Panel();
-        layer.open(new Panel(), 240);
+        TestPanel kept = new TestPanel();
+        layer.open(new TestPanel(), 240);
         layer.refresh(old -> Optional.of(kept), 240);
         layer.charTyped(new Typed('x', 0));
         assertEquals("x", kept.typed.toString());
@@ -103,7 +101,7 @@ class PopupLayerTest {
 
     @Test
     void aRefreshThatKeepsTheSamePopupLeavesItOpen() {
-        Panel panel = new Panel();
+        TestPanel panel = new TestPanel();
         layer.open(panel, 240);
 
         layer.refresh(Optional::of, 240);
@@ -128,59 +126,5 @@ class PopupLayerTest {
 
     private static int popupRowY(int index) {
         return 20 + index * ChoiceWindow.ITEM_HEIGHT + 5;
-    }
-
-    private static final class Panel implements Popup {
-        private final StringBuilder typed = new StringBuilder();
-        private boolean closed;
-
-        @Override
-        public String modId() {
-            return "demo";
-        }
-
-        @Override
-        public String key() {
-            return "bannedWords";
-        }
-
-        @Override
-        public void fit(int screenHeight) {
-        }
-
-        @Override
-        public void render(Canvas canvas, Font font, int mouseX, int mouseY) {
-        }
-
-        @Override
-        public boolean mouseClicked(double mouseX, double mouseY) {
-            return mouseX < 100;
-        }
-
-        @Override
-        public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-            return mouseX < 100;
-        }
-
-        @Override
-        public boolean keyPressed(KeyPress key) {
-            return true;
-        }
-
-        @Override
-        public boolean charTyped(Typed typedKey) {
-            typed.append(Character.toString(typedKey.codepoint()));
-            return true;
-        }
-
-        @Override
-        public boolean isClosed() {
-            return closed;
-        }
-
-        @Override
-        public void close() {
-            closed = true;
-        }
     }
 }

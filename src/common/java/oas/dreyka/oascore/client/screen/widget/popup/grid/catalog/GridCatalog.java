@@ -1,4 +1,4 @@
-package oas.dreyka.oascore.client.screen.widget.popup.grid;
+package oas.dreyka.oascore.client.screen.widget.popup.grid.catalog;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import oas.dreyka.oascore.api.option.list.IdKind;
 
 /** Everything the grid offers, read from the game so that the content of the other mods is there too. */
-final class GridCatalog {
+public final class GridCatalog {
     private static final Set<String> NOT_OFFERED = Set.of("minecraft:air", "minecraft:player");
 
     private final List<GridEntry> entries;
@@ -25,7 +25,7 @@ final class GridCatalog {
         this.entries = entries;
     }
 
-    static GridCatalog of(IdKind kind, List<String> chosen) {
+    public static GridCatalog of(IdKind kind, List<String> chosen) {
         return arranged(kind == IdKind.ENTITY ? entities() : items(), chosen);
     }
 
@@ -40,12 +40,12 @@ final class GridCatalog {
         return new GridCatalog(List.copyOf(arranged));
     }
 
-    int size() {
+    public int size() {
         return entries.size();
     }
 
     /** Every word typed has to be in the name or in the id. */
-    List<GridEntry> matching(String typed) {
+    public List<GridEntry> matching(String typed) {
         String wanted = typed.strip().toLowerCase(Locale.ROOT);
         if (wanted.isEmpty()) {
             return entries;

@@ -37,12 +37,13 @@ final class EntriesLayout {
     void follow() {
         int count = content.count();
         int fixed = 2 * PADDING + countHeight() + BOX_HEIGHT + GAP + content.tailRoom() * TAIL_LINE;
-        int below = screenHeight - anchorBottom();
+        int anchorBottom = anchor.getY() + anchor.getHeight();
+        int below = screenHeight - anchorBottom;
         boolean under = fixed + Math.min(count, FEWEST_LINES_UNDER) * LINE <= below || below >= anchor.getY();
         int room = under ? below : anchor.getY();
         rows = Numbers.clamp((room - fixed) / LINE, Math.min(count, 1), Math.min(count, MOST_LINES));
         first = Numbers.clamp(first, 0, lastFirst());
-        int wanted = under ? anchorBottom() : anchor.getY() - height();
+        int wanted = under ? anchorBottom : anchor.getY() - height();
         top = Numbers.clamp(wanted, 0, Math.max(0, screenHeight - height()));
     }
 
@@ -135,14 +136,8 @@ final class EntriesLayout {
     }
 
     int tailLineAt(double mouseX, double mouseY) {
-        if (!contains(mouseX, mouseY) || mouseY < tailTop()) {
-            return -1;
-        }
-        return (int) Math.floor((mouseY - tailTop()) / TAIL_LINE);
-    }
-
-    private int anchorBottom() {
-        return anchor.getY() + anchor.getHeight();
+        boolean inTail = contains(mouseX, mouseY) && mouseY >= tailTop();
+        return inTail ? (int) Math.floor((mouseY - tailTop()) / TAIL_LINE) : -1;
     }
 
     private int lastFirst() {

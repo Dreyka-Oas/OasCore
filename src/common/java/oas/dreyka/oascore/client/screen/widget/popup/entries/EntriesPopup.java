@@ -2,13 +2,10 @@ package oas.dreyka.oascore.client.screen.widget.popup.entries;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import oas.dreyka.oascore.api.option.Refusal;
-import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
 import oas.dreyka.oascore.client.screen.widget.popup.ListSource;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
@@ -19,11 +16,7 @@ import oas.dreyka.oascore.client.view.Typed;
 public final class EntriesPopup implements ListPopup {
     private static final int FRAME_INSET = 4;
 
-    private final String modId;
-    private final String key;
-    private final ListEdit edit;
-    private final Supplier<List<String>> entries;
-    private final Consumer<String> submit;
+    private final ListSource source;
     private final EntriesLayout layout;
     private final EntriesTail tail;
     private final EntriesLines lines;
@@ -31,25 +24,21 @@ public final class EntriesPopup implements ListPopup {
     private boolean closed;
 
     public EntriesPopup(ListSource source, AbstractWidget anchor, Font font, IdSuggestions ids) {
-        this.modId = source.modId();
-        this.key = source.key();
-        this.edit = source.edit();
-        this.entries = source.entries();
-        this.submit = source.submit();
+        this.source = source;
         this.tail = new EntriesTail(font);
-        this.layout = new EntriesLayout(anchor, new LiveEntries(entries, edit, tail, ids));
+        this.layout = new EntriesLayout(anchor, new LiveEntries(source.entries(), source.edit(), tail, ids));
         this.lines = new EntriesLines(layout, font, ids::isUnknown);
         this.field = new EntriesField(layout, tail, source, ids);
     }
 
     @Override
     public String modId() {
-        return modId;
+        return source.modId();
     }
 
     @Override
     public String key() {
-        return key;
+        return source.key();
     }
 
     @Override
@@ -77,7 +66,7 @@ public final class EntriesPopup implements ListPopup {
         }
         int entry = layout.entryAt(mouseX, mouseY);
         if (entry >= 0 && layout.onCross(mouseX)) {
-            submit.accept(edit.remove(entries.get(), entry));
+            source.submit().accept(source.edit().remove(source.entries().get(), entry));
         }
         if (layout.onBox(mouseY)) {
             field.click(mouseX, mouseY);
@@ -141,10 +130,10 @@ public final class EntriesPopup implements ListPopup {
     private void paint(Canvas canvas, Font font, int mouseX, int mouseY) {
         canvas.frame(layout.left() + FRAME_INSET, layout.top() + FRAME_INSET,
             layout.width() - 2 * FRAME_INSET, layout.height() - 2 * FRAME_INSET);
-        List<String> shown = entries.get();
+        List<String> shown = source.entries().get();
         lines.extract(canvas, shown, mouseX, mouseY);
         if (field.full()) {
-            lines.extractCount(canvas, shown.size() + " / " + edit.maxEntries());
+            lines.extractCount(canvas, shown.size() + " / " + source.edit().maxEntries());
         }
         field.extract(canvas, mouseX, mouseY);
         tail.extract(canvas, layout, mouseX, mouseY);

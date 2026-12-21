@@ -4,10 +4,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.network.FriendlyByteBuf;
 import oas.dreyka.oascore.api.option.FlagLine;
-import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.config.EditKey;
@@ -59,25 +57,8 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         buffer.writeUtf(min);
         buffer.writeUtf(max);
         buffer.writeVarInt(maxLength);
-        TEXTS.encode(buffer, shape());
+        TEXTS.encode(buffer, KindShape.of(this));
         TEXTS.encode(buffer, choiceNames);
-    }
-
-    /** The choices, or what else this kind needs: a client that does not know the kind reads a list of texts all the same. */
-    private List<String> shape() {
-        return switch (kind) {
-            case LIST -> listShape();
-            case FLAGS -> flagsShape(line.orElseThrow());
-            case BOOL, INTEGER, DECIMAL, TEXT, CHOICE -> choices;
-        };
-    }
-
-    private List<String> flagsShape(FlagLine line) {
-        return Stream.concat(Stream.of(line.parent(), line.nameKey()), choices.stream()).toList();
-    }
-
-    private List<String> listShape() {
-        return List.of(listFlavour.map(Enum::name).orElse(""), idKind.map(Enum::name).orElse(""), Integer.toString(maxEntries));
     }
 
     private static void writeAll(FriendlyByteBuf buffer, List<OptionSchema> options) {
@@ -112,47 +93,11 @@ public record OptionSchema(String key, String category, String categoryTitle, bo
         if (kind.isEmpty()) {
             return Optional.empty();
         }
-        OptionSchema read = new OptionSchema(key, category, categoryTitle, display, kind.get(), name, tooltip,
-            defaultText, currentText, min, max, maxLength, choices, choiceNames);
-        return switch (kind.get()) {
-            case LIST -> read.withListShape(choices);
-            case FLAGS -> read.withFlagsShape(choices);
-            case BOOL, INTEGER, DECIMAL, TEXT, CHOICE -> Optional.of(read);
-        };
+        return KindShape.read(new OptionSchema(key, category, categoryTitle, display, kind.get(), name, tooltip,
+            defaultText, currentText, min, max, maxLength, choices, choiceNames), choices);
     }
 
-    private Optional<OptionSchema> withListShape(List<String> shape) {
-        if (shape.size() != 3) {
-            return Optional.empty();
-        }
-        Optional<ListFlavour> flavour = named(ListFlavour.values(), shape.get(0));
-        Optional<IdKind> ids = shape.get(1).isEmpty() ? Optional.empty() : named(IdKind.values(), shape.get(1));
-        if (flavour.isEmpty() || (!shape.get(1).isEmpty() && ids.isEmpty())) {
-            return Optional.empty();
-        }
-        try {
-            int most = Integer.parseInt(shape.get(2));
-            if (most < 1 || most > ListOption.MOST_ENTRIES) {
-                return Optional.empty();
-            }
-            return Optional.of(new OptionSchema(key, category, categoryTitle, display, kind, name, tooltip, defaultText,
-                currentText, min, max, maxLength, List.of(), choiceNames, flavour, ids, most, Optional.empty()));
-        } catch (NumberFormatException e) {
-            return Optional.empty();
-        }
-    }
-
-    private Optional<OptionSchema> withFlagsShape(List<String> shape) {
-        if (shape.size() < 2) {
-            return Optional.empty();
-        }
-        FlagLine read = new FlagLine(EditKey.of(key).part(), shape.get(0), shape.get(1), category);
-        return Optional.of(new OptionSchema(key, category, categoryTitle, display, kind, name, tooltip, defaultText,
-            currentText, min, max, maxLength, shape.subList(2, shape.size()), choiceNames, listFlavour, idKind, maxEntries,
-            Optional.of(read)));
-    }
-
-    private static <E extends Enum<E>> Optional<E> named(E[] values, String name) {
+    static <E extends Enum<E>> Optional<E> named(E[] values, String name) {
         return Arrays.stream(values).filter(value -> value.name().equals(name)).findFirst();
     }
 

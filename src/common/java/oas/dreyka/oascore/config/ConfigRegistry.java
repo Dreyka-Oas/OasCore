@@ -19,7 +19,6 @@ import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.storage.ConfigHome;
 import oas.dreyka.oascore.config.storage.ConfigLoad;
 import oas.dreyka.oascore.config.storage.ConfigSave;
-import oas.dreyka.oascore.config.watch.BrokenFile;
 import oas.dreyka.oascore.config.watch.HandEdits;
 import oas.dreyka.oascore.config.watch.OwnWrites;
 
@@ -133,15 +132,7 @@ public final class ConfigRegistry implements AutoCloseable {
     }
 
     private void reload(ModSettings settings, ConfigPaths paths, Side side) {
-        ConfigLoad.Reloaded result = load.reload(paths, settings, side);
-        if (result.status() == ConfigLoad.Reload.BROKEN) {
-            events.brokenFile(new BrokenFile(settings.modId(), paths.file(side)));
-        } else if (result.status() != ConfigLoad.Reload.STILL_BROKEN && result.report().hasProblems()) {
-            events.problemsFound(settings.modId(), result.report());
-        }
-        if (result.status() == ConfigLoad.Reload.CHANGED && side == Side.RULES) {
-            events.rulesChanged(settings);
-        }
+        events.reloaded(settings, paths.file(side), side, load.reload(paths, settings, side));
     }
 
     private static final class Global {

@@ -3,16 +3,13 @@ package oas.dreyka.oascore.client.screen.row;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.gui.components.AbstractWidget;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenLayout;
-import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.view.Canvas;
-import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public abstract class OptionRow extends ListRow {
@@ -22,18 +19,16 @@ public abstract class OptionRow extends ListRow {
 
     protected final RowHost host;
     protected final String modId;
-    private final ResetButton reset;
+    final OptionEdit edit;
     private final RowFace face;
-    private OptionSchema option;
     private List<AbstractWidget> widgets = List.of();
 
     protected OptionRow(RowHost host, String modId, OptionSchema option) {
         this.host = host;
         this.modId = modId;
-        this.option = option;
-        this.reset = new ResetButton(modId, option, () -> this.option, () -> submit(this.option.defaultText()));
-        this.face = new RowFace(new RowText(modId, option, host.getFont()), reset.widget());
-        reset.update(this, option);
+        this.edit = new OptionEdit(this, host, modId, option);
+        this.face = new RowFace(new RowText(modId, option, host.getFont()), edit.reset().widget());
+        edit.reset().update(this, option);
     }
 
     protected abstract List<AbstractWidget> controls();
@@ -85,11 +80,11 @@ public abstract class OptionRow extends ListRow {
     }
 
     public String key() {
-        return option.key();
+        return edit.option().key();
     }
 
     protected OptionSchema option() {
-        return option;
+        return edit.option();
     }
 
     @Override
@@ -123,46 +118,7 @@ public abstract class OptionRow extends ListRow {
     }
 
     protected void submit(String text, Runnable settled) {
-        AtomicBoolean answered = new AtomicBoolean();
-        try {
-            host.model().editorFor(option).submit(modId, option.key(), text, outcome -> {
-                answered.set(true);
-                settled.run();
-                host.liveRow(this).receive(outcome);
-            });
-        } catch (IllegalStateException notConnected) {
-            if (answered.get()) {
-                throw notConnected;
-            }
-            settled.run();
-            showNotSent();
-        }
-    }
-
-    private void showNotSent() {
-        showRefused(option.currentText(), Optional.empty());
-        host.showRefusal(ScreenTexts.notSent(host.model().modName(modId), ScreenTexts.optionName(modId, option)));
-    }
-
-    private void receive(EditOutcome outcome) {
-        if (!outcome.sent()) {
-            showNotSent();
-            return;
-        }
-        if (outcome.isAccepted() || !outcome.currentText().isEmpty()) {
-            option = option.withCurrent(outcome.currentText());
-            host.model().updateCurrent(modId, option, outcome.currentText());
-            reset.update(this, option);
-        }
-        if (outcome.isAccepted()) {
-            showValue(outcome.currentText());
-            host.valueChanged();
-            host.clearRefusal();
-            return;
-        }
-        showRefused(option.currentText(), outcome.refusal());
-        outcome.refusal().ifPresent(refusal -> host.showRefusal(
-            ScreenTexts.refusal(host.model().modName(modId), ScreenTexts.optionName(modId, option), refusal)));
+        edit.submit(text, settled);
     }
 
     protected void controlsChanged() {
@@ -173,7 +129,7 @@ public abstract class OptionRow extends ListRow {
     public List<AbstractWidget> widgets() {
         if (widgets.isEmpty()) {
             List<AbstractWidget> all = new ArrayList<>(controls());
-            all.add(reset.widget());
+            all.add(edit.reset().widget());
             widgets = List.copyOf(all);
         }
         return widgets;
