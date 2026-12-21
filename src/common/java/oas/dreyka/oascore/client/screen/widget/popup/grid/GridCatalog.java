@@ -40,6 +40,10 @@ final class GridCatalog {
         return new GridCatalog(List.copyOf(arranged));
     }
 
+    int size() {
+        return entries.size();
+    }
+
     /** Every word typed has to be in the name or in the id. */
     List<GridEntry> matching(String typed) {
         String wanted = typed.strip().toLowerCase(Locale.ROOT);

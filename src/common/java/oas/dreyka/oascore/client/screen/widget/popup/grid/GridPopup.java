@@ -95,7 +95,7 @@ public final class GridPopup implements ListPopup {
         if (catalog.isEmpty()) {
             catalog = Optional.of(GridCatalog.of(kind, entries.get()));
         }
-        layout.fit(screenHeight);
+        layout.fit(screenHeight, catalog.map(GridCatalog::size).orElse(0));
         show(box.getValue());
         layout.scrollTo(rowToRestore);
         box.setPosition(layout.contentLeft(), layout.boxTop());

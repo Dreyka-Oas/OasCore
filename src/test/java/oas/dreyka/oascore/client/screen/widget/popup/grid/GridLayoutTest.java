@@ -59,9 +59,30 @@ class GridLayoutTest {
         assertEquals(5, layout.endShown());
     }
 
+    @Test
+    void aShortListLeavesNoEmptyRowUnderTheCells() {
+        GridLayout tall = fitted(640, 1080, 1500);
+        GridLayout layout = fitted(640, 1080, 9 * new GridLayout(640).columns());
+        assertEquals(9 * GridLayout.CELL, layout.cellsHeight());
+        assertTrue(layout.height() < tall.height());
+    }
+
+    @Test
+    void aSearchKeepsTheWindowSize() {
+        GridLayout layout = fitted(640, 1080, 9 * new GridLayout(640).columns());
+        int height = layout.height();
+        layout.showCount(2);
+        assertEquals(height, layout.height());
+    }
+
+    @Test
+    void anEmptyListKeepsOneRow() {
+        assertEquals(GridLayout.CELL, fitted(640, 1080, 0).cellsHeight());
+    }
+
     private static GridLayout fitted(int width, int height, int count) {
         GridLayout layout = new GridLayout(width);
-        layout.fit(height);
+        layout.fit(height, count);
         layout.showCount(count);
         return layout;
     }

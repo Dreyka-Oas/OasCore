@@ -30,9 +30,11 @@ final class GridLayout {
         this.columns = Numbers.clamp(room / CELL, 1, MOST_COLUMNS);
     }
 
-    void fit(int height) {
+    /** The window holds the rows the screen has room for, never more than the whole list needs. */
+    void fit(int height, int allCells) {
         screenHeight = height;
-        rows = Numbers.clamp((height - 2 * SCREEN_MARGIN - AROUND_CELLS) / CELL, 1, MOST_ROWS);
+        int roomRows = Numbers.clamp((height - 2 * SCREEN_MARGIN - AROUND_CELLS) / CELL, 1, MOST_ROWS);
+        rows = Math.max(1, Math.min(roomRows, rowsFor(allCells)));
         scrollTo(firstRow);
     }
 
@@ -175,7 +177,11 @@ final class GridLayout {
     }
 
     private int totalRows() {
-        return (count + columns - 1) / columns;
+        return rowsFor(count);
+    }
+
+    private int rowsFor(int cells) {
+        return (cells + columns - 1) / columns;
     }
 
     private int lastFirstRow() {
