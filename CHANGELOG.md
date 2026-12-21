@@ -6,6 +6,7 @@ This version lets a mod offer grouped on and off rules, and change its settings 
 
 - New kind of setting, `flags`: rules given name by name and group by group, one line each with a button per rule. A name
   without rules of its own follows its group.
+- New icon, and a clearer white gear on the button of the pause menu.
 - A mod can change its own settings from its code with `OasOptions.set`, with the same checks as the screen.
 - Fixed: a settings file moved from its old place was announced to operators as a problem. It is only noted in the log.
 - Fixed: on Fabric, a mod whose mixins go through OasCore crashed at startup with the oldest accepted loaders, on
