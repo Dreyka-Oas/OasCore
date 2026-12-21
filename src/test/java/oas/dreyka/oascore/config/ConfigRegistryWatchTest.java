@@ -60,7 +60,7 @@ class ConfigRegistryWatchTest {
     void aHandEditIsAppliedWhileTheGameRuns() throws Exception {
         CountDownLatch announced = new CountDownLatch(1);
         registry.events().onRulesChanged(settings -> announced.countDown());
-        Files.writeString(rulesPath(), Files.readString(rulesPath()).replace("\"sleepDistance\": 48", "\"sleepDistance\": 99"));
+        Files.writeString(rulesFile(), Files.readString(rulesFile()).replace("\"sleepDistance\": 48", "\"sleepDistance\": 99"));
         assertTrue(announced.await(5, TimeUnit.SECONDS));
         assertEquals(99, demo.sleepDistance.get());
     }
@@ -74,10 +74,10 @@ class ConfigRegistryWatchTest {
             reload.run();
         });
         registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
-        Files.writeString(rulesPath(), Files.readString(rulesPath()).replace("\"sleepDistance\": 48", "\"sleepDistance\": 999"));
+        Files.writeString(rulesFile(), Files.readString(rulesFile()).replace("\"sleepDistance\": 48", "\"sleepDistance\": 999"));
         assertEquals("demo", announced.poll(5, TimeUnit.SECONDS));
         assertEquals(256, demo.sleepDistance.get());
-        assertTrue(Files.readString(rulesPath()).contains("\"sleepDistance\": 256"));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 256"));
         assertNull(announced.poll(1, TimeUnit.SECONDS));
         assertEquals(1, reloads.get());
     }
@@ -86,25 +86,25 @@ class ConfigRegistryWatchTest {
     void aBrokenHandEditKeepsTheValuesAndIsReported() throws Exception {
         BlockingQueue<BrokenFile> broken = new LinkedBlockingQueue<>();
         registry.events().onBrokenFile(broken::add);
-        Files.writeString(rulesPath(), "{ broken");
-        assertEquals(new BrokenFile("demo", rulesPath()), broken.poll(5, TimeUnit.SECONDS));
+        Files.writeString(rulesFile(), "{ broken");
+        assertEquals(new BrokenFile("demo", rulesFile()), broken.poll(5, TimeUnit.SECONDS));
         assertEquals(48, demo.sleepDistance.get());
-        assertEquals("{ broken", Files.readString(rulesPath()));
+        assertEquals("{ broken", Files.readString(rulesFile()));
     }
 
     @Test
     void aBrokenHandEditIsBackedUpBeforeAnEditRewritesTheFile() throws Exception {
         BlockingQueue<BrokenFile> broken = new LinkedBlockingQueue<>();
         registry.events().onBrokenFile(broken::add);
-        Files.writeString(rulesPath(), "{ broken by hand");
-        assertEquals(new BrokenFile("demo", rulesPath()), broken.poll(5, TimeUnit.SECONDS));
+        Files.writeString(rulesFile(), "{ broken by hand");
+        assertEquals(new BrokenFile("demo", rulesFile()), broken.poll(5, TimeUnit.SECONDS));
         assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
         Path backup = oasRoot.resolve("demo/backup/demo-20260928-100000-000.json");
         assertEquals("{ broken by hand", Files.readString(backup));
-        assertTrue(Files.readString(rulesPath()).contains("\"sleepDistance\": 64"));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 64"));
     }
 
-    private Path rulesPath() {
+    private Path rulesFile() {
         return oasRoot.resolve("demo").resolve("demo.json");
     }
 }

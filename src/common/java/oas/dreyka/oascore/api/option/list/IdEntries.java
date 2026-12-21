@@ -20,12 +20,12 @@ public record IdEntries(int maxLength) implements ListEntries<String> {
     }
 
     @Override
-    public Parsed<String> read(JsonElement element) {
+    public Parsed<String> fromJson(JsonElement element) {
         return EntryJson.readText(this, element);
     }
 
     @Override
-    public Parsed<String> readTyped(String text) {
+    public Parsed<String> parse(String text) {
         return Parsed.accepted(text);
     }
 
@@ -39,7 +39,7 @@ public record IdEntries(int maxLength) implements ListEntries<String> {
     }
 
     @Override
-    public JsonElement write(String entry) {
+    public JsonElement toJson(String entry) {
         return new JsonPrimitive(entry);
     }
 }

@@ -28,7 +28,7 @@ final class Narrated {
 
             @Override
             public NarrationTrigger narrationTrigger() {
-                return NarrationTrigger.values()[0];
+                return NarrationTrigger.MOUSE;
             }
         });
         return said.toString();

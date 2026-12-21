@@ -12,12 +12,12 @@ import oas.dreyka.oascore.config.InputForms;
 
 public record DecimalEntries(double min, double max) implements ListEntries<Double> {
     @Override
-    public Parsed<Double> read(JsonElement element) {
+    public Parsed<Double> fromJson(JsonElement element) {
         return EntryJson.isNumber(element) ? finite(element.getAsDouble()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_LIST));
     }
 
     @Override
-    public Parsed<Double> readTyped(String text) {
+    public Parsed<Double> parse(String text) {
         OptionalDouble number = InputForms.plainDecimal(text);
         return number.isPresent() ? Parsed.accepted(number.getAsDouble()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_NUMBER));
     }
@@ -33,7 +33,7 @@ public record DecimalEntries(double min, double max) implements ListEntries<Doub
     }
 
     @Override
-    public JsonElement write(Double entry) {
+    public JsonElement toJson(Double entry) {
         return new JsonPrimitive(new BigDecimal(plain(entry)));
     }
 

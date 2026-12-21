@@ -35,7 +35,7 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
     public static final String NONE = "none";
     public static final String ALL = "all";
     /** The longest text a packet string carries is 32767. */
-    static final int LONGEST_SENDABLE = 32_000;
+    static final int LONGEST_MAP_TEXT = 32_000;
     private static final Pattern KEY = Pattern.compile("[a-z0-9_.-]{1,64}(:[a-z0-9_./-]{1,192})?");
     private static final String BUT = "!";
 
@@ -127,8 +127,8 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
 
     @Override
     public Optional<Refusal> check(Map<String, Set<E>> value) {
-        return format(value).length() > LONGEST_SENDABLE
-            ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(LONGEST_SENDABLE)))
+        return format(value).length() > LONGEST_MAP_TEXT
+            ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(LONGEST_MAP_TEXT)))
             : Optional.empty();
     }
 
@@ -141,7 +141,7 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
         int length = "{}".length();
         for (Map.Entry<String, JsonElement> entry : toJson(value).getAsJsonObject().entrySet()) {
             length += entry.getKey().length() + entry.getValue().toString().length() + "\"\":,".length();
-            if (length <= LONGEST_SENDABLE) {
+            if (length <= LONGEST_MAP_TEXT) {
                 kept.add(entry.getKey(), entry.getValue());
             }
         }

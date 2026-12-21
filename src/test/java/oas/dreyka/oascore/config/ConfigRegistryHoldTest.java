@@ -65,7 +65,7 @@ class ConfigRegistryHoldTest {
         assertEquals(NOT_SAVED, registry.edit("demo", "sleepDistance", "64", Side.RULES));
         assertEquals(List.of(64, 64, 64), List.of(demo.sleepDistance.get(), heard.get(0), heard.get(1)));
         assertEquals(2, heard.size());
-        assertEquals("{ broken", Files.readString(rulesPath()));
+        assertEquals("{ broken", Files.readString(rulesFile()));
     }
 
     @Test
@@ -73,10 +73,10 @@ class ConfigRegistryHoldTest {
         registerWithBlockedBackup();
         CountDownLatch repaired = new CountDownLatch(1);
         registry.events().onRulesChanged(settings -> repaired.countDown());
-        Files.writeString(rulesPath(), "{\"general\": {\"sleepDistance\": 99}}");
+        Files.writeString(rulesFile(), "{\"general\": {\"sleepDistance\": 99}}");
         assertTrue(repaired.await(5, TimeUnit.SECONDS));
         assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
-        assertTrue(Files.readString(rulesPath()).contains("\"sleepDistance\": 64"));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 64"));
     }
 
     @Test
@@ -87,9 +87,9 @@ class ConfigRegistryHoldTest {
         raw.write(0xFF);
         raw.write("\"}}".getBytes(StandardCharsets.UTF_8));
         byte[] original = raw.toByteArray();
-        Files.write(rulesPath(), original);
+        Files.write(rulesFile(), original);
         registry.register("demo");
-        assertFalse(Files.readString(rulesPath()).contains("été"));
+        assertFalse(Files.readString(rulesFile()).contains("été"));
         assertArrayEquals(original, Files.readAllBytes(oasRoot.resolve("demo/backup/demo-20260928-100000-000.json")));
     }
 
@@ -102,12 +102,12 @@ class ConfigRegistryHoldTest {
 
     private void registerWithBlockedBackup() throws IOException {
         Files.createDirectories(oasRoot.resolve("demo"));
-        Files.writeString(rulesPath(), "{ broken");
+        Files.writeString(rulesFile(), "{ broken");
         Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
         registry.register("demo");
     }
 
-    private Path rulesPath() {
+    private Path rulesFile() {
         return oasRoot.resolve("demo").resolve("demo.json");
     }
 }

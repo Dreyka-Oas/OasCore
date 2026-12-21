@@ -37,7 +37,7 @@ class ConfigLoadTest {
     void defineDemo() throws IOException {
         registry = new ConfigRegistry(oasRoot, true, CLOCK, TestTexts.NONE);
         demo = new DemoSettings(registry.define("demo"));
-        Files.createDirectories(rules().getParent());
+        Files.createDirectories(rulesFile().getParent());
     }
 
     @AfterEach
@@ -48,13 +48,13 @@ class ConfigLoadTest {
     @Test
     void aFileAboveOneMebibyteGoesToTheBackupsUnread() throws IOException {
         String giant = "{\"general\": {\"sleepDistance\": 100, \"pad\": \"" + "x".repeat(2 << 20) + "\"}}";
-        Files.writeString(rules(), giant);
+        Files.writeString(rulesFile(), giant);
         registry.register("demo");
         assertEquals(48, demo.sleepDistance.get());
         assertEquals(new LoadReport.Problem(LoadReport.Kind.UNREADABLE, "", "it is larger than 1 MiB"),
             registry.lastRulesReport("demo").orElseThrow().problems().get(0));
         assertEquals(giant, Files.readString(backups().resolve("demo-20260928-100000-000.json")));
-        assertTrue(Files.readString(rules()).contains("\"sleepDistance\": 48"));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 48"));
     }
 
     @Test
@@ -63,7 +63,7 @@ class ConfigLoadTest {
         for (int unknown = 0; unknown < 5000; unknown++) {
             json.append(", \"extra").append(unknown).append("\": 1");
         }
-        Files.writeString(rules(), json.append("}}").toString());
+        Files.writeString(rulesFile(), json.append("}}").toString());
         try (LogLines log = new LogLines()) {
             registry.register("demo");
             List<String> lines = log.startingWith("demo.json: ");
@@ -76,12 +76,12 @@ class ConfigLoadTest {
     @Test
     void whatARewriteLeavesOutIsCopiedFirstAndOnlyOnce() throws IOException {
         String newer = "{\"general\":{\"enabled\":false},\"optionFromNewerVersion\":9}";
-        Files.writeString(rules(), newer);
+        Files.writeString(rulesFile(), newer);
         registry.register("demo");
         registry.useExecutor(Side.RULES, reload -> { });
-        assertFalse(Files.readString(rules()).contains("optionFromNewerVersion"));
+        assertFalse(Files.readString(rulesFile()).contains("optionFromNewerVersion"));
         assertEquals(newer, Files.readString(backups().resolve("demo-20260928-100000-000.json")));
-        Files.writeString(rules(), newer);
+        Files.writeString(rulesFile(), newer);
         try (ConfigRegistry nextStart = new ConfigRegistry(oasRoot, true, CLOCK, TestTexts.NONE)) {
             new DemoSettings(nextStart.define("demo"));
             nextStart.register("demo");
@@ -118,26 +118,26 @@ class ConfigLoadTest {
 
     @Test
     void aUtf16FileKeepsItsValuesAndIsSavedAsUtf8() throws IOException {
-        Files.write(rules(), "﻿{\"general\": {\"sleepDistance\": 100}}".getBytes(StandardCharsets.UTF_16LE));
+        Files.write(rulesFile(), "﻿{\"general\": {\"sleepDistance\": 100}}".getBytes(StandardCharsets.UTF_16LE));
         registry.register("demo");
         assertEquals(100, demo.sleepDistance.get());
-        assertTrue(Files.readString(rules()).contains("\"sleepDistance\": 100"));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 100"));
         assertFalse(Files.exists(backups()));
     }
 
     @Test
     void aFolderInPlaceOfTheFileIsLeftAloneWithTheDefaults() throws IOException {
-        Files.createDirectory(rules());
+        Files.createDirectory(rulesFile());
         registry.register("demo");
         registry.edit("demo", "sleepDistance", "64", Side.RULES);
         assertEquals(64, demo.sleepDistance.get());
-        assertTrue(Files.isDirectory(rules()));
+        assertTrue(Files.isDirectory(rulesFile()));
         assertFalse(Files.exists(backups()));
         assertEquals(List.of(LoadReport.Kind.FOLDER_IN_PLACE),
             registry.lastRulesReport("demo").orElseThrow().problems().stream().map(LoadReport.Problem::kind).toList());
     }
 
-    private Path rules() {
+    private Path rulesFile() {
         return oasRoot.resolve("demo/demo.json");
     }
 

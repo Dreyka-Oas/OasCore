@@ -69,18 +69,18 @@ class ConfigRegistryEditTest {
         assertEquals(List.of(64, 1, 64), List.of(demo.sleepDistance.get(), heard.get(), announced.get(0)));
         assertEquals(1, announced.size());
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        assertTrue(Files.readString(rules()).contains("\"sleepDistance\": 64"));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 64"));
     }
 
     @Test
     void anEditRepeatingTheValueInUseStillBacksUpAndRewritesABrokenFile() throws Exception {
-        Files.writeString(rules(), "{ broken by hand");
+        Files.writeString(rulesFile(), "{ broken by hand");
         Runnable reload = reloads.poll(5, TimeUnit.SECONDS);
         assertNotNull(reload);
         reload.run();
         assertEquals(EditOutcome.accepted("48"), registry.edit("demo", "sleepDistance", "48", Side.RULES));
         assertEquals("{ broken by hand", Files.readString(oasRoot.resolve("demo/backup/demo-20260928-100000-000.json")));
-        assertTrue(Files.readString(rules()).contains("\"sleepDistance\": 48"));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 48"));
     }
 
     @Test
@@ -90,7 +90,7 @@ class ConfigRegistryEditTest {
         demo.sendMode.onChange(heard::incrementAndGet);
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
         assertEquals(List.of(DemoSettings.Mode.SINGLE, 0), List.of(demo.sendMode.get(), heard.get()));
-        assertTrue(Files.readString(rules()).contains("\"sendMode\": \"single\""));
+        assertTrue(Files.readString(rulesFile()).contains("\"sendMode\": \"single\""));
     }
 
     @Test
@@ -98,13 +98,13 @@ class ConfigRegistryEditTest {
         List<String> announced = new ArrayList<>();
         registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        Files.delete(rules());
+        Files.delete(rulesFile());
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        assertFalse(Files.exists(rules()));
+        assertFalse(Files.exists(rulesFile()));
         assertEquals(List.of("demo"), announced);
     }
 
-    private Path rules() {
+    private Path rulesFile() {
         return oasRoot.resolve("demo/demo.json");
     }
 }

@@ -35,7 +35,7 @@ class ConfigSaveTest {
     void defineDemo() throws IOException {
         registry = new ConfigRegistry(oasRoot, true, CLOCK, TestTexts.NONE);
         new DemoSettings(registry.define("demo"));
-        Files.createDirectories(rules().getParent());
+        Files.createDirectories(rulesFile().getParent());
     }
 
     @AfterEach
@@ -45,17 +45,17 @@ class ConfigSaveTest {
 
     @Test
     void aHeldFileThatWasDeletedIsWrittenAtTheNextEdit() throws IOException {
-        Files.writeString(rules(), "{ broken");
+        Files.writeString(rulesFile(), "{ broken");
         Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
         registry.register("demo");
-        Files.delete(rules());
+        Files.delete(rulesFile());
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        assertTrue(Files.readString(rules()).contains("\"sleepDistance\": 64"));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 64"));
     }
 
     @Test
     void anOldFileThatCannotMoveHoldsNothingThatWasReadFine() throws IOException {
-        Files.writeString(rules(), "{\"general\": {\"sleepDistance\": 70}}");
+        Files.writeString(rulesFile(), "{\"general\": {\"sleepDistance\": 70}}");
         Files.writeString(oasRoot.resolve("demo.json"), "{\"general\": {\"sleepDistance\": 90}}");
         Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
         try (LogLines log = new LogLines()) {
@@ -64,7 +64,7 @@ class ConfigSaveTest {
                 log.startingWith("OasCore could not move"));
         }
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        assertTrue(Files.readString(rules()).contains("\"sleepDistance\": 64"));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 64"));
     }
 
     @Test
@@ -77,31 +77,31 @@ class ConfigSaveTest {
             assertEquals(List.of("demo has no demo.json yet, OasCore uses the defaults and writes nothing until the old file moves in"),
                 log.startingWith("demo has no demo.json"));
         }
-        assertFalse(Files.exists(rules()));
+        assertFalse(Files.exists(rulesFile()));
     }
 
     @Test
     void aLinkedBrokenFileIsCopiedAsideAndStaysALink() throws IOException {
         Path shared = Files.createDirectories(oasRoot.resolve("shared")).resolve("demo.json");
         Files.writeString(shared, "{ broken");
-        FileSystemSupport.linkOrSkip(rules(), Path.of("../shared/demo.json"));
+        FileSystemSupport.linkOrSkip(rulesFile(), Path.of("../shared/demo.json"));
         registry.register("demo");
         assertEquals("{ broken", Files.readString(oasRoot.resolve("demo/backup/demo-20260928-100000-000.json")));
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        assertEquals(Path.of("../shared/demo.json"), Files.readSymbolicLink(rules()));
+        assertEquals(Path.of("../shared/demo.json"), Files.readSymbolicLink(rulesFile()));
         assertTrue(Files.readString(shared).contains("\"sleepDistance\": 64"));
     }
 
     @Test
     void aLinkIntoAMissingFolderCreatesNoFolderAndIsNotSaved() throws IOException {
-        FileSystemSupport.linkOrSkip(rules(), oasRoot.resolve("share/oas/demo.json"));
+        FileSystemSupport.linkOrSkip(rulesFile(), oasRoot.resolve("share/oas/demo.json"));
         registry.register("demo");
         assertEquals(EditOutcome.refused("64", Refusal.of(Refusal.Reason.NOT_SAVED)),
             registry.edit("demo", "sleepDistance", "64", Side.RULES));
         assertTrue(Files.notExists(oasRoot.resolve("share")));
     }
 
-    private Path rules() {
+    private Path rulesFile() {
         return oasRoot.resolve("demo/demo.json");
     }
 }

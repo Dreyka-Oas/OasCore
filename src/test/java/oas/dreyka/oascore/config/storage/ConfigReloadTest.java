@@ -43,7 +43,7 @@ class ConfigReloadTest {
         registry = new ConfigRegistry(oasRoot, true, CLOCK, TestTexts.NONE);
         new DemoSettings(registry.define("demo"));
         registry.useExecutor(Side.RULES, reloads::add);
-        Files.createDirectories(rules().getParent());
+        Files.createDirectories(rulesFile().getParent());
     }
 
     @AfterEach
@@ -53,7 +53,7 @@ class ConfigReloadTest {
 
     @Test
     void aCleanHandEditClearsWhatOperatorsHearAtJoin() throws Exception {
-        Files.writeString(rules(), WRONG_TYPE);
+        Files.writeString(rulesFile(), WRONG_TYPE);
         registry.register("demo");
         assertTrue(registry.lastRulesReport("demo").filter(LoadReport::hasProblems).isPresent());
         handEdit("{\"general\": {\"sleepDistance\": 70}}");
@@ -99,22 +99,22 @@ class ConfigReloadTest {
         handEdit("{ broken by hand");
         assertEquals(EditOutcome.refused("64", Refusal.of(Refusal.Reason.NOT_SAVED)),
             registry.edit("demo", "sleepDistance", "64", Side.RULES));
-        assertEquals("{ broken by hand", Files.readString(rules()));
+        assertEquals("{ broken by hand", Files.readString(rulesFile()));
     }
 
     @Test
     void aFolderPutInPlaceOfTheFileIsNeverMoved() throws Exception {
         registry.register("demo");
-        Files.delete(rules());
-        Files.createDirectory(rules());
+        Files.delete(rulesFile());
+        Files.createDirectory(rulesFile());
         runReloads();
         registry.edit("demo", "sleepDistance", "64", Side.RULES);
-        assertTrue(Files.isDirectory(rules()));
+        assertTrue(Files.isDirectory(rulesFile()));
         assertTrue(Files.notExists(oasRoot.resolve("demo/backup")));
     }
 
     private void handEdit(String content) throws Exception {
-        Files.writeString(rules(), content);
+        Files.writeString(rulesFile(), content);
         runReloads();
     }
 
@@ -126,7 +126,7 @@ class ConfigReloadTest {
         }
     }
 
-    private Path rules() {
+    private Path rulesFile() {
         return oasRoot.resolve("demo/demo.json");
     }
 }

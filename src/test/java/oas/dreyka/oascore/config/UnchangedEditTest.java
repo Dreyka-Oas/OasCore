@@ -45,38 +45,38 @@ class UnchangedEditTest {
     @Test
     void unchangedEditDoesNotSave() throws IOException {
         registry.register("demo");
-        Files.setLastModifiedTime(rulesPath(), LONG_AGO);
-        String before = Files.readString(rulesPath());
+        Files.setLastModifiedTime(rulesFile(), LONG_AGO);
+        String before = Files.readString(rulesFile());
         assertEquals(EditOutcome.accepted("48"), registry.edit("demo", "sleepDistance", "48", Side.RULES));
-        assertEquals(LONG_AGO, Files.getLastModifiedTime(rulesPath()));
-        assertEquals(before, Files.readString(rulesPath()));
+        assertEquals(LONG_AGO, Files.getLastModifiedTime(rulesFile()));
+        assertEquals(before, Files.readString(rulesFile()));
         assertEquals(0, rulesChanged.get());
     }
 
     @Test
     void unchangedEditOnAHeldFileIsAcceptedAndWritesNothing() throws IOException {
         Files.createDirectories(oasRoot.resolve("demo"));
-        Files.writeString(rulesPath(), "{ broken");
+        Files.writeString(rulesFile(), "{ broken");
         Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
         registry.register("demo");
-        Files.setLastModifiedTime(rulesPath(), LONG_AGO);
+        Files.setLastModifiedTime(rulesFile(), LONG_AGO);
         assertEquals(EditOutcome.accepted("48"), registry.edit("demo", "sleepDistance", "48", Side.RULES));
-        assertEquals(LONG_AGO, Files.getLastModifiedTime(rulesPath()));
-        assertEquals("{ broken", Files.readString(rulesPath()));
+        assertEquals(LONG_AGO, Files.getLastModifiedTime(rulesFile()));
+        assertEquals("{ broken", Files.readString(rulesFile()));
         assertEquals(0, rulesChanged.get());
     }
 
     @Test
     void realChangeIsSavedOnce() throws IOException {
         registry.register("demo");
-        Files.setLastModifiedTime(rulesPath(), LONG_AGO);
+        Files.setLastModifiedTime(rulesFile(), LONG_AGO);
         assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
-        assertNotEquals(LONG_AGO, Files.getLastModifiedTime(rulesPath()));
-        assertTrue(Files.readString(rulesPath()).contains("\"sleepDistance\": 64"));
+        assertNotEquals(LONG_AGO, Files.getLastModifiedTime(rulesFile()));
+        assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 64"));
         assertEquals(1, rulesChanged.get());
     }
 
-    private Path rulesPath() {
+    private Path rulesFile() {
         return oasRoot.resolve("demo").resolve("demo.json");
     }
 }

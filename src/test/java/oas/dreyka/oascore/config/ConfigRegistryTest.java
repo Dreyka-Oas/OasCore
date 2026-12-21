@@ -60,7 +60,7 @@ class ConfigRegistryTest {
     @Test
     void registeringWritesTheDefaultsAndTheExplanation() throws IOException {
         registry.register("demo");
-        assertEquals(ConfigFileWriter.render(demo.settings, Side.RULES), rulesFile());
+        assertEquals(ConfigFileWriter.render(demo.settings, Side.RULES), rulesText());
         assertTrue(Files.exists(oasRoot.resolve("demo/demo-client.json")));
         assertTrue(Files.readString(oasRoot.resolve("demo/demo.md")).contains("`sleepDistance`: How far a mob"));
     }
@@ -71,7 +71,7 @@ class ConfigRegistryTest {
         Files.writeString(oasRoot.resolve("demo/demo.json"), "{\"general\": {\"sleepDistance\": 100}}");
         registry.register("demo");
         assertEquals(100, demo.sleepDistance.get());
-        assertTrue(rulesFile().contains("\"nameTag\": \"Sleepy\""));
+        assertTrue(rulesText().contains("\"nameTag\": \"Sleepy\""));
     }
 
     @Test
@@ -81,7 +81,7 @@ class ConfigRegistryTest {
         registry.register("demo");
         assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
         assertEquals(64, demo.sleepDistance.get());
-        assertTrue(rulesFile().contains("\"sleepDistance\": 64"));
+        assertTrue(rulesText().contains("\"sleepDistance\": 64"));
         TimeUnit.SECONDS.sleep(1);
         assertEquals(List.of("demo"), announced);
     }
@@ -92,7 +92,7 @@ class ConfigRegistryTest {
         EditOutcome outcome = registry.edit("demo", "sleepDistance", "999", Side.RULES);
         assertEquals(Optional.of(Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, "8", "256")), outcome.refusal());
         assertEquals("48", outcome.currentText());
-        assertTrue(rulesFile().contains("\"sleepDistance\": 48"));
+        assertTrue(rulesText().contains("\"sleepDistance\": 48"));
     }
 
     @Test
@@ -142,7 +142,7 @@ class ConfigRegistryTest {
         }
     }
 
-    private String rulesFile() throws IOException {
+    private String rulesText() throws IOException {
         return Files.readString(oasRoot.resolve("demo/demo.json"));
     }
 }

@@ -7,13 +7,13 @@ import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 
 public sealed interface ListEntries<E> permits TextEntries, IdEntries, IntegerEntries, DecimalEntries {
-    Parsed<E> read(JsonElement element);
+    Parsed<E> fromJson(JsonElement element);
 
-    Parsed<E> readTyped(String text);
+    Parsed<E> parse(String text);
 
     Optional<Refusal> check(E entry);
 
-    JsonElement write(E entry);
+    JsonElement toJson(E entry);
 
     default String normalise(String text) {
         return text.strip();
@@ -24,6 +24,6 @@ public sealed interface ListEntries<E> permits TextEntries, IdEntries, IntegerEn
     }
 
     default String text(E entry) {
-        return write(entry).getAsString();
+        return toJson(entry).getAsString();
     }
 }

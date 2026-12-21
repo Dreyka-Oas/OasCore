@@ -11,12 +11,12 @@ import oas.dreyka.oascore.config.InputForms;
 
 public record IntegerEntries(int min, int max) implements ListEntries<Integer> {
     @Override
-    public Parsed<Integer> read(JsonElement element) {
-        return EntryJson.isNumber(element) ? readTyped(element.getAsString()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_LIST));
+    public Parsed<Integer> fromJson(JsonElement element) {
+        return EntryJson.isNumber(element) ? parse(element.getAsString()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_LIST));
     }
 
     @Override
-    public Parsed<Integer> readTyped(String text) {
+    public Parsed<Integer> parse(String text) {
         Optional<BigInteger> number = InputForms.wholeNumber(text);
         if (number.isEmpty()) {
             return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
@@ -35,7 +35,7 @@ public record IntegerEntries(int min, int max) implements ListEntries<Integer> {
     }
 
     @Override
-    public JsonElement write(Integer entry) {
+    public JsonElement toJson(Integer entry) {
         return new JsonPrimitive(entry);
     }
 

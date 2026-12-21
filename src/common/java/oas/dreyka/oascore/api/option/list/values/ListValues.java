@@ -33,7 +33,7 @@ public final class ListValues<E> {
     }
 
     public Optional<Refusal> checkEntry(String text) {
-        Parsed<E> parsed = entries.readTyped(text);
+        Parsed<E> parsed = entries.parse(text);
         return parsed.isAccepted() ? entries.check(parsed.value()) : Optional.of(parsed.refusal());
     }
 
@@ -49,7 +49,7 @@ public final class ListValues<E> {
         }
         List<E> read = new ArrayList<>();
         for (JsonElement item : element.getAsJsonArray()) {
-            Parsed<E> entry = entries.read(item);
+            Parsed<E> entry = entries.fromJson(item);
             if (!entry.isAccepted()) {
                 return Parsed.refused(entry.refusal());
             }
@@ -83,7 +83,7 @@ public final class ListValues<E> {
             if (kept.size() == maxEntries) {
                 break;
             }
-            int added = entries.write(entry).toString().length() + (kept.isEmpty() ? 0 : ",".length());
+            int added = entries.toJson(entry).toString().length() + (kept.isEmpty() ? 0 : ",".length());
             boolean fits = length + added <= longestSendable;
             if (entries.check(entry).isEmpty() && !kept.contains(entry) && fits) {
                 kept.add(entry);
@@ -95,7 +95,7 @@ public final class ListValues<E> {
 
     public JsonElement toJson(List<E> value) {
         JsonArray array = new JsonArray();
-        value.forEach(entry -> array.add(entries.write(entry)));
+        value.forEach(entry -> array.add(entries.toJson(entry)));
         return array;
     }
 
@@ -106,7 +106,7 @@ public final class ListValues<E> {
         List<E> read = new ArrayList<>();
         Set<E> seen = new HashSet<>();
         for (JsonElement item : element.getAsJsonArray()) {
-            Parsed<E> entry = entries.read(item);
+            Parsed<E> entry = entries.fromJson(item);
             if (entry.isAccepted() && seen.add(entry.value())) {
                 read.add(entry.value());
             }
