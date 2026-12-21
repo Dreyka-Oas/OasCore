@@ -8,8 +8,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.List;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
@@ -17,6 +15,7 @@ import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.fixture.FileSystemSupport;
+import oas.dreyka.oascore.config.fixture.TestClock;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ConfigSaveTest {
-    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-09-28T10:00:00Z"), ZoneOffset.UTC);
+    private static final Clock CLOCK = TestClock.FIXED;
 
     @TempDir
     Path oasRoot;
@@ -46,7 +45,7 @@ class ConfigSaveTest {
     @Test
     void aHeldFileThatWasDeletedIsWrittenAtTheNextEdit() throws IOException {
         Files.writeString(rulesFile(), "{ broken");
-        Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
+        FileSystemSupport.blockBackups(oasRoot);
         registry.register("demo");
         Files.delete(rulesFile());
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
@@ -57,7 +56,7 @@ class ConfigSaveTest {
     void anOldFileThatCannotMoveHoldsNothingThatWasReadFine() throws IOException {
         Files.writeString(rulesFile(), "{\"general\": {\"sleepDistance\": 70}}");
         Files.writeString(oasRoot.resolve("demo.json"), "{\"general\": {\"sleepDistance\": 90}}");
-        Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
+        FileSystemSupport.blockBackups(oasRoot);
         try (LogLines log = new LogLines()) {
             registry.register("demo");
             assertEquals(List.of("OasCore could not move the old settings file demo.json aside, it stays where it is"),
@@ -86,7 +85,7 @@ class ConfigSaveTest {
         Files.writeString(shared, "{ broken");
         FileSystemSupport.linkOrSkip(rulesFile(), Path.of("../shared/demo.json"));
         registry.register("demo");
-        assertEquals("{ broken", Files.readString(oasRoot.resolve("demo/backup/demo-20260928-100000-000.json")));
+        assertEquals("{ broken", Files.readString(oasRoot.resolve("demo/backup/" + TestClock.FIRST_BACKUP)));
         assertEquals(EditOutcome.accepted("64"), registry.edit("demo", "sleepDistance", "64", Side.RULES));
         assertEquals(Path.of("../shared/demo.json"), Files.readSymbolicLink(rulesFile()));
         assertTrue(Files.readString(shared).contains("\"sleepDistance\": 64"));

@@ -1,7 +1,6 @@
 package oas.dreyka.oascore.api.option;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,12 +8,14 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import java.util.List;
 import java.util.Optional;
-import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal.Reason;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.config.Slot;
+import oas.dreyka.oascore.config.fixture.DemoSettings.Mode;
+import oas.dreyka.oascore.config.fixture.TestLetters;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.api.option.ParsedChecks.assertRefused;
 
 class OptionParsingTest {
     @Test
@@ -59,7 +60,7 @@ class OptionParsingTest {
 
     @Test
     void clampNeverSplitsASurrogatePair() {
-        String pair = Character.toString(0x1F600);
+        String pair = TestLetters.OUTSIDE_THE_BASIC_PLANE;
         TextOption option = new TextOption("nameTag", "x", 5, new Slot<>("x"));
         assertEquals("abcd" + pair, option.clamp("abcd" + pair + "e"));
     }
@@ -203,15 +204,5 @@ class OptionParsingTest {
         List<String> big = java.util.stream.IntStream.range(0, 256).mapToObj(i -> String.format("%0256d", i)).toList();
         assertRefused(Refusal.of(Reason.TOO_LONG, "8192"), texts.accept(texts.format(big)));
         assertTrue(texts.format(texts.clamp(big)).length() <= 8192);
-    }
-
-    private static void assertRefused(Refusal expected, Parsed<?> parsed) {
-        assertFalse(parsed.isAccepted());
-        assertEquals(expected, parsed.refusal());
-    }
-
-    enum Mode {
-        GROUPED,
-        SINGLE
     }
 }

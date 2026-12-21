@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.channels.WritableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -31,30 +29,9 @@ class ConfigFileWriterFailureTest {
     @Test
     void aShortWriteThenAFailureDoesNotLeaveATemporaryFile() throws IOException {
         Path file = folder.resolve("demo.json");
-        assertThrows(IOException.class, () -> ConfigFileWriter.write(file, "{\"sleepDistance\": 64}\n", ThenFull::new));
+        assertThrows(IOException.class, () -> ConfigFileWriter.write(file, "{\"sleepDistance\": 64}\n", SlowChannel::thenFull));
         try (Stream<Path> files = Files.list(folder)) {
             assertEquals(List.of(), files.toList());
-        }
-    }
-
-    private record ThenFull(WritableByteChannel channel) implements WritableByteChannel {
-        @Override
-        public int write(ByteBuffer source) throws IOException {
-            if (source.position() > 0) {
-                throw new IOException("the disk is full");
-            }
-            int written = channel.write(source.slice(0, 3));
-            source.position(written);
-            return written;
-        }
-
-        @Override
-        public boolean isOpen() {
-            return channel.isOpen();
-        }
-
-        @Override
-        public void close() {
         }
     }
 }

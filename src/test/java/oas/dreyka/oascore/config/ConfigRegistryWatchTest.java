@@ -9,15 +9,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.config.fixture.TestClock;
+import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.watch.BrokenFile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,18 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ConfigRegistryWatchTest {
-    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-09-28T10:00:00Z"), ZoneOffset.UTC);
-    private static final ModTexts TEXTS = new ModTexts() {
-        @Override
-        public String name(String modId) {
-            return "Demo";
-        }
-
-        @Override
-        public Map<String, String> lang(String modId, String languageCode) {
-            return Map.of();
-        }
-    };
+    private static final Clock CLOCK = TestClock.FIXED;
 
     @TempDir
     Path oasRoot;
@@ -46,7 +34,7 @@ class ConfigRegistryWatchTest {
 
     @BeforeEach
     void registerDemo() {
-        registry = new ConfigRegistry(oasRoot, true, CLOCK, TEXTS);
+        registry = new ConfigRegistry(oasRoot, true, CLOCK, TestTexts.NONE);
         demo = new DemoSettings(registry.define("demo"));
         registry.register("demo");
     }
@@ -99,7 +87,7 @@ class ConfigRegistryWatchTest {
         Files.writeString(rulesFile(), "{ broken by hand");
         assertEquals(new BrokenFile("demo", rulesFile()), broken.poll(5, TimeUnit.SECONDS));
         assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
-        Path backup = oasRoot.resolve("demo/backup/demo-20260928-100000-000.json");
+        Path backup = oasRoot.resolve("demo/backup/" + TestClock.FIRST_BACKUP);
         assertEquals("{ broken by hand", Files.readString(backup));
         assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 64"));
     }

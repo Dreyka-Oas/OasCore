@@ -16,6 +16,7 @@ import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import org.joml.Vector2i;
 
 public final class TestScreens {
+    private static final int CROSS_INSET = 7;
     private static final int RELOAD_TICKS = 1200;
 
     private TestScreens() {
@@ -57,8 +58,16 @@ public final class TestScreens {
     }
 
     public static Vector2i center(GuiEventListener widget) {
-        ScreenRectangle area = widget.getRectangle();
+        return center(widget.getRectangle());
+    }
+
+    public static Vector2i center(ScreenRectangle area) {
         return new Vector2i(area.left() + area.width() / 2, area.top() + area.height() / 2);
+    }
+
+    /** Where the remove cross of a line of the list panel sits. */
+    public static Vector2i crossOf(ScreenRectangle line) {
+        return new Vector2i(line.right() - CROSS_INSET, line.top() + line.height() / 2);
     }
 
     public static void clickAt(ClientGameTestContext context, Vector2i guiPoint) {

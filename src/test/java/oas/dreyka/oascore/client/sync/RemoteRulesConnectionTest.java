@@ -5,18 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
-import oas.dreyka.oascore.config.fixture.TestTexts;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -36,15 +33,14 @@ class RemoteRulesConnectionTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @BeforeEach
     void registerDemo() {
-        registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE);
-        demo = new DemoSettings(registry.define("demo"));
-        registry.register("demo");
+        DemoClient client = DemoClient.start(folder);
+        registry = client.registry();
+        demo = client.demo();
         rules = new RemoteRules(registry, Runnable::run);
         rules.connect(SERVER);
     }

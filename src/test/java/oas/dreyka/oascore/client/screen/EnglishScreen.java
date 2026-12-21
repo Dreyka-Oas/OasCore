@@ -6,13 +6,12 @@ import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.util.FormattedCharSequence;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 
 public final class EnglishScreen {
     private static final List<String> FILES = List.of("/assets/minecraft/lang/en_us.json", "/assets/oascore/lang/en_us.json");
@@ -21,8 +20,7 @@ public final class EnglishScreen {
     }
 
     public static void load() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
         Map<String, String> texts = new HashMap<>();
         for (String file : FILES) {
             try (InputStream input = EnglishScreen.class.getResourceAsStream(file)) {

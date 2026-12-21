@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,15 +15,14 @@ import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.ModSettings;
-import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.config.sync.RuleBroadcast;
 import oas.dreyka.oascore.config.sync.RuleEdits;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
+import oas.dreyka.oascore.gametest.world.DemoFiles;
 
 public final class RuleEditGameTest {
-    private static final Path RULES = ConfigPaths.of(FabricLoader.getInstance().getConfigDir().resolve("oas"),
-        DemoOptions.MOD_ID).file(Side.RULES);
+    private static final Path RULES = DemoFiles.file(Side.RULES);
 
     // The test server runs its ticks as fast as it can, while a hand edit is noticed in real time: 200 ticks can pass
     // before the file is read.

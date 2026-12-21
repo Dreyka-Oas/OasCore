@@ -67,7 +67,7 @@ class RowAnswerTest {
         CommitBox box = row.valueBox().orElseThrow();
 
         type(box, "999");
-        box.press(key(InputConstants.KEY_RETURN));
+        box.press(KeyPress.of(InputConstants.KEY_RETURN));
 
         assertEquals(List.of("999", "999"), sent);
     }
@@ -77,10 +77,10 @@ class RowAnswerTest {
         SliderRow row = new SliderRow(new TestHost(model(SLEEP_DISTANCE, refusing("48", Refusal.Reason.NOT_ALLOWED))),
             "demo", SLEEP_DISTANCE);
         ViewSlider slider = (ViewSlider) row.widgets().get(0);
-        slider.press(key(InputConstants.KEY_SPACE));
-        slider.press(key(InputConstants.KEY_RIGHT));
+        slider.press(KeyPress.of(InputConstants.KEY_SPACE));
+        slider.press(KeyPress.of(InputConstants.KEY_RIGHT));
 
-        slider.letGo(key(InputConstants.KEY_RIGHT));
+        slider.letGo(KeyPress.of(InputConstants.KEY_RIGHT));
 
         assertEquals(1, sent.size());
         assertEquals("48", slider.getMessage().getString());
@@ -113,10 +113,6 @@ class RowAnswerTest {
 
     private static void type(CommitBox box, String text) {
         box.setValue(text);
-        box.press(key(InputConstants.KEY_RETURN));
-    }
-
-    private static KeyPress key(int key) {
-        return KeyPress.of(key);
+        box.press(KeyPress.of(InputConstants.KEY_RETURN));
     }
 }

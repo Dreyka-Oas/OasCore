@@ -4,15 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
 import oas.dreyka.oascore.api.OptionGroup;
-import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.list.IdKind;
@@ -21,6 +17,8 @@ import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Outcome;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import static oas.dreyka.oascore.config.io.ReadOutcomes.problems;
+import static oas.dreyka.oascore.config.io.ReadOutcomes.values;
 
 class ListEntryReportTest {
     @TempDir
@@ -76,22 +74,6 @@ class ListEntryReportTest {
     }
 
     private Outcome read(String json) throws IOException {
-        Path file = folder.resolve("demo.json");
-        Files.writeString(file, json);
-        return ConfigFileReader.read(file, settings, Side.RULES);
-    }
-
-    private static Map<String, Object> values(Outcome outcome) {
-        Map<String, Object> values = new LinkedHashMap<>();
-        outcome.found().forEach(found -> values.put(found.setting().key(), found.value()));
-        return values;
-    }
-
-    private static List<String> problems(Outcome outcome) {
-        return outcome.report().problems().stream()
-            .map(problem -> String.join(" ", Stream.of(problem.kind().name(), problem.key(), problem.detail())
-                .filter(part -> !part.isEmpty())
-                .toList()))
-            .toList();
+        return ReadOutcomes.read(folder, settings, json);
     }
 }

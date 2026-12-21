@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
@@ -16,7 +15,6 @@ import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 import oas.dreyka.oascore.gametest.world.OpenWorld;
 import oas.dreyka.oascore.gametest.world.WorldReady;
-import org.joml.Vector2i;
 
 /** Items and creatures picked in the grid, with the mouse and with the keyboard. */
 public final class GridClientGameTest implements FabricClientGameTest {
@@ -96,7 +94,7 @@ public final class GridClientGameTest implements FabricClientGameTest {
     private static void click(ClientGameTestContext context, ConfigScreen screen, String id) {
         search(context, screen, id);
         ScreenSteps.await(context, id + " shown", client -> current(screen).cell(id).isPresent());
-        TestScreens.clickAt(context, context.computeOnClient(client -> center(current(screen).cell(id).orElseThrow())));
+        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(current(screen).cell(id).orElseThrow())));
     }
 
     private static void search(ClientGameTestContext context, ConfigScreen screen, String typed) {
@@ -108,12 +106,7 @@ public final class GridClientGameTest implements FabricClientGameTest {
 
     private static void open(ClientGameTestContext context, ConfigScreen screen, String key) {
         OptionRow row = ScreenSteps.readyRow(context, screen, key);
-        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(row.widgets().getFirst())));
-        ScreenSteps.await(context, "the grid of " + key + " open", client -> screen.overlay().showsPopup());
-    }
-
-    private static Vector2i center(ScreenRectangle area) {
-        return new Vector2i(area.left() + area.width() / 2, area.top() + area.height() / 2);
+        ScreenSteps.openPopup(context, screen, row, "the grid of " + key + " open");
     }
 
     private static GridPopup current(ConfigScreen screen) {

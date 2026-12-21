@@ -7,24 +7,22 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
 import net.fabricmc.loader.api.Version;
+import oas.dreyka.oascore.boot.TestLogs;
 import oas.dreyka.oascore.boot.report.InstallProblem;
 import oas.dreyka.oascore.boot.report.InstallProblem.Kind;
 import oas.dreyka.oascore.boot.report.InstallProblem.Minimum;
 import oas.dreyka.oascore.boot.report.InstallProblem.Violation;
 import oas.dreyka.oascore.boot.report.InstallReport;
+import oas.dreyka.oascore.boot.report.TestProblems;
 import oas.dreyka.oascore.boot.text.BootText;
 import org.junit.jupiter.api.Test;
-import org.slf4j.event.EventRecordingLogger;
 import org.slf4j.event.Level;
 import org.slf4j.event.SubstituteLoggingEvent;
-import org.slf4j.helpers.SubstituteLogger;
 
 class LaunchReportLogTest {
     @Test
     void writesOneEnglishLinePerTargetAndItsViolations() throws Exception {
-        InstallProblem fabricApi = new InstallProblem("fabric-api", "Fabric API", Kind.MISSING, Optional.empty(),
-            Optional.of(new Minimum(Version.parse("0.155.3"), false)), List.of("OasCore", "OasCore Test A"), List.of(),
-            "https://modrinth.com/mod/fabric-api");
+        InstallProblem fabricApi = TestProblems.missingFabricApi(List.of("OasCore", "OasCore Test A"));
         InstallProblem api = new InstallProblem("oascore_fixture_api", "OasCore Test API", Kind.TOO_OLD,
             Optional.of(Version.parse("1.0.0")), Optional.of(new Minimum(Version.parse("2.0.0"), false)),
             List.of("OasCore Test B"), List.of(new Violation("OasCore Test C", "~1.5")),
@@ -42,12 +40,10 @@ class LaunchReportLogTest {
 
     @Test
     void writeSendsEveryLineToTheErrorLogger() throws Exception {
-        InstallReport report = new InstallReport(List.of(new InstallProblem("fabric-api", "Fabric API", Kind.MISSING,
-            Optional.empty(), Optional.of(new Minimum(Version.parse("0.155.3"), false)), List.of("OasCore"), List.of(),
-            "https://modrinth.com/mod/fabric-api")));
+        InstallReport report = new InstallReport(List.of(TestProblems.missingFabricApi(List.of("OasCore"))));
         Queue<SubstituteLoggingEvent> events = new ArrayDeque<>();
 
-        LaunchReportLog.write(report, new EventRecordingLogger(new SubstituteLogger("OasCore", events, false), events));
+        LaunchReportLog.write(report, TestLogs.recording(events));
 
         assertEquals(List.of(
             "OasCore stopped the game before it loaded: some mods need something that is missing or too old.",

@@ -16,9 +16,7 @@ class LangFileTest {
 
     @Test
     void aNullValueIsDropped() throws IOException {
-        Path file = folder.resolve("en_us.json");
-        Files.writeString(file, "{\"a\": \"x\", \"b\": null}");
-        assertEquals(Map.of("a", "x"), LangFile.read(Files.newInputStream(file)));
+        assertEquals(Map.of("a", "x"), read("{\"a\": \"x\", \"b\": null}"));
     }
 
     @Test

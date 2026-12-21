@@ -7,12 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.IntStream;
-import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.client.view.KeyPress;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -23,8 +19,7 @@ class ChoicePopupTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
@@ -45,12 +40,7 @@ class ChoicePopupTest {
 
     @Test
     void aLongListNearTheBottomOpensAboveAndKeepsClearOfItsButton() {
-        Button anchor = Button.builder(Component.empty(), pressed -> {
-        }).bounds(10, 180, 140, 20).build();
-        List<Component> names = IntStream.range(0, 30).mapToObj(index -> (Component) Component.literal("Choice " + index))
-            .toList();
-        ChoicePopup popup = new ChoicePopup("demo", "sendMode", anchor, names, 0, picked::add);
-        popup.fit(SCREEN_HEIGHT);
+        ChoicePopup popup = TestChoices.fitted(180, 30, SCREEN_HEIGHT, picked::add);
 
         popup.drawnRows().forEach(index -> assertTrue(popup.rowTop(index) >= 0
             && popup.rowTop(index) + ChoiceWindow.ITEM_HEIGHT <= 180, "row " + index + " at " + popup.rowTop(index)));
@@ -118,13 +108,7 @@ class ChoicePopupTest {
     }
 
     private ChoicePopup popup(int count) {
-        Button anchor = Button.builder(Component.empty(), pressed -> {
-        }).bounds(10, 100, 140, 20).build();
-        List<Component> names = IntStream.range(0, count).mapToObj(index -> (Component) Component.literal("Choice " + index))
-            .toList();
-        ChoicePopup popup = new ChoicePopup("demo", "sendMode", anchor, names, 0, picked::add);
-        popup.fit(SCREEN_HEIGHT);
-        return popup;
+        return TestChoices.fitted(100, count, SCREEN_HEIGHT, picked::add);
     }
 
     private static void assertRowsInsideTheScreen(ChoicePopup popup) {

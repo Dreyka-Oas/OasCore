@@ -8,19 +8,18 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.SharedConstants;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.EditOutcome;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.config.sync.payload.WireTrips.roundTrip;
 
 class PayloadCodecTest {
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
@@ -89,11 +88,5 @@ class PayloadCodecTest {
             wire.getBytes(StandardCharsets.ISO_8859_1))));
 
         assertEquals(new ModSchema("demo", "Demo", List.of(enabled, tag)), received);
-    }
-
-    private static <T> T roundTrip(WireCodec<T> codec, T value) {
-        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-        codec.encode(buffer, value);
-        return codec.decode(buffer);
     }
 }

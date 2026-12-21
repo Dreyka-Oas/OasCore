@@ -19,7 +19,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import oas.dreyka.oascore.gametest.world.OpenWorld;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.CommonComponents;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
@@ -27,8 +26,8 @@ import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import oas.dreyka.oascore.client.screen.widget.NumberSlider;
 import oas.dreyka.oascore.client.sync.ClientSync;
-import oas.dreyka.oascore.config.ConfigRegistry;
-import oas.dreyka.oascore.config.io.ConfigPaths;
+import oas.dreyka.oascore.gametest.world.DemoFiles;
+import oas.dreyka.oascore.gametest.world.DemoRules;
 import oas.dreyka.oascore.gametest.world.WorldReady;
 import org.joml.Vector2i;
 
@@ -68,14 +67,13 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
                 OptionRow sendMode = ScreenSteps.readyRow(context, screen, "sendMode");
                 TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(sendMode.widgets().getFirst())));
             });
-            useSleepDistance(world, "48");
+            DemoRules.edit(world, "sleepDistance", "48");
             context.setScreen(() -> null);
         }
     }
 
     private static void displayHandEditsWaitForTheClientTick(ClientGameTestContext context) {
-        Path display = ConfigPaths.of(FabricLoader.getInstance().getConfigDir().resolve("oas"), DemoOptions.MOD_ID)
-            .file(Side.DISPLAY);
+        Path display = DemoFiles.file(Side.DISPLAY);
         context.runOnClient(client -> {
             ClientSync.ticks().drain();
             replace(display, "\"showParticles\": true", "\"showParticles\": false");
@@ -102,7 +100,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
 
     private static void leaveTheBoxBy(ClientGameTestContext context, TestSingleplayerContext world, String how,
                                       Consumer<ConfigScreen> leave) {
-        useSleepDistance(world, "48");
+        DemoRules.edit(world, "sleepDistance", "48");
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         OptionRow row = ScreenSteps.readyRow(context, screen, "sleepDistance");
         CommitBox box = ScreenSteps.openBox(context, screen, row);
@@ -116,7 +114,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
     }
 
     private static void escapeCancelsTheExactEntry(ClientGameTestContext context, TestSingleplayerContext world) {
-        useSleepDistance(world, "48");
+        DemoRules.edit(world, "sleepDistance", "48");
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         OptionRow row = ScreenSteps.readyRow(context, screen, "sleepDistance");
         CommitBox box = ScreenSteps.openBox(context, screen, row);
@@ -135,8 +133,8 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
     }
 
     private static void captureControls(ClientGameTestContext context, TestSingleplayerContext world, String language) {
-        useSleepDistance(world, "100");
-        useRule(world, "enabled", "false");
+        DemoRules.edit(world, "sleepDistance", "100");
+        DemoRules.edit(world, "enabled", "false");
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         ScreenSteps.scrollToRow(context, screen, "enabled", "general");
         context.takeScreenshot("oascore-toggle-off-" + language);
@@ -164,8 +162,8 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         ScreenSteps.readyRow(context, fresh, "sleepDistance");
         context.getInput().pressKey(InputConstants.KEY_TAB);
         context.takeScreenshot("oascore-column-keyboard-" + language);
-        useSleepDistance(world, "48");
-        useRule(world, "enabled", "true");
+        DemoRules.edit(world, "sleepDistance", "48");
+        DemoRules.edit(world, "enabled", "true");
         captureLongPopup(context, language);
     }
 
@@ -187,15 +185,6 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         });
         context.takeScreenshot("oascore-popup-rebuilt-" + language);
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-    }
-
-    private static void useRule(TestSingleplayerContext world, String key, String text) {
-        world.getServer().runOnServer(server -> ConfigRegistry.global().edit(DemoOptions.MOD_ID, key, text, Side.RULES));
-    }
-
-    private static void useSleepDistance(TestSingleplayerContext world, String text) {
-        world.getServer().runOnServer(server ->
-            ConfigRegistry.global().edit(DemoOptions.MOD_ID, "sleepDistance", text, Side.RULES));
     }
 
     private static void captureColumn(ClientGameTestContext context, String language) {

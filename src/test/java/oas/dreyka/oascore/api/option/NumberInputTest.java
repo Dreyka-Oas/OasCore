@@ -1,15 +1,14 @@
 package oas.dreyka.oascore.api.option;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.google.gson.JsonParser;
 import java.util.List;
 import java.util.Optional;
-import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal.Reason;
 import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.api.option.ParsedChecks.assertRefused;
 
 class NumberInputTest {
     private final DoubleOption decimal = new DoubleOption("wakeChance", 0.25, -100, 100, new Slot<>(0.25));
@@ -44,10 +43,5 @@ class NumberInputTest {
         assertEquals(Optional.of(64), whole.fromJson(JsonParser.parseString("64")));
         assertEquals(Optional.of(Integer.MAX_VALUE), whole.fromJson(JsonParser.parseString("5000000000")));
         assertEquals(Optional.of(Integer.MIN_VALUE), whole.fromJson(JsonParser.parseString("-5000000000")));
-    }
-
-    private static void assertRefused(Refusal expected, Parsed<?> parsed) {
-        assertFalse(parsed.isAccepted(), String.valueOf(parsed.value()));
-        assertEquals(expected, parsed.refusal());
     }
 }

@@ -11,8 +11,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
@@ -21,13 +19,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.config.fixture.TestClock;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ConfigRegistryEditTest {
-    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-09-28T10:00:00Z"), ZoneOffset.UTC);
+    private static final Clock CLOCK = TestClock.FIXED;
 
     @TempDir
     Path oasRoot;
@@ -79,7 +78,7 @@ class ConfigRegistryEditTest {
         assertNotNull(reload);
         reload.run();
         assertEquals(EditOutcome.accepted("48"), registry.edit("demo", "sleepDistance", "48", Side.RULES));
-        assertEquals("{ broken by hand", Files.readString(oasRoot.resolve("demo/backup/demo-20260928-100000-000.json")));
+        assertEquals("{ broken by hand", Files.readString(oasRoot.resolve("demo/backup/" + TestClock.FIRST_BACKUP)));
         assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 48"));
     }
 

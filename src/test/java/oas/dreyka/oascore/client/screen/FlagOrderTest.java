@@ -11,6 +11,7 @@ import oas.dreyka.oascore.config.sync.SchemaBuilder;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
 
 class FlagOrderTest {
     @BeforeAll
@@ -29,9 +30,5 @@ class FlagOrderTest {
         List<OptionSchema> options = SchemaBuilder.build(ListSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us").options();
 
         assertEquals(keys(options), keys(FlagOrder.sorted("lists", options)));
-    }
-
-    private static List<String> keys(List<OptionSchema> options) {
-        return options.stream().map(OptionSchema::key).toList();
     }
 }

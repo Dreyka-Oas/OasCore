@@ -5,12 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.IntStream;
-import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.client.view.KeyPress;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -19,8 +15,7 @@ class ChoicePointerTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
@@ -63,13 +58,7 @@ class ChoicePointerTest {
     }
 
     private ChoicePopup popup() {
-        Button anchor = Button.builder(Component.empty(), pressed -> {
-        }).bounds(10, 100, 140, 20).build();
-        List<Component> names = IntStream.range(0, 5).mapToObj(index -> (Component) Component.literal("Choice " + index))
-            .toList();
-        ChoicePopup popup = new ChoicePopup("demo", "sendMode", anchor, names, 0, picked::add);
-        popup.fit(240);
-        return popup;
+        return TestChoices.fitted(100, 5, 240, picked::add);
     }
 
     private static void pressEnter(ChoicePopup popup) {

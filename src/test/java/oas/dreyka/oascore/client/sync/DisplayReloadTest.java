@@ -8,14 +8,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.util.concurrent.TimeUnit;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
+import oas.dreyka.oascore.config.fixture.Waits;
 import oas.dreyka.oascore.config.io.ConfigPaths;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -27,8 +26,7 @@ class DisplayReloadTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
@@ -68,10 +66,6 @@ class DisplayReloadTest {
     }
 
     private static boolean queuedWithin(int seconds) throws InterruptedException {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds);
-        while (!ClientSync.ticks().hasPending() && System.nanoTime() < deadline) {
-            Thread.sleep(20);
-        }
-        return ClientSync.ticks().hasPending();
+        return Waits.until(() -> ClientSync.ticks().hasPending(), seconds);
     }
 }

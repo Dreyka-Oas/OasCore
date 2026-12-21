@@ -11,12 +11,12 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.TestClock;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.io.LoadReport;
 import org.junit.jupiter.api.AfterEach;
@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ConfigLoadTest {
-    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-09-28T10:00:00Z"), ZoneOffset.UTC);
+    private static final Clock CLOCK = TestClock.FIXED;
 
     @TempDir
     Path oasRoot;
@@ -53,7 +53,7 @@ class ConfigLoadTest {
         assertEquals(48, demo.sleepDistance.get());
         assertEquals(new LoadReport.Problem(LoadReport.Kind.UNREADABLE, "", "it is larger than 1 MiB"),
             registry.lastRulesReport("demo").orElseThrow().problems().get(0));
-        assertEquals(giant, Files.readString(backups().resolve("demo-20260928-100000-000.json")));
+        assertEquals(giant, Files.readString(backups().resolve(TestClock.FIRST_BACKUP)));
         assertTrue(Files.readString(rulesFile()).contains("\"sleepDistance\": 48"));
     }
 
@@ -80,7 +80,7 @@ class ConfigLoadTest {
         registry.register("demo");
         registry.useExecutor(Side.RULES, reload -> { });
         assertFalse(Files.readString(rulesFile()).contains("optionFromNewerVersion"));
-        assertEquals(newer, Files.readString(backups().resolve("demo-20260928-100000-000.json")));
+        assertEquals(newer, Files.readString(backups().resolve(TestClock.FIRST_BACKUP)));
         Files.writeString(rulesFile(), newer);
         try (ConfigRegistry nextStart = new ConfigRegistry(oasRoot, true, CLOCK, TestTexts.NONE)) {
             new DemoSettings(nextStart.define("demo"));

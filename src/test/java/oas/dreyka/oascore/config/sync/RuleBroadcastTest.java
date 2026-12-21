@@ -7,24 +7,21 @@ import io.netty.buffer.Unpooled;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.SharedConstants;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.config.fixture.ListSettings;
 import oas.dreyka.oascore.config.ModSettings;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.config.fixture.TestLetters.HEAVY_TEXT;
 
 class RuleBroadcastTest {
-    private static final String LONG_VALUE = "\u4e00".repeat(8_000);
-
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
@@ -33,8 +30,8 @@ class RuleBroadcastTest {
         OptionGroup general = TestOptions.wrap(settings).rules("general");
         Map<String, String> declared = new LinkedHashMap<>();
         for (int index = 0; index < 60; index++) {
-            general.text("motd" + index, LONG_VALUE, LONG_VALUE.length());
-            declared.put("motd" + index, LONG_VALUE);
+            general.text("motd" + index, HEAVY_TEXT, HEAVY_TEXT.length());
+            declared.put("motd" + index, HEAVY_TEXT);
         }
         Map<String, String> received = new LinkedHashMap<>();
 

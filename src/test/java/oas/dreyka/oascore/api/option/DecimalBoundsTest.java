@@ -1,14 +1,13 @@
 package oas.dreyka.oascore.api.option;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Optional;
-import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal.Reason;
 import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.api.option.ParsedChecks.assertRefused;
 
 class DecimalBoundsTest {
     @Test
@@ -39,10 +38,5 @@ class DecimalBoundsTest {
     void aBoundThatIsNotANumberIsStillRefused() {
         assertThrows(IllegalArgumentException.class, () -> new DoubleOption("radius", 4, Double.NaN, 8, new Slot<>(4.0)));
         assertThrows(IllegalArgumentException.class, () -> new DoubleOption("radius", 4, 0, Double.NaN, new Slot<>(4.0)));
-    }
-
-    private static void assertRefused(Refusal expected, Parsed<?> parsed) {
-        assertFalse(parsed.isAccepted());
-        assertEquals(expected, parsed.refusal());
     }
 }

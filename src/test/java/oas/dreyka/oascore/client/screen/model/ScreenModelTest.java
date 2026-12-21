@@ -10,16 +10,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import oas.dreyka.oascore.api.option.FlagLine;
-import oas.dreyka.oascore.api.option.list.ListFlavour;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.client.screen.widget.SliderScale;
 import oas.dreyka.oascore.client.sync.SettingEditor;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
+import static oas.dreyka.oascore.config.sync.payload.TestSchemas.textList;
 
 class ScreenModelTest {
     static final SettingEditor RULES = (modId, key, text, done) -> {
@@ -29,8 +29,7 @@ class ScreenModelTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
@@ -121,19 +120,14 @@ class ScreenModelTest {
 
     @Test
     void aListIsDrawnOnEveryPathUnlessItsCapIsOutOfReach() {
-        ScreenModel local = ScreenModel.local(List.of(mod("zeta", "Zeta", rule("speed"), list("words", 64))), List.of(), RULES, DISPLAY);
+        ScreenModel local = ScreenModel.local(List.of(mod("zeta", "Zeta", rule("speed"), textList("words", 64))), List.of(), RULES, DISPLAY);
         ScreenModel server = ScreenModel.awaitingServer(List.of(), RULES, DISPLAY);
 
-        server.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta", rule("speed"), list("words", 64),
-            list("huge", 100_000), list("none", 0)))));
+        server.acceptServer(new RulesSchemaPayload(true, List.of(mod("zeta", "Zeta", rule("speed"), textList("words", 64),
+            textList("huge", 100_000), textList("none", 0)))));
 
         assertEquals(List.of("speed", "words"), keys(local.options("zeta")));
         assertEquals(List.of("speed", "words"), keys(server.options("zeta")));
-    }
-
-    private static OptionSchema list(String key, int maxEntries) {
-        return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.LIST, key, "", "[]", "[]", "", "", 16,
-            List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), maxEntries, Optional.empty());
     }
 
     private static OptionSchema line(String id, String parent) {
@@ -152,10 +146,6 @@ class ScreenModelTest {
 
     static OptionSchema display(String key) {
         return option(key, true);
-    }
-
-    static List<String> keys(List<OptionSchema> options) {
-        return options.stream().map(OptionSchema::key).toList();
     }
 
     private static OptionSchema number(String key, String current, String min, String max) {

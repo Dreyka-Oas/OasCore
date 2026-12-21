@@ -9,20 +9,21 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.RawBytes;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Outcome;
 import oas.dreyka.oascore.config.io.ConfigFileReader.Status;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import static oas.dreyka.oascore.config.io.ReadOutcomes.problems;
+import static oas.dreyka.oascore.config.io.ReadOutcomes.values;
 
 class ConfigFileReaderTest {
     @TempDir
@@ -96,12 +97,7 @@ class ConfigFileReaderTest {
 
     @Test
     void aLatinOneByteInATextValueKeepsTheRestOfTheFile() throws IOException {
-        byte[] prefix = "{\"limits\": {\"nameTag\": \"Caf".getBytes(StandardCharsets.UTF_8);
-        byte[] suffix = "\"}, \"general\": {\"enabled\": false}}".getBytes(StandardCharsets.UTF_8);
-        byte[] content = new byte[prefix.length + 1 + suffix.length];
-        System.arraycopy(prefix, 0, content, 0, prefix.length);
-        content[prefix.length] = (byte) 0xE9;
-        System.arraycopy(suffix, 0, content, prefix.length + 1, suffix.length);
+        byte[] content = RawBytes.around("{\"limits\": {\"nameTag\": \"Caf", 0xE9, "\"}, \"general\": {\"enabled\": false}}");
         Path file = folder.resolve("demo.json");
         Files.write(file, content);
         Outcome outcome = ConfigFileReader.read(file, demo.settings, Side.RULES);
@@ -191,31 +187,13 @@ class ConfigFileReaderTest {
 
     private Outcome readWithMark(byte[] mark, Charset charset) throws IOException {
         byte[] text = "{\"general\": {\"sleepDistance\": 100}, \"nameTag\": \"Café\"}".getBytes(charset);
-        byte[] content = new byte[mark.length + text.length];
-        System.arraycopy(mark, 0, content, 0, mark.length);
-        System.arraycopy(text, 0, content, mark.length, text.length);
+        byte[] content = RawBytes.joined(mark, text);
         Path file = folder.resolve("demo.json");
         Files.write(file, content);
         return ConfigFileReader.read(file, demo.settings, Side.RULES);
     }
 
     private Outcome read(String json) throws IOException {
-        Path file = folder.resolve("demo.json");
-        Files.writeString(file, json);
-        return ConfigFileReader.read(file, demo.settings, Side.RULES);
-    }
-
-    private static Map<String, Object> values(Outcome outcome) {
-        Map<String, Object> values = new LinkedHashMap<>();
-        outcome.found().forEach(found -> values.put(found.setting().key(), found.value()));
-        return values;
-    }
-
-    private static List<String> problems(Outcome outcome) {
-        return outcome.report().problems().stream()
-            .map(problem -> String.join(" ", Stream.of(problem.kind().name(), problem.key(), problem.detail())
-                .filter(part -> !part.isEmpty())
-                .toList()))
-            .toList();
+        return ReadOutcomes.read(folder, demo.settings, json);
     }
 }

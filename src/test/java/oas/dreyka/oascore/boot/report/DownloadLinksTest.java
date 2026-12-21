@@ -9,13 +9,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
+import oas.dreyka.oascore.boot.TestLogs;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.slf4j.event.EventRecordingLogger;
 import org.slf4j.event.Level;
 import org.slf4j.event.SubstituteLoggingEvent;
-import org.slf4j.helpers.SubstituteLogger;
 
 class DownloadLinksTest {
     private static final String TABLE = "/oascore/links.json";
@@ -57,7 +56,7 @@ class DownloadLinksTest {
     @ValueSource(strings = {"/oascore/missing.json", "/assets/oascore/icon.png"})
     void aTableThatCannotBeReadLogsOneWarningNamingIt(String resource) {
         Queue<SubstituteLoggingEvent> events = new ArrayDeque<>();
-        DownloadLinks read = DownloadLinks.read(resource, new EventRecordingLogger(new SubstituteLogger("OasCore", events, false), events));
+        DownloadLinks read = DownloadLinks.read(resource, TestLogs.recording(events));
         assertEquals(1, events.size());
         assertEquals(Level.WARN, events.peek().getLevel());
         assertArrayEquals(new Object[] {resource}, events.peek().getArgumentArray());
@@ -87,6 +86,6 @@ class DownloadLinksTest {
     }
 
     private static DownloadLinks parse(String json, Queue<SubstituteLoggingEvent> events) {
-        return DownloadLinks.parse(TABLE, new StringReader(json), new EventRecordingLogger(new SubstituteLogger("OasCore", events, false), events));
+        return DownloadLinks.parse(TABLE, new StringReader(json), TestLogs.recording(events));
     }
 }

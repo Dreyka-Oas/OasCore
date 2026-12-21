@@ -9,11 +9,10 @@ import java.util.List;
 import java.util.Optional;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.EditOutcome;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.fixture.ListSettings;
 import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
@@ -35,8 +34,7 @@ class RuleEditsTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @BeforeEach

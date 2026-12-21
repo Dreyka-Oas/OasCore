@@ -2,20 +2,17 @@ package oas.dreyka.oascore.config.sync.payload;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import net.minecraft.SharedConstants;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.option.ListOption;
-import oas.dreyka.oascore.api.option.list.ListFlavour;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.config.sync.payload.WireTrips.roundTrip;
+import static oas.dreyka.oascore.config.sync.payload.TestSchemas.textList;
 
 class ListCapWireTest {
     private static final int CAP = ListOption.MOST_ENTRIES;
@@ -23,8 +20,7 @@ class ListCapWireTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
@@ -33,7 +29,7 @@ class ListCapWireTest {
         List<OptionSchema> options = new ArrayList<>();
         Map<String, String> values = new LinkedHashMap<>();
         for (int index = 0; index < STRUCTURE; index++) {
-            options.add(list("option" + index, CAP));
+            options.add(textList("option" + index, CAP));
             values.put("option" + index, "[]");
         }
         OptionSchema choice = new OptionSchema("mode", "general", "General", false, OptionSchema.Kind.CHOICE,
@@ -50,19 +46,8 @@ class ListCapWireTest {
 
     @Test
     void aListAllowingMoreThanAnyOptionAcceptsIsDropped() {
-        ModSchema schema = new ModSchema("demo", "Demo", List.of(list("past", CAP + 1), list("at", CAP)));
+        ModSchema schema = new ModSchema("demo", "Demo", List.of(textList("past", CAP + 1), textList("at", CAP)));
 
-        assertEquals(List.of(list("at", CAP)), roundTrip(ModSchema.CODEC, schema).options());
-    }
-
-    private static OptionSchema list(String key, int maxEntries) {
-        return new OptionSchema(key, "general", "General", false, OptionSchema.Kind.LIST, key, "", "[]", "[]", "", "",
-            16, List.of(), List.of(), Optional.of(ListFlavour.TEXT), Optional.empty(), maxEntries, Optional.empty());
-    }
-
-    private static <T> T roundTrip(WireCodec<T> codec, T value) {
-        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-        codec.encode(buffer, value);
-        return codec.decode(buffer);
+        assertEquals(List.of(textList("at", CAP)), roundTrip(ModSchema.CODEC, schema).options());
     }
 }

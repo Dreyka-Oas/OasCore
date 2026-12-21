@@ -17,24 +17,24 @@ import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.config.fixture.FlagSettings;
 import oas.dreyka.oascore.config.fixture.ListSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.Release110SchemaReader;
+import oas.dreyka.oascore.config.sync.payload.WireTrips;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.config.sync.payload.TestSchemas.option;
 
 class SchemaWireTest {
     private static final String LONG_TOOLTIP = "a" + "\uD840\uDC00".repeat(699);
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
@@ -84,7 +84,7 @@ class SchemaWireTest {
     void theLinesOfAFlagsOptionCrossTheWireWithTheirParentAndName() {
         ModSchema sent = SchemaBuilder.build(FlagSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us");
 
-        ModSchema received = roundTrip(sent);
+        ModSchema received = WireTrips.roundTrip(ModSchema.CODEC, sent);
 
         assertEquals(sent, received);
         OptionSchema zombie = option(received, "rules/minecraft:zombie");
@@ -96,7 +96,7 @@ class SchemaWireTest {
     void aListSchemaCrossesTheWireWithItsFlavourIdKindAndCap() {
         ModSchema sent = SchemaBuilder.build(ListSettings.standalone().settings, Side.RULES, TestTexts.NONE, "en_us");
 
-        ModSchema received = roundTrip(sent);
+        ModSchema received = WireTrips.roundTrip(ModSchema.CODEC, sent);
 
         assertEquals(sent, received);
         OptionSchema blocks = option(received, "blocks");
@@ -125,16 +125,6 @@ class SchemaWireTest {
         assertEquals(0, buffer.readableBytes());
     }
 
-    private static ModSchema roundTrip(ModSchema schema) {
-        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-        ModSchema.CODEC.encode(buffer, schema);
-        return ModSchema.CODEC.decode(buffer);
-    }
-
-    private static OptionSchema option(ModSchema schema, String key) {
-        return schema.options().stream().filter(option -> option.key().equals(key)).findFirst().orElseThrow();
-    }
-
     private static ModSchema heavy(String modId) {
         String text = "x".repeat(30_000);
         List<OptionSchema> options = IntStream.range(0, SchemaBuilder.SCHEMA_BUDGET / 2 / text.length() + 1)
@@ -159,10 +149,6 @@ class SchemaWireTest {
     }
 
     private static String tooltip(ModSchema schema) {
-        return schema.options().stream()
-            .filter(option -> option.key().equals("sleepDistance"))
-            .findFirst()
-            .orElseThrow()
-            .tooltip();
+        return option(schema, "sleepDistance").tooltip();
     }
 }

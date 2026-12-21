@@ -10,6 +10,11 @@ public final class FileSystemSupport {
     private FileSystemSupport() {
     }
 
+    /** A plain file where the backup folder of the demo mod goes, so no backup can be made. */
+    public static void blockBackups(Path oasRoot) throws IOException {
+        Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
+    }
+
     public static void linkOrSkip(Path link, Path target) throws IOException {
         try {
             Files.createSymbolicLink(link, target);

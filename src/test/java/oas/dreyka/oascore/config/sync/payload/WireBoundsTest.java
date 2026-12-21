@@ -13,11 +13,13 @@ import java.util.Map;
 import java.util.Optional;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
 import java.util.function.Consumer;
-import net.minecraft.SharedConstants;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.Bootstrap;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import static oas.dreyka.oascore.config.sync.payload.WireTrips.roundTrip;
 
 class WireBoundsTest {
     private static final int HUGE = Integer.MAX_VALUE;
@@ -25,34 +27,21 @@ class WireBoundsTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
-    @Test
-    void aHugeCountIsRefusedBeforeAnythingIsMade() {
-        refused(ModSchema.CODEC, buffer -> choicesCounted(buffer, HUGE));
-        refused(RuleValuesPayload.CODEC, buffer -> buffer.writeUtf("demo").writeVarInt(HUGE));
+    @ParameterizedTest
+    @ValueSource(ints = {HUGE, -1})
+    void aHugeOrNegativeCountIsRefusedBeforeAnythingIsMade(int count) {
+        refused(ModSchema.CODEC, buffer -> choicesCounted(buffer, count));
+        refused(RuleValuesPayload.CODEC, buffer -> buffer.writeUtf("demo").writeVarInt(count));
         refused(EditResultPayload.CODEC, buffer -> buffer.writeUtf("demo").writeUtf("key").writeUtf("")
-            .writeUtf("TOO_LONG").writeVarInt(HUGE));
+            .writeUtf("TOO_LONG").writeVarInt(count));
         refused(RulesSchemaPayload.CODEC, buffer -> {
             buffer.writeBoolean(true);
-            buffer.writeVarInt(HUGE);
+            buffer.writeVarInt(count);
         });
-        refused(ModSchema.CODEC, buffer -> buffer.writeUtf("demo").writeUtf("Demo").writeVarInt(HUGE));
-    }
-
-    @Test
-    void aNegativeCountIsRefusedLikeAHugeOne() {
-        refused(ModSchema.CODEC, buffer -> choicesCounted(buffer, -1));
-        refused(RuleValuesPayload.CODEC, buffer -> buffer.writeUtf("demo").writeVarInt(-1));
-        refused(EditResultPayload.CODEC, buffer -> buffer.writeUtf("demo").writeUtf("key").writeUtf("")
-            .writeUtf("TOO_LONG").writeVarInt(-1));
-        refused(RulesSchemaPayload.CODEC, buffer -> {
-            buffer.writeBoolean(true);
-            buffer.writeVarInt(-1);
-        });
-        refused(ModSchema.CODEC, buffer -> buffer.writeUtf("demo").writeUtf("Demo").writeVarInt(-1));
+        refused(ModSchema.CODEC, buffer -> buffer.writeUtf("demo").writeUtf("Demo").writeVarInt(count));
     }
 
     @Test
@@ -107,11 +96,5 @@ class WireBoundsTest {
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         written.accept(buffer);
         assertThrows(DecoderException.class, () -> codec.decode(buffer));
-    }
-
-    private static <T> T roundTrip(WireCodec<T> codec, T value) {
-        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-        codec.encode(buffer, value);
-        return codec.decode(buffer);
     }
 }

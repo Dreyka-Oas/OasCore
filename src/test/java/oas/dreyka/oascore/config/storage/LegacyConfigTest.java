@@ -7,17 +7,16 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.Optional;
 import oas.dreyka.oascore.api.Side;
+import oas.dreyka.oascore.config.fixture.TestClock;
 import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.config.io.LoadReport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class LegacyConfigTest {
-    private final Clock clock = Clock.fixed(Instant.parse("2026-09-28T10:00:00Z"), ZoneOffset.UTC);
+    private final Clock clock = TestClock.FIXED;
 
     @TempDir
     Path oasRoot;
@@ -40,7 +39,7 @@ class LegacyConfigTest {
         Files.writeString(paths.legacy(), "{\"sleepDistance\": 70}");
         LegacyConfig.moveIntoFolder(paths, clock);
         assertEquals("{}", Files.readString(paths.file(Side.RULES)));
-        assertEquals("{\"sleepDistance\": 70}", Files.readString(paths.backups().resolve("demo-20260928-100000-000.json")));
+        assertEquals("{\"sleepDistance\": 70}", Files.readString(paths.backups().resolve(TestClock.FIRST_BACKUP)));
     }
 
     @Test

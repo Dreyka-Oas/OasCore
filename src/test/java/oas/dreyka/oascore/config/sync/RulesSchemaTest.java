@@ -6,31 +6,23 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.OptionGroup;
 import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.fixture.TestTexts;
+import oas.dreyka.oascore.config.storage.LogLines;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.core.Appender;
-import org.apache.logging.log4j.core.LogEvent;
-import org.apache.logging.log4j.core.Logger;
-import org.apache.logging.log4j.core.appender.AbstractAppender;
-import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import static oas.dreyka.oascore.config.fixture.TestLetters.HEAVY_TEXT;
 
 class RulesSchemaTest {
     private static final int HEAVY_OPTIONS = 30;
-    private static final String HEAVY_TEXT = "\u4e00".repeat(8_000);
-
     @TempDir
     Path folder;
 
@@ -38,8 +30,7 @@ class RulesSchemaTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @BeforeEach
@@ -82,24 +73,9 @@ class RulesSchemaTest {
     }
 
     private static List<String> warningsAbout(String modId, Runnable action) {
-        List<String> lines = new CopyOnWriteArrayList<>();
-        Logger logger = (Logger) LogManager.getLogger("OasCore");
-        Appender appender = new AbstractAppender("rules-schema-test", null, null, true, Property.EMPTY_ARRAY) {
-            @Override
-            public void append(LogEvent event) {
-                String line = event.getMessage().getFormattedMessage();
-                if (line.contains(modId)) {
-                    lines.add(line);
-                }
-            }
-        };
-        appender.start();
-        logger.addAppender(appender);
-        try {
+        try (LogLines log = new LogLines()) {
             action.run();
-        } finally {
-            logger.removeAppender(appender);
+            return log.lines().stream().filter(line -> line.contains(modId)).toList();
         }
-        return lines;
     }
 }

@@ -10,10 +10,9 @@ import java.util.Optional;
 import oas.dreyka.oascore.api.option.Refusal.Reason;
 import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.config.fixture.TestLetters.OUTSIDE_THE_BASIC_PLANE;
 
 class ListEntryFormTest {
-    private static final String OUTSIDE_THE_BASIC_PLANE = Character.toString(0x1F600);
-
     private final ListOption<Double> numbers = ListOption.decimals("chances", List.of(), 0, 1000, 8, new Slot<>(List.of()));
     private final ListOption<Integer> whole = ListOption.integers("levels", List.of(), 0, 100, 8, new Slot<>(List.of()));
 

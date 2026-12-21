@@ -16,6 +16,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.fixture.TestTexts;
+import oas.dreyka.oascore.config.fixture.Waits;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -85,10 +86,7 @@ class ServerThreadSidesTest {
     }
 
     private void awaitThreads(int threads) throws InterruptedException {
-        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-        while (machine.cpuThreads.get() != threads && System.nanoTime() < end) {
-            Thread.sleep(20);
-        }
+        Waits.until(() -> machine.cpuThreads.get() == threads, 5);
         assertEquals(threads, machine.cpuThreads.get());
     }
 }

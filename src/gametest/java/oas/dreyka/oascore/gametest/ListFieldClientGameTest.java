@@ -17,6 +17,7 @@ import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
+import oas.dreyka.oascore.gametest.world.DemoRules;
 import oas.dreyka.oascore.gametest.world.WorldReady;
 import org.joml.Vector2i;
 
@@ -95,7 +96,7 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
         int before = context.computeOnClient(client -> value.get().size());
         EntriesPopup panel = current(context, screen);
         ScreenRectangle line = context.computeOnClient(client -> panel.line(0));
-        TestScreens.clickAt(context, new Vector2i(line.right() - 7, line.top() + line.height() / 2));
+        TestScreens.clickAt(context, TestScreens.crossOf(line));
         ScreenSteps.await(context, removed + " removed from " + key, client ->
             value.get().size() == before - 1 && !value.get().contains(removed));
         ScreenSteps.check(context.computeOnClient(client -> screen.overlay().showsPopup()),
@@ -104,8 +105,7 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
     }
 
     private static EntriesPopup open(ClientGameTestContext context, ConfigScreen screen, OptionRow row) {
-        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(row.widgets().getFirst())));
-        ScreenSteps.await(context, "the panel of " + row.key() + " open", client -> screen.overlay().showsPopup());
+        ScreenSteps.openPopup(context, screen, row, "the panel of " + row.key() + " open");
         return current(context, screen);
     }
 
@@ -115,7 +115,7 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
 
     private static void edit(ClientGameTestContext context, TestSingleplayerContext world, String key, String text, Side side) {
         if (side == Side.RULES) {
-            world.getServer().runOnServer(server -> ConfigRegistry.global().edit(DemoOptions.MOD_ID, key, text, side));
+            DemoRules.edit(world, key, text);
         } else {
             context.runOnClient(client -> ConfigRegistry.global().edit(DemoOptions.MOD_ID, key, text, side));
         }

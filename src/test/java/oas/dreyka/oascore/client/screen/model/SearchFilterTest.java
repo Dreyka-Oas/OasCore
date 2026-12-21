@@ -2,7 +2,7 @@ package oas.dreyka.oascore.client.screen.model;
 
 import static oas.dreyka.oascore.client.screen.model.ScreenModelTest.DISPLAY;
 import static oas.dreyka.oascore.client.screen.model.ScreenModelTest.RULES;
-import static oas.dreyka.oascore.client.screen.model.ScreenModelTest.keys;
+import static oas.dreyka.oascore.config.sync.payload.TestSchemas.keys;
 import static oas.dreyka.oascore.client.screen.model.ScreenModelTest.mod;
 import static oas.dreyka.oascore.client.screen.model.ScreenModelTest.rule;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,8 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -20,8 +19,7 @@ import org.junit.jupiter.api.Test;
 class SearchFilterTest {
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test

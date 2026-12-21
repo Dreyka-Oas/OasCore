@@ -37,13 +37,13 @@ class NumberSliderTest {
     @Test
     void anArrowKeySendsOnceWhenReleased() {
         slider.showText("48");
-        slider.press(key(InputConstants.KEY_SPACE));
+        slider.press(KeyPress.of(InputConstants.KEY_SPACE));
 
-        slider.press(key(InputConstants.KEY_RIGHT));
-        slider.press(key(InputConstants.KEY_RIGHT));
+        slider.press(KeyPress.of(InputConstants.KEY_RIGHT));
+        slider.press(KeyPress.of(InputConstants.KEY_RIGHT));
         assertEquals(List.of(), sent);
 
-        slider.letGo(key(InputConstants.KEY_RIGHT));
+        slider.letGo(KeyPress.of(InputConstants.KEY_RIGHT));
         assertEquals(1, sent.size());
         assertNotEquals("48", sent.get(0));
     }
@@ -53,8 +53,8 @@ class NumberSliderTest {
         slider.showText("48");
         assertEquals("48", slider.getMessage().getString());
 
-        slider.press(key(InputConstants.KEY_SPACE));
-        slider.press(key(InputConstants.KEY_LEFT));
+        slider.press(KeyPress.of(InputConstants.KEY_SPACE));
+        slider.press(KeyPress.of(InputConstants.KEY_LEFT));
 
         assertNotEquals("48", slider.getMessage().getString());
     }
@@ -63,7 +63,7 @@ class NumberSliderTest {
     void enterAndADoubleClickAskForExactEntry() {
         slider.showText("48");
 
-        slider.press(key(InputConstants.KEY_RETURN));
+        slider.press(KeyPress.of(InputConstants.KEY_RETURN));
         slider.click(click(45, false));
         assertEquals(1, exactEntries);
 
@@ -119,16 +119,16 @@ class NumberSliderTest {
     @Test
     void aRefusedValueSnapsBackInRedUntilTheNextChange() {
         slider.showText("48");
-        slider.press(key(InputConstants.KEY_SPACE));
-        slider.press(key(InputConstants.KEY_RIGHT));
-        slider.letGo(key(InputConstants.KEY_RIGHT));
+        slider.press(KeyPress.of(InputConstants.KEY_SPACE));
+        slider.press(KeyPress.of(InputConstants.KEY_RIGHT));
+        slider.letGo(KeyPress.of(InputConstants.KEY_RIGHT));
 
         slider.refuse("48");
 
         assertEquals("48", slider.getMessage().getString());
         assertEquals(0xFF5555, slider.getMessage().getStyle().getColor().getValue());
 
-        slider.press(key(InputConstants.KEY_RIGHT));
+        slider.press(KeyPress.of(InputConstants.KEY_RIGHT));
         assertEquals(null, slider.getMessage().getStyle().getColor());
     }
 
@@ -141,9 +141,5 @@ class NumberSliderTest {
 
     private Click click(int offset, boolean doubled) {
         return new Click(slider.getX() + offset, slider.getY() + 10, 0, 0, doubled);
-    }
-
-    private static KeyPress key(int key) {
-        return KeyPress.of(key);
     }
 }

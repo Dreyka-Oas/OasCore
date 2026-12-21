@@ -8,14 +8,13 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -25,19 +24,18 @@ class PopupLayerTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
     void arrowsMoveThroughTheChoicesAndEnterPicks() {
         layer.open(popup(0), 240);
 
-        assertTrue(layer.keyPressed(key(InputConstants.KEY_DOWN)));
-        layer.keyPressed(key(InputConstants.KEY_DOWN));
-        layer.keyPressed(key(InputConstants.KEY_DOWN));
-        layer.keyPressed(key(InputConstants.KEY_UP));
-        layer.keyPressed(key(InputConstants.KEY_RETURN));
+        assertTrue(layer.keyPressed(KeyPress.of(InputConstants.KEY_DOWN)));
+        layer.keyPressed(KeyPress.of(InputConstants.KEY_DOWN));
+        layer.keyPressed(KeyPress.of(InputConstants.KEY_DOWN));
+        layer.keyPressed(KeyPress.of(InputConstants.KEY_UP));
+        layer.keyPressed(KeyPress.of(InputConstants.KEY_RETURN));
 
         assertEquals(List.of(1), picked);
         assertFalse(layer.isOpen());
@@ -46,11 +44,11 @@ class PopupLayerTest {
     @Test
     void escapeAndTabCloseWithoutPicking() {
         layer.open(popup(1), 240);
-        assertTrue(layer.keyPressed(key(InputConstants.KEY_ESCAPE)));
+        assertTrue(layer.keyPressed(KeyPress.of(InputConstants.KEY_ESCAPE)));
         assertFalse(layer.isOpen());
 
         layer.open(popup(1), 240);
-        assertTrue(layer.keyPressed(key(InputConstants.KEY_TAB)));
+        assertTrue(layer.keyPressed(KeyPress.of(InputConstants.KEY_TAB)));
         assertFalse(layer.isOpen());
         assertEquals(List.of(), picked);
     }
@@ -118,14 +116,14 @@ class PopupLayerTest {
 
     @Test
     void keysGoPastAClosedLayer() {
-        assertFalse(layer.keyPressed(key(InputConstants.KEY_DOWN)));
+        assertFalse(layer.keyPressed(KeyPress.of(InputConstants.KEY_DOWN)));
     }
 
     private ChoicePopup popup(int selected) {
         Button anchor = Button.builder(Component.empty(), pressed -> {
         }).size(140, 20).build();
         List<Component> names = List.of(Component.literal("One"), Component.literal("Two"), Component.literal("Three"));
-        return new ChoicePopup("demo", "sendMode", anchor, names, selected, picked::add);
+        return TestChoices.choices(anchor, names, selected, picked::add);
     }
 
     private static int popupRowY(int index) {
@@ -184,9 +182,5 @@ class PopupLayerTest {
         public void close() {
             closed = true;
         }
-    }
-
-    private static KeyPress key(int key) {
-        return KeyPress.of(key);
     }
 }

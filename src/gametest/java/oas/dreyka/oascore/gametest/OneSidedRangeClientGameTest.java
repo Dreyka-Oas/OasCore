@@ -59,8 +59,7 @@ public final class OneSidedRangeClientGameTest implements FabricClientGameTest {
 
     private static void typeIntoBannedWords(ClientGameTestContext context, ConfigScreen screen) {
         OptionRow words = ScreenSteps.readyRow(context, screen, "bannedWords");
-        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(words.widgets().getFirst())));
-        ScreenSteps.await(context, "the panel of bannedWords open", client -> screen.overlay().showsPopup());
+        ScreenSteps.openPopup(context, screen, words, "the panel of bannedWords open");
         EntriesPopup panel = context.computeOnClient(client -> (EntriesPopup) screen.overlay().popup().orElseThrow());
         typeClefs(context, ListOption.LONGEST_ENTRY + 1);
         checkClefs(context.computeOnClient(client -> panel.typedText()), ListOption.LONGEST_ENTRY, "the entry box");

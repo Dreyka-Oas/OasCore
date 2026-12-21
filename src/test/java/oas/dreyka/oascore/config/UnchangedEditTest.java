@@ -14,6 +14,7 @@ import java.time.ZoneOffset;
 import java.util.concurrent.atomic.AtomicInteger;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.FileSystemSupport;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,7 +58,7 @@ class UnchangedEditTest {
     void unchangedEditOnAHeldFileIsAcceptedAndWritesNothing() throws IOException {
         Files.createDirectories(oasRoot.resolve("demo"));
         Files.writeString(rulesFile(), "{ broken");
-        Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
+        FileSystemSupport.blockBackups(oasRoot);
         registry.register("demo");
         Files.setLastModifiedTime(rulesFile(), LONG_AGO);
         assertEquals(EditOutcome.accepted("48"), registry.edit("demo", "sleepDistance", "48", Side.RULES));

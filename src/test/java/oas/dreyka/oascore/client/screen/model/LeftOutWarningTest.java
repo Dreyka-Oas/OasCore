@@ -6,6 +6,7 @@ import java.util.List;
 import oas.dreyka.oascore.config.storage.LogLines;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
+import oas.dreyka.oascore.config.sync.payload.TestSchemas;
 import org.junit.jupiter.api.Test;
 
 class LeftOutWarningTest {
@@ -59,8 +60,7 @@ class LeftOutWarningTest {
     }
 
     private static ModSchema withEmptyChoice(String key, boolean display) {
-        OptionSchema option = new OptionSchema(key, "general", "General", display, OptionSchema.Kind.CHOICE, "Sound", "",
-            "harp", "harp", "", "", 0, List.of(), List.of());
+        OptionSchema option = TestSchemas.emptyChoice(key, display);
         return new ModSchema("demo", "Demo", List.of(option));
     }
 }

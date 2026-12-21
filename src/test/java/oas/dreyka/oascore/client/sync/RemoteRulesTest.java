@@ -6,15 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Clock;
 import java.util.Map;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import java.util.List;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.fixture.ListSettings;
-import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -35,15 +32,14 @@ class RemoteRulesTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @BeforeEach
     void registerDemo() {
-        registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE);
-        demo = new DemoSettings(registry.define("demo"));
-        registry.register("demo");
+        DemoClient client = DemoClient.start(folder);
+        registry = client.registry();
+        demo = client.demo();
         lists = new ListSettings(registry.define("lists"));
         registry.register("lists");
         rules = new RemoteRules(registry, Runnable::run);

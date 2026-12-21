@@ -6,17 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.fixture.MachineSettings;
 import oas.dreyka.oascore.config.ModTexts;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.config.sync.payload.TestSchemas.option;
 
 class SchemaBuilderTest {
     private static final ModTexts FRENCH = new ModTexts() {
@@ -37,8 +37,7 @@ class SchemaBuilderTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @Test
@@ -92,10 +91,6 @@ class SchemaBuilderTest {
         assertEquals(List.of("showParticles"), schema.options().stream().map(OptionSchema::key).toList());
         assertTrue(schema.options().get(0).display());
         assertEquals(OptionSchema.Kind.BOOL, schema.options().get(0).kind());
-    }
-
-    private static OptionSchema option(ModSchema schema, String key) {
-        return schema.options().stream().filter(option -> option.key().equals(key)).findFirst().orElseThrow();
     }
 
     @Test

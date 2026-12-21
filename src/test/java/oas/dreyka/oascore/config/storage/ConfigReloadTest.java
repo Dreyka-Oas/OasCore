@@ -8,8 +8,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -20,6 +18,8 @@ import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.EditOutcome;
+import oas.dreyka.oascore.config.fixture.FileSystemSupport;
+import oas.dreyka.oascore.config.fixture.TestClock;
 import oas.dreyka.oascore.config.fixture.TestTexts;
 import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.watch.BrokenFile;
@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ConfigReloadTest {
-    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-09-28T10:00:00Z"), ZoneOffset.UTC);
+    private static final Clock CLOCK = TestClock.FIXED;
     private static final String WRONG_TYPE = "{\"general\": {\"sleepDistance\": \"far\"}}";
 
     @TempDir
@@ -95,7 +95,7 @@ class ConfigReloadTest {
     @Test
     void aBrokenFileThatCannotBeBackedUpIsKeptAndTheEditIsNotSaved() throws Exception {
         registry.register("demo");
-        Files.writeString(oasRoot.resolve("demo/backup"), "not a folder");
+        FileSystemSupport.blockBackups(oasRoot);
         handEdit("{ broken by hand");
         assertEquals(EditOutcome.refused("64", Refusal.of(Refusal.Reason.NOT_SAVED)),
             registry.edit("demo", "sleepDistance", "64", Side.RULES));

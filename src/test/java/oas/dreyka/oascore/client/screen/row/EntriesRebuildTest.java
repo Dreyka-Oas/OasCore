@@ -4,30 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.client.screen.EnglishScreen;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.row.control.EntriesRow;
-import oas.dreyka.oascore.client.screen.widget.popup.entries.EntriesPopup;
 import oas.dreyka.oascore.client.sync.SettingEditor;
-import oas.dreyka.oascore.client.view.ViewButton;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
-import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class EntriesRebuildTest {
-    private static final int CROSS_INSET = 7;
-    private static final int SCREEN_HEIGHT = 480;
-    private static final OptionSchema WORDS = new OptionSchema("bannedWords", "limits", "Limits", false,
-        OptionSchema.Kind.LIST, "Banned words", "", "[\"creeper\"]", "[\"creeper\",\"skeleton\",\"zombie\"]", "", "", 16, List.of(), List.of(),
-        Optional.of(ListFlavour.TEXT), Optional.empty(), 8, Optional.empty());
 
     private final List<String> sent = new ArrayList<>();
     private final List<Consumer<EditOutcome>> waiting = new ArrayList<>();
@@ -35,7 +24,7 @@ class EntriesRebuildTest {
         sent.add(text);
         waiting.add(done);
     };
-    private final ScreenModel model = ScreenModel.local(List.of(new ModSchema("demo", "Demo", List.of(WORDS))), List.of(),
+    private final ScreenModel model = ScreenModel.local(List.of(new ModSchema("demo", "Demo", List.of(EntriesClicks.WORDS))), List.of(),
         slowServer, slowServer);
     private final TestHost host = new TestHost(model);
 
@@ -74,10 +63,6 @@ class EntriesRebuildTest {
     }
 
     private void remove(EntriesRow row, int line) {
-        ((ViewButton) row.widgets().get(0)).press();
-        EntriesPopup panel = (EntriesPopup) host.popup.orElseThrow();
-        panel.fit(SCREEN_HEIGHT);
-        ScreenRectangle cross = panel.line(line);
-        panel.mouseClicked(cross.right() - CROSS_INSET, cross.top() + cross.height() / 2.0);
+        EntriesClicks.clickCross(EntriesClicks.open(host, row), line);
     }
 }

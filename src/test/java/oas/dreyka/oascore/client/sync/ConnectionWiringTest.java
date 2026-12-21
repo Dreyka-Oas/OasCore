@@ -5,23 +5,21 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.fixture.DemoSettings;
 import oas.dreyka.oascore.config.EditOutcome;
-import oas.dreyka.oascore.config.fixture.TestTexts;
+import oas.dreyka.oascore.config.fixture.GameBoot;
 import oas.dreyka.oascore.config.storage.LogLines;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
+import oas.dreyka.oascore.config.sync.payload.TestSchemas;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,15 +42,14 @@ class ConnectionWiringTest {
 
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameBoot.start();
     }
 
     @BeforeEach
     void connect() {
-        registry = new ConfigRegistry(folder, true, Clock.systemUTC(), TestTexts.NONE);
-        demo = new DemoSettings(registry.define("demo"));
-        registry.register("demo");
+        DemoClient client = DemoClient.start(folder);
+        registry = client.registry();
+        demo = client.demo();
         rules = new RemoteRules(registry, Runnable::run);
         ClientSync.connect(editor, rules, SERVER);
         rules.apply(SERVER, new RuleValuesPayload("demo", Map.of("sleepDistance", "100")));
@@ -93,8 +90,7 @@ class ConnectionWiringTest {
 
     @Test
     void aRuleTheScreenCannotDrawIsReportedAgainOnTheNextConnection() {
-        OptionSchema rule = new OptionSchema("wiredSound", "general", "General", false, OptionSchema.Kind.CHOICE,
-            "Sound", "", "harp", "harp", "", "", 0, List.of(), List.of());
+        OptionSchema rule = TestSchemas.emptyChoice("wiredSound", false);
         RulesSchemaPayload schema = new RulesSchemaPayload(true, List.of(new ModSchema("demo", "Demo", List.of(rule))));
 
         try (LogLines log = new LogLines()) {

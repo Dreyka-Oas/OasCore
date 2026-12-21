@@ -6,23 +6,21 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import oas.dreyka.oascore.gametest.world.OpenWorld;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.popup.entries.EntriesPopup;
-import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
+import oas.dreyka.oascore.gametest.world.DemoRules;
 import oas.dreyka.oascore.gametest.world.WorldReady;
+import org.joml.Vector2i;
 
 public final class PendingEditClientGameTest implements FabricClientGameTest {
     private static final String KEY = "bannedWords";
-    private static final int CROSS_INSET = 7;
     private static final int SETTLE_TICKS = 20;
 
     @Override
@@ -32,11 +30,10 @@ public final class PendingEditClientGameTest implements FabricClientGameTest {
             TestSingleplayerContext world = open.get();
             WorldReady.await(world);
             TestScreens.useLanguage(context, "fr_fr");
-            useWords(world, "[\"creeper\",\"skeleton\",\"zombie\"]");
+            DemoRules.edit(world, KEY, "[\"creeper\",\"skeleton\",\"zombie\"]");
             ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
             OptionRow row = ScreenSteps.readyRow(context, screen, KEY);
-            TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(row.widgets().getFirst())));
-            ScreenSteps.await(context, "the " + KEY + " panel open", client -> screen.overlay().showsPopup());
+            ScreenSteps.openPopup(context, screen, row, "the " + KEY + " panel open");
             context.runOnClient(client -> {
                 removeLine(screen, 1);
                 screen.resize(screen.width, screen.height);
@@ -48,7 +45,7 @@ public final class PendingEditClientGameTest implements FabricClientGameTest {
             String summary = context.computeOnClient(client -> ScreenSteps.list(screen).row(DemoOptions.MOD_ID, KEY)
                 .map(shown -> shown.widgets().getFirst().getMessage().getString()).orElse(""));
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-            useWords(world, DemoOptions.BANNED_WORDS.format(DemoOptions.BANNED_WORDS.defaultValue()));
+            DemoRules.edit(world, KEY, DemoOptions.BANNED_WORDS.format(DemoOptions.BANNED_WORDS.defaultValue()));
             context.setScreen(() -> null);
             ScreenSteps.check(kept.equals(List.of("zombie")) && summary.equals("zombie"), "both removals kept across a "
                 + "rebuild, the server holding [zombie] (" + kept + ") and the rebuilt row reading zombie (" + summary + ")");
@@ -57,11 +54,8 @@ public final class PendingEditClientGameTest implements FabricClientGameTest {
 
     private static void removeLine(ConfigScreen screen, int line) {
         ScreenRectangle cross = ((EntriesPopup) screen.overlay().popup().orElseThrow()).line(line);
-        screen.mouseClicked(new MouseButtonEvent(cross.right() - CROSS_INSET, cross.top() + cross.height() / 2.0,
+        Vector2i point = TestScreens.crossOf(cross);
+        screen.mouseClicked(new MouseButtonEvent(point.x(), point.y(),
             new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
-    }
-
-    private static void useWords(TestSingleplayerContext world, String json) {
-        world.getServer().runOnServer(server -> ConfigRegistry.global().edit(DemoOptions.MOD_ID, KEY, json, Side.RULES));
     }
 }

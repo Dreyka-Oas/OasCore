@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.channels.WritableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -89,7 +87,7 @@ class ConfigFileWriterTest {
     void aChannelThatWritesAFewBytesAtATimeStillWritesTheWholeFile() throws IOException {
         Path file = folder.resolve("demo.json");
         String content = "{\"nameTag\": \"" + "z".repeat(200) + "\"}\n";
-        ConfigFileWriter.write(file, content, FewBytes::new);
+        ConfigFileWriter.write(file, content, SlowChannel::fewBytes);
         assertEquals(content, Files.readString(file));
     }
 
@@ -130,23 +128,5 @@ class ConfigFileWriterTest {
             ConfigFileWriter.write(file, content);
             return null;
         };
-    }
-
-    private record FewBytes(WritableByteChannel channel) implements WritableByteChannel {
-        @Override
-        public int write(ByteBuffer source) throws IOException {
-            int written = channel.write(source.slice(source.position(), Math.min(3, source.remaining())));
-            source.position(source.position() + written);
-            return written;
-        }
-
-        @Override
-        public boolean isOpen() {
-            return channel.isOpen();
-        }
-
-        @Override
-        public void close() {
-        }
     }
 }

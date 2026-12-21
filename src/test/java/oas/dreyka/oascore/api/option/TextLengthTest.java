@@ -7,10 +7,9 @@ import java.util.Optional;
 import oas.dreyka.oascore.api.option.Refusal.Reason;
 import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
+import static oas.dreyka.oascore.config.fixture.TestLetters.OUTSIDE_THE_BASIC_PLANE;
 
 class TextLengthTest {
-    private static final String OUTSIDE_THE_BASIC_PLANE = Character.toString(0x1F600);
-
     @Test
     void aCharacterOutsideTheBasicPlaneCountsOnce() {
         TextOption option = new TextOption("nameTag", "", 4, new Slot<>(""));

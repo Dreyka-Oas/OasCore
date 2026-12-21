@@ -7,14 +7,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import oas.dreyka.oascore.client.game.GameScreens;
 import oas.dreyka.oascore.gametest.world.OpenWorld;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
-import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.demo.DemoOptions.SendMode;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
+import oas.dreyka.oascore.gametest.world.DemoRules;
 import oas.dreyka.oascore.gametest.world.WorldReady;
 import org.joml.Vector2i;
 
@@ -29,10 +28,10 @@ public final class PopupKeysClientGameTest implements FabricClientGameTest {
             TestSingleplayerContext world = open.get();
             WorldReady.await(world);
             TestScreens.useLanguage(context, "fr_fr");
-            useSendMode(world, SendMode.GROUPED);
+            DemoRules.edit(world, "sendMode", DemoOptions.SEND_MODE.format(SendMode.GROUPED));
             boolean keyboardKept = keyboardChoiceOutlivesAStillPointer(context);
             boolean tabKept = tabStaysInTheListField(context);
-            useSendMode(world, SendMode.GROUPED);
+            DemoRules.edit(world, "sendMode", DemoOptions.SEND_MODE.format(SendMode.GROUPED));
             context.setScreen(() -> null);
             ScreenSteps.check(keyboardKept && tabKept, "the arrow choice picked under a still pointer (" + keyboardKept
                 + ") and Tab kept inside the list panel with Escape closing the panel only (" + tabKept + ")");
@@ -62,8 +61,7 @@ public final class PopupKeysClientGameTest implements FabricClientGameTest {
     private static boolean tabStaysInTheListField(ClientGameTestContext context) {
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         OptionRow mobs = ScreenSteps.readyRow(context, screen, "calmMobs");
-        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(mobs.widgets().getFirst())));
-        ScreenSteps.await(context, "the calmMobs panel open", client -> screen.overlay().showsPopup());
+        ScreenSteps.openPopup(context, screen, mobs, "the calmMobs panel open");
         context.getInput().pressKey(InputConstants.KEY_TAB);
         context.waitTicks(5);
         context.takeScreenshot("oascore-list-tab-kept");
@@ -71,10 +69,5 @@ public final class PopupKeysClientGameTest implements FabricClientGameTest {
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         context.waitTick();
         return openAfterTab && context.computeOnClient(client -> !screen.overlay().showsPopup() && GameScreens.current() == screen);
-    }
-
-    private static void useSendMode(TestSingleplayerContext world, SendMode mode) {
-        world.getServer().runOnServer(server -> ConfigRegistry.global().edit(DemoOptions.MOD_ID, "sendMode",
-            DemoOptions.SEND_MODE.format(mode), Side.RULES));
     }
 }

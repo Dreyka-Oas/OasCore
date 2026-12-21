@@ -23,6 +23,12 @@ public final class ScreenSteps {
     private ScreenSteps() {
     }
 
+    /** Clicks the first button of the row, then waits for its popup, named by what. */
+    public static void openPopup(ClientGameTestContext context, ConfigScreen screen, OptionRow row, String what) {
+        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(row.widgets().getFirst())));
+        await(context, what, client -> screen.overlay().showsPopup());
+    }
+
     public static void await(ClientGameTestContext context, String what, Predicate<Minecraft> done) {
         try {
             context.waitFor(done);
