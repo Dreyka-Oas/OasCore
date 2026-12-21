@@ -20,7 +20,6 @@ import oas.dreyka.oascore.client.view.Typed;
 final class EntriesField {
     private static final Component ADD = Component.translatable("oascore.screen.list.add");
     private static final Component HINT = ADD.copy().withStyle(style -> style.withColor(ScreenTexts.GREY & 0xFFFFFF));
-    private static final Component NOT_SENT = Component.translatable("oascore.screen.not_sent");
 
     private final EntriesLayout layout;
     private final EntriesTail tail;
@@ -76,7 +75,7 @@ final class EntriesField {
         if (accepted && sentText.filter(box.getValue()::equals).isPresent()) {
             box.setValue("");
         } else if (!accepted) {
-            refuse(reason, reason.map(ScreenTexts::entryReason).orElse(NOT_SENT));
+            refuse(reason, ScreenTexts.entryMessage(reason));
         }
         sentText = Optional.empty();
     }

@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.api.option.list.IdEntries;
+import oas.dreyka.oascore.config.InputForms;
 import oas.dreyka.oascore.config.Slot;
 
 /**
@@ -127,9 +128,7 @@ public final class FlagsOption<E extends Enum<E>> extends Option<Map<String, Set
 
     @Override
     public Optional<Refusal> check(Map<String, Set<E>> value) {
-        return format(value).length() > LONGEST_MAP_TEXT
-            ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(LONGEST_MAP_TEXT)))
-            : Optional.empty();
+        return InputForms.tooLong(format(value).length(), LONGEST_MAP_TEXT);
     }
 
     @Override

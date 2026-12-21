@@ -13,6 +13,7 @@ import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.api.option.list.ListEntries;
+import oas.dreyka.oascore.config.InputForms;
 
 public final class ListValues<E> {
     private final ListEntries<E> entries;
@@ -72,8 +73,7 @@ public final class ListValues<E> {
                 return Optional.of(Refusal.of(Refusal.Reason.DUPLICATE, entries.text(entry)));
             }
         }
-        boolean tooLong = toJson(value).toString().length() > longestSendable;
-        return tooLong ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(longestSendable))) : Optional.empty();
+        return InputForms.tooLong(toJson(value).toString().length(), longestSendable);
     }
 
     public List<E> clamp(List<E> value) {

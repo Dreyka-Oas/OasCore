@@ -34,11 +34,6 @@ public final class TickQueue implements Executor {
     }
 
     private static void run(Runnable task) {
-        try {
-            task.run();
-        } catch (Throwable e) {
-            ListenerFailure.rethrowIfFatal(e);
-            LOGGER.error("OasCore caught a failing client tick task {}", task, e);
-        }
+        ListenerFailure.guarded(task, e -> LOGGER.error("OasCore caught a failing client tick task {}", task, e));
     }
 }

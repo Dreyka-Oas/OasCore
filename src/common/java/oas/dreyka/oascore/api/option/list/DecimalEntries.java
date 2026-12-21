@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import java.math.BigDecimal;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
@@ -18,8 +17,7 @@ public record DecimalEntries(double min, double max) implements ListEntries<Doub
 
     @Override
     public Parsed<Double> parse(String text) {
-        OptionalDouble number = InputForms.plainDecimal(text);
-        return number.isPresent() ? Parsed.accepted(number.getAsDouble()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_NUMBER));
+        return InputForms.parseDecimal(text);
     }
 
     private static Parsed<Double> finite(double number) {
@@ -29,25 +27,21 @@ public record DecimalEntries(double min, double max) implements ListEntries<Doub
     @Override
     public Optional<Refusal> check(Double entry) {
         boolean outside = entry < min || entry > max;
-        return outside ? Optional.of(Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, plain(min), plain(max))) : Optional.empty();
+        return outside ? Optional.of(Refusal.of(Refusal.Reason.OUT_OF_BOUNDS, InputForms.plain(min), InputForms.plain(max))) : Optional.empty();
     }
 
     @Override
     public JsonElement toJson(Double entry) {
-        return new JsonPrimitive(new BigDecimal(plain(entry)));
+        return new JsonPrimitive(new BigDecimal(InputForms.plain(entry)));
     }
 
     @Override
     public String text(Double entry) {
-        return plain(entry);
+        return InputForms.plain(entry);
     }
 
     @Override
     public Option.Range range() {
-        return new Option.Range(plain(min), plain(max));
-    }
-
-    private static String plain(double number) {
-        return BigDecimal.valueOf(number).stripTrailingZeros().toPlainString();
+        return new Option.Range(InputForms.plain(min), InputForms.plain(max));
     }
 }

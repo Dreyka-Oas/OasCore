@@ -39,6 +39,11 @@ public final class ScreenModel {
         display.forEach(mod -> this.display.put(mod.modId(), DrawableOptions.drawn(mod)));
     }
 
+    /** A new connection reports again the options the screen cannot draw. */
+    public static void forgetLeftOutOptions() {
+        DrawableOptions.forgetReported();
+    }
+
     public static ScreenModel local(List<ModSchema> rules, List<ModSchema> display, SettingEditor rulesEditor,
                                     SettingEditor displayEditor) {
         return new ScreenModel(State.LOCAL, rules, display, rulesEditor, displayEditor);

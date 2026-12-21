@@ -34,8 +34,7 @@ public record IdEntries(int maxLength) implements ListEntries<String> {
         if (!ID.matcher(entry).matches()) {
             return Optional.of(Refusal.of(Refusal.Reason.BAD_ID));
         }
-        boolean tooLong = InputForms.length(entry) > maxLength;
-        return tooLong ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(maxLength))) : Optional.empty();
+        return InputForms.tooLong(InputForms.length(entry), maxLength);
     }
 
     @Override

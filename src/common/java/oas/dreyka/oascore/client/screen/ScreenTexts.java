@@ -20,6 +20,7 @@ public final class ScreenTexts {
     public static final int GREY_RGB = GREY & 0xFFFFFF;
     public static final int TEXT_HALF_HEIGHT = 4;
     private static final String REFUSAL_LINE = "oascore.refusal.line";
+    private static final Component NOT_SENT = Component.translatable("oascore.screen.not_sent");
 
     private ScreenTexts() {
     }
@@ -103,9 +104,14 @@ public final class ScreenTexts {
             refusal.arguments().toArray());
     }
 
+    /** Why an entry was refused, or that it never reached the server. */
+    public static Component entryMessage(Optional<Refusal> reason) {
+        return reason.map(ScreenTexts::entryReason).orElse(NOT_SENT);
+    }
+
     public static Component notSent(String modName, Component optionName) {
         return Component.translatable(REFUSAL_LINE, modName, optionName,
-            Component.translatable("oascore.screen.not_sent"));
+            NOT_SENT);
     }
 
     public static Component listSummary(List<String> entries) {

@@ -57,12 +57,8 @@ public final class RemoteEditor implements SettingEditor {
     }
 
     private static void answer(Consumer<EditOutcome> callback, EditOutcome outcome, String option) {
-        try {
-            callback.accept(outcome);
-        } catch (Throwable e) {
-            ListenerFailure.rethrowIfFatal(e);
-            LOGGER.error("OasCore caught a failing edit callback of option {}", option, e);
-        }
+        ListenerFailure.guarded(() -> callback.accept(outcome),
+            e -> LOGGER.error("OasCore caught a failing edit callback of option {}", option, e));
     }
 
     public void connect(Object connection) {

@@ -12,7 +12,6 @@ import oas.dreyka.oascore.boot.report.InstallProblem;
 import oas.dreyka.oascore.boot.report.InstallReport;
 import oas.dreyka.oascore.boot.text.BootKeys;
 import oas.dreyka.oascore.boot.text.BootText;
-import oas.dreyka.oascore.boot.text.ProblemText;
 import oas.dreyka.oascore.client.game.GameScreens;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,11 +50,8 @@ public final class InstallProblemGate {
         List<String> lines = new ArrayList<>();
         lines.add(text.template(BootKeys.TITLE));
         for (InstallProblem problem : report.problems()) {
-            lines.add(text.format(BootKeys.ROW, problem.targetName(), text.template(BootKeys.kind(problem.kind()))));
-            ProblemText.versions(problem).ifPresent(versions -> lines.add(versions.format(text)));
-            lines.add(text.format(BootKeys.NEEDED_BY, ProblemText.requesters(problem)));
-            problem.violations().forEach(violation ->
-                lines.add(text.format(BootKeys.VIOLATION, violation.requesterName(), violation.constraint())));
+            lines.addAll(LaunchReportLog.facts(problem, text));
+            lines.addAll(LaunchReportLog.violations(problem, text));
         }
         return lines;
     }

@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.client.game.GameScreens;
 import oas.dreyka.oascore.client.platform.ClientNetwork;
+import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.OasPacket;
@@ -46,7 +47,7 @@ public final class ClientSync {
     }
 
     static void connect(RemoteEditor editor, RemoteRules rules, Object connection) {
-        ReportedOnce.forget();
+        ScreenModel.forgetLeftOutOptions();
         editor.connect(connection);
         rules.connect(connection);
     }

@@ -48,8 +48,7 @@ public final class TextOption extends Option<String> {
 
     @Override
     public Optional<Refusal> check(String value) {
-        boolean tooLong = InputForms.length(value) > maxLength;
-        return tooLong ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(maxLength))) : Optional.empty();
+        return InputForms.tooLong(InputForms.length(value), maxLength);
     }
 
     @Override

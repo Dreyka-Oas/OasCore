@@ -52,12 +52,7 @@ public final class Slot<T> {
 
     public void notifyListeners() {
         for (Runnable listener : listeners) {
-            try {
-                listener.run();
-            } catch (Throwable e) {
-                ListenerFailure.rethrowIfFatal(e);
-                LOGGER.error("OasCore caught a failing listener of {} option {}", modId, key, e);
-            }
+            ListenerFailure.guarded(listener, e -> LOGGER.error("OasCore caught a failing listener of {} option {}", modId, key, e));
         }
     }
 }

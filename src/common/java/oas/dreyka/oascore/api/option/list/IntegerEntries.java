@@ -2,7 +2,6 @@ package oas.dreyka.oascore.api.option.list;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import java.math.BigInteger;
 import java.util.Optional;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.Option.Parsed;
@@ -17,11 +16,7 @@ public record IntegerEntries(int min, int max) implements ListEntries<Integer> {
 
     @Override
     public Parsed<Integer> parse(String text) {
-        Optional<BigInteger> number = InputForms.wholeNumber(text);
-        if (number.isEmpty()) {
-            return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
-        }
-        return number.get().bitLength() >= Integer.SIZE ? Parsed.refused(outOfBounds()) : Parsed.accepted(number.get().intValue());
+        return InputForms.parseInt(text, this::outOfBounds);
     }
 
     private Refusal outOfBounds() {

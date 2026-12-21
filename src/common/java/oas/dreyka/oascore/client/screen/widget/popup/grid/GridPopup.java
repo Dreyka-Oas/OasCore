@@ -27,7 +27,6 @@ import oas.dreyka.oascore.config.Numbers;
 /** A list of items or entities picked like in the creative inventory: a click adds, a second click takes off. */
 public final class GridPopup implements ListPopup {
     private static final Component SEARCH = Component.translatable("oascore.screen.grid.search");
-    private static final Component NOT_SENT = Component.translatable("oascore.screen.not_sent");
     private static final int NONE = -1;
 
     private final String modId;
@@ -105,7 +104,7 @@ public final class GridPopup implements ListPopup {
     @Override
     public void answered(boolean accepted, Optional<Refusal> reason) {
         refusal = accepted ? Optional.empty() : reason;
-        message = accepted ? CommonComponents.EMPTY : reason.map(ScreenTexts::entryReason).orElse(NOT_SENT);
+        message = accepted ? CommonComponents.EMPTY : ScreenTexts.entryMessage(reason);
     }
 
     @Override

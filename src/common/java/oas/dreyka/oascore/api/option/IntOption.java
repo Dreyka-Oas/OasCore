@@ -53,14 +53,7 @@ public final class IntOption extends Option<Integer> {
 
     @Override
     public Parsed<Integer> parse(String text) {
-        Optional<BigInteger> number = InputForms.wholeNumber(text);
-        if (number.isEmpty()) {
-            return Parsed.refused(Refusal.of(Refusal.Reason.NOT_WHOLE_NUMBER));
-        }
-        if (number.get().bitLength() >= Integer.SIZE) {
-            return Parsed.refused(outOfBounds());
-        }
-        return Parsed.accepted(number.get().intValue());
+        return InputForms.parseInt(text, this::outOfBounds);
     }
 
     @Override

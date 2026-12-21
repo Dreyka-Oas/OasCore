@@ -20,8 +20,7 @@ public record TextEntries(int maxLength) implements ListEntries<String> {
 
     @Override
     public Optional<Refusal> check(String entry) {
-        boolean tooLong = InputForms.length(entry) > maxLength;
-        return tooLong ? Optional.of(Refusal.of(Refusal.Reason.TOO_LONG, String.valueOf(maxLength))) : Optional.empty();
+        return InputForms.tooLong(InputForms.length(entry), maxLength);
     }
 
     @Override

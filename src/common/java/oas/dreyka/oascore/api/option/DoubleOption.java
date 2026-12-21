@@ -2,9 +2,7 @@ package oas.dreyka.oascore.api.option;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import java.math.BigDecimal;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import oas.dreyka.oascore.config.InputForms;
 import oas.dreyka.oascore.config.Numbers;
 import oas.dreyka.oascore.config.Slot;
@@ -51,13 +49,12 @@ public final class DoubleOption extends Option<Double> {
 
     @Override
     public Parsed<Double> parse(String text) {
-        OptionalDouble number = InputForms.plainDecimal(text);
-        return number.isPresent() ? Parsed.accepted(number.getAsDouble()) : Parsed.refused(Refusal.of(Refusal.Reason.NOT_A_NUMBER));
+        return InputForms.parseDecimal(text);
     }
 
     @Override
     public String format(Double value) {
-        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+        return InputForms.plain(value);
     }
 
     @Override

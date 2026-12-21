@@ -30,35 +30,21 @@ public final class ConfigEvents {
     }
 
     void rulesChanged(ModSettings settings) {
-        for (Consumer<ModSettings> listener : rulesChanged) {
-            try {
-                listener.accept(settings);
-            } catch (Throwable e) {
-                ListenerFailure.rethrowIfFatal(e);
-                LOGGER.error("OasCore caught a failing rules changed listener of {}", settings.modId(), e);
-            }
-        }
+        tell(rulesChanged, listener -> listener.accept(settings), "rules changed", settings.modId());
     }
 
     void brokenFile(BrokenFile file) {
-        for (Consumer<BrokenFile> listener : brokenFiles) {
-            try {
-                listener.accept(file);
-            } catch (Throwable e) {
-                ListenerFailure.rethrowIfFatal(e);
-                LOGGER.error("OasCore caught a failing broken file listener of {}", file.modId(), e);
-            }
-        }
+        tell(brokenFiles, listener -> listener.accept(file), "broken file", file.modId());
     }
 
     void problemsFound(String modId, LoadReport report) {
-        for (BiConsumer<String, LoadReport> listener : problemsFound) {
-            try {
-                listener.accept(modId, report);
-            } catch (Throwable e) {
-                ListenerFailure.rethrowIfFatal(e);
-                LOGGER.error("OasCore caught a failing problems found listener of {}", modId, e);
-            }
+        tell(problemsFound, listener -> listener.accept(modId, report), "problems found", modId);
+    }
+
+    private static <L> void tell(List<L> listeners, Consumer<L> call, String event, String modId) {
+        for (L listener : listeners) {
+            ListenerFailure.guarded(() -> call.accept(listener),
+                e -> LOGGER.error("OasCore caught a failing {} listener of {}", event, modId, e));
         }
     }
 }
