@@ -10,7 +10,8 @@ import net.minecraft.network.chat.Component;
 
 /**
  * A widget that holds other widgets and keeps which one has the keyboard. It is one stop of the Tab key when
- * {@code single}, else each widget inside is one.
+ * {@code single}, else each widget inside is one. Its own methods must not borrow the names of the game's container
+ * interface: on an obfuscated version the build renames them only in the class that implements it, the subclass.
  */
 public abstract class FocusList extends AbstractWidget {
     private final boolean single;
@@ -26,7 +27,7 @@ public abstract class FocusList extends AbstractWidget {
 
     protected abstract Component narration();
 
-    public abstract List<? extends GuiEventListener> children();
+    protected abstract List<? extends GuiEventListener> widgets();
 
     protected final boolean single() {
         return single;
@@ -46,7 +47,7 @@ public abstract class FocusList extends AbstractWidget {
             return;
         }
         Optional.<GuiEventListener>ofNullable(focused)
-            .or(() -> children().stream().filter(child -> child instanceof AbstractWidget widget && widget.isHovered())
+            .or(() -> widgets().stream().filter(child -> child instanceof AbstractWidget widget && widget.isHovered())
                 .map(GuiEventListener.class::cast).findFirst())
             .filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
             .ifPresent(widget -> widget.updateNarration(output.nest()));
@@ -62,15 +63,15 @@ public abstract class FocusList extends AbstractWidget {
         if (single) {
             super.setFocused(focused);
         } else if (!focused) {
-            setFocused(null);
+            hold(null);
         }
     }
 
-    public GuiEventListener getFocused() {
+    protected final GuiEventListener held() {
         return focused;
     }
 
-    public void setFocused(GuiEventListener widget) {
+    protected final void hold(GuiEventListener widget) {
         if (widget == focused) {
             return;
         }
@@ -86,11 +87,11 @@ public abstract class FocusList extends AbstractWidget {
         }
     }
 
-    public boolean isDragging() {
+    protected final boolean dragged() {
         return dragging;
     }
 
-    public void setDragging(boolean dragging) {
+    protected final void drag(boolean dragging) {
         this.dragging = dragging;
     }
 }

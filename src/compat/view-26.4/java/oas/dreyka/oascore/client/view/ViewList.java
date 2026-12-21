@@ -1,9 +1,11 @@
 package oas.dreyka.oascore.client.view;
 
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -42,6 +44,31 @@ public abstract class ViewList extends FocusList implements ContainerEventHandle
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         drawList(new Canvas(graphics), graphics.mouseX(), graphics.mouseY());
+    }
+
+    @Override
+    public GuiEventListener getFocused() {
+        return held();
+    }
+
+    @Override
+    public void setFocused(GuiEventListener widget) {
+        hold(widget);
+    }
+
+    @Override
+    public boolean isDragging() {
+        return dragged();
+    }
+
+    @Override
+    public void setDragging(boolean dragging) {
+        drag(dragging);
+    }
+
+    @Override
+    protected final List<? extends GuiEventListener> widgets() {
+        return children();
     }
 
     @Override
