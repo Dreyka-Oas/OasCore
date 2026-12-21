@@ -39,7 +39,8 @@ public final class GridPopup implements ListPopup {
         this.choice = new GridChoice(source);
         this.layout = new GridLayout(screenWidth);
         this.painter = new GridPainter(layout, font);
-        this.input = new GridInput(layout, this::toggle);
+        this.input = new GridInput(layout,
+            id -> choice.toggle(id).ifPresent(refused -> answered(false, Optional.of(refused))));
         this.search = new GridSearch(layout, font, input::forget);
     }
 
@@ -143,9 +144,5 @@ public final class GridPopup implements ListPopup {
         if (pointed != GridInput.NONE) {
             painter.tooltip(canvas, search.shown().get(pointed), mouseX, mouseY);
         }
-    }
-
-    private void toggle(String id) {
-        choice.toggle(id).ifPresent(refused -> answered(false, Optional.of(refused)));
     }
 }
