@@ -59,8 +59,9 @@ shutil.copy(JAR, D / "mods")
 if L == "fabric":
     launcher.fill_mods(D, [str(JAR)], V, L)
 (D / "eula.txt").write_text("eula=true\n")
+# Chunks are not forced to the disk one by one: 1.20.1 keeps 441 of them at spawn, over a minute to stop on a busy disk.
 (D / "server.properties").write_text(f"online-mode=false\nwhite-list=false\nserver-port={PORT}\nlevel-type=minecraft\\:flat\nview-distance=5\n"
-    "simulation-distance=5\nspawn-protection=0\ndifficulty=peaceful\ngamemode=creative\nmax-tick-time=-1\nenforce-secure-profile=false\n")
+    "simulation-distance=5\nspawn-protection=0\ndifficulty=peaceful\ngamemode=creative\nmax-tick-time=-1\nenforce-secure-profile=false\nsync-chunk-writes=false\n")
 oas = D / "config/oas"
 own = oas / "oascore_demo"
 own.mkdir(parents=True, exist_ok=True)

@@ -12,7 +12,9 @@ import launcher
 V = sys.argv[1]
 PORT = sys.argv[sys.argv.index("--port") + 1] if "--port" in sys.argv else "25571"
 FIX = ROOT / "build/fixtures"
-OASCORE = next((ROOT / "build/jars").glob(f"oascore-fabric-{V}-*.jar"))
+# The number of this version: jars of older ones may still lie in the same folder.
+NUMBER = re.search(r"mod_version=(.*)", (ROOT / "gradle.properties").read_text())[1]
+OASCORE = ROOT / f"build/jars/oascore-fabric-{V}-{NUMBER}.jar"
 D = Path(os.environ.get("OASCORE_SERVERS", "/tmp/oascore-servers")) / f"{V}-fabric"
 t = tuple(map(int, V.split(".")))
 JAVA = "/usr/lib/jvm/java-%s-openjdk/bin/java" % (25 if t >= (26,) else 21 if t >= (1, 20, 5) else 17)
@@ -56,7 +58,7 @@ SCENARIOS = {
     "nested, newest kept": ([nested, newer], True, [STOPPED, r"oascore 9\.0\.0", r"GeckoLib: not installed\. Minimum version: 5\.0\.0\. Needed by: OasCore Test Nested.*OasCore Test Newer"], ["test Nested started", "test Newer started"]),
 }
 (D / "eula.txt").write_text("eula=true\n")
-(D / "server.properties").write_text(f"online-mode=false\nserver-port={PORT}\nlevel-type=minecraft\\:flat\nview-distance=3\nmax-tick-time=-1\n")
+(D / "server.properties").write_text(f"online-mode=false\nserver-port={PORT}\nlevel-type=minecraft\\:flat\nview-distance=3\nmax-tick-time=-1\nsync-chunk-writes=false\n")
 res = {}
 for name, (mods, api, expected, unwanted) in SCENARIOS.items():
     shutil.rmtree(D / "config", ignore_errors=True)
