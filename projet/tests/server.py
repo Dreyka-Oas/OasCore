@@ -38,7 +38,8 @@ def install():
     if not list(D.glob("libraries/**/unix_args.txt")) and not list(D.glob("forge-*shim.jar")):
         name = f"forge-{V}-*" if L == "forge" else "neoforge-" + (V if t >= (26, 1, 1) else V + ".0" if t >= (26,) else V[2:]) + ".*"
         jar = sorted((Path.home() / ".local/share/mcweb/installers").glob(name + "-installer.jar"))[-1]
-        done = subprocess.run(CAP + [JAVA, "-XX:ActiveProcessorCount=1", "-Xmx1G", "-jar", str(jar), "--installServer"], cwd=D, env=env, capture_output=True, text=True)
+        # Two, or Java starts one thread per task and the NeoForge installer runs out of them.
+        done = subprocess.run(CAP + [JAVA, "-XX:ActiveProcessorCount=2", "-Xmx1G", "-jar", str(jar), "--installServer"], cwd=D, env=env, capture_output=True, text=True)
         if done.returncode:
             sys.exit(f"{V} {L} INSTALL FAIL {done.stdout[-400:]}")
     args = list(D.glob("libraries/**/unix_args.txt"))

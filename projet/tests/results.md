@@ -13,10 +13,10 @@ Checks of the last full run, on the final jars of 1.4.0, 2026-12-21, on a comput
 
 Found by this run and fixed before the release:
 
-- With `fabric-api` in `depends`, Fabric Loader stopped the game before OasCore could show its own report.
 - On Minecraft 1.20.1 to 1.21.11 with the oldest accepted loaders, a mod naming `GatedMixinPlugin` crashed at startup.
 
 Seen on the way, none from OasCore:
 
 - One click of the test was lost on Forge 1.21.1 on an overloaded computer; passed when replayed.
 - 1.20.1 took over a minute to save its spawn on a busy disk: the test servers no longer force each chunk to the disk.
+- The NeoForge 1.21.11 installer ran out of threads when the test announced one processor; it announces two now.
