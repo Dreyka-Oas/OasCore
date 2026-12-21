@@ -20,6 +20,8 @@ import oas.dreyka.oascore.config.io.LoadReport;
 final class JsonFile {
     private static final int MAX_BYTES = 1 << 20;
     private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
+    private static final byte MARK_HIGH = (byte) 0xFF;
+    private static final byte MARK_LOW = (byte) 0xFE;
     private static final Pattern PLACE = Pattern.compile("line (\\d+) column (\\d+)");
 
     private JsonFile() {
@@ -64,9 +66,7 @@ final class JsonFile {
         if (bytes.length < 2) {
             return false;
         }
-        int first = bytes[0] & 0xFF;
-        int second = bytes[1] & 0xFF;
-        return first == 0xFF && second == 0xFE || first == 0xFE && second == 0xFF;
+        return bytes[0] == MARK_HIGH && bytes[1] == MARK_LOW || bytes[0] == MARK_LOW && bytes[1] == MARK_HIGH;
     }
 
     private static String explain(JsonParseException failure) {

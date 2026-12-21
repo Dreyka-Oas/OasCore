@@ -47,9 +47,8 @@ public record LoadReport(Path file, List<Problem> problems) {
 
         public String describe() {
             return switch (kind) {
-                case UNKNOWN_KEY -> detail.isEmpty()
-                    ? "unknown option " + key + LEFT_OUT
-                    : "unknown option " + key + LEFT_OUT + ", closest option: " + detail;
+                case UNKNOWN_KEY -> "unknown option " + key + LEFT_OUT
+                    + (detail.isEmpty() ? "" : ", closest option: " + detail);
                 case AMBIGUOUS_KEY -> key + " could be " + detail + LEFT_OUT;
                 case REPAIRED_KEY -> key + " read as " + detail;
                 case WRONG_TYPE -> key + " should be " + detail + ", left as it was";
