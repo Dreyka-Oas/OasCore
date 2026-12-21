@@ -1,11 +1,13 @@
 package oas.dreyka.oascore.client;
 
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.components.AbstractWidget;
 import oas.dreyka.oascore.client.entry.OasCommand;
 import oas.dreyka.oascore.client.entry.PauseMenuButton;
 import oas.dreyka.oascore.client.platform.ClientNetwork;
@@ -25,8 +27,9 @@ public final class OasCoreClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientSync.tick());
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) ->
             dispatcher.register(OasCommand.tree(registry, FabricClientCommandSource::sendError)));
-        ScreenEvents.AFTER_INIT.register((client, screen, width, height) ->
-            PauseMenuButton.forScreen(screen, ScreenWidgets.of(screen), registry)
-                .ifPresent(ScreenWidgets.of(screen)::add));
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            List<AbstractWidget> widgets = ScreenWidgets.of(screen);
+            PauseMenuButton.forScreen(screen, widgets, registry).ifPresent(widgets::add);
+        });
     }
 }

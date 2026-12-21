@@ -13,15 +13,12 @@ class TickQueueTest {
     void aNoticeHandedOverByTheNetworkIsDeliveredOnceByTheNextDrain() throws InterruptedException {
         TickQueue queue = new TickQueue();
         List<Thread> heardOn = new CopyOnWriteArrayList<>();
-        List<Runnable> minecraftTasks = new CopyOnWriteArrayList<>();
 
         Thread network = new Thread(() -> {
-            minecraftTasks.add(() -> heardOn.add(Thread.currentThread()));
             queue.execute(() -> heardOn.add(Thread.currentThread()));
         });
         network.start();
         network.join();
-        minecraftTasks.clear();
         assertTrue(heardOn.isEmpty());
 
         queue.drain();

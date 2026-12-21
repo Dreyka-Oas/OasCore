@@ -86,7 +86,7 @@ final class KeyboardChecks {
     private static ConfigScreen openChoices(ClientGameTestContext context) {
         ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);
         OptionRow row = ScreenSteps.readyRow(context, screen, "sendMode");
-        ScreenSteps.focus(context, screen, row, row.widgets().getFirst());
+        ScreenSteps.focus(context, screen, row.widgets().getFirst());
         context.getInput().pressKey(InputConstants.KEY_RETURN);
         return screen;
     }

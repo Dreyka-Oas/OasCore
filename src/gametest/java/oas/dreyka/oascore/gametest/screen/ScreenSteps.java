@@ -67,8 +67,7 @@ public final class ScreenSteps {
                 && control.getBottom() <= row.y() + row.height() && control.getX() > 0);
     }
 
-    public static void focus(ClientGameTestContext context, ConfigScreen screen, OptionRow row,
-                             GuiEventListener control) {
+    public static void focus(ClientGameTestContext context, ConfigScreen screen, GuiEventListener control) {
         context.runOnClient(client -> ComponentPath.path(screen,
             ComponentPath.path(list(screen), ComponentPath.leaf(control))).applyFocus(true));
     }
@@ -76,7 +75,7 @@ public final class ScreenSteps {
     public static CommitBox openBox(ClientGameTestContext context, ConfigScreen screen, OptionRow row) {
         CommitBox box = row.valueBox().orElseThrow();
         GuiEventListener control = context.computeOnClient(client -> row.widgets().getFirst());
-        focus(context, screen, row, control);
+        focus(context, screen, control);
         if (control instanceof NumberSlider) {
             context.getInput().pressKey(InputConstants.KEY_RETURN);
             await(context, row.key() + " to swap its slider for the box", client -> row.widgets().getFirst() == box);

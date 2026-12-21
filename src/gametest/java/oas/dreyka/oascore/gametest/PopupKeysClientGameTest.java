@@ -46,7 +46,7 @@ public final class PopupKeysClientGameTest implements FabricClientGameTest {
             ScreenRectangle button = row.widgets().getFirst().getRectangle();
             return new Vector2i(button.left() + button.width() / 2, button.bottom() + FIRST_ROW_OFFSET);
         }));
-        ScreenSteps.focus(context, screen, row, row.widgets().getFirst());
+        ScreenSteps.focus(context, screen, row.widgets().getFirst());
         context.getInput().pressKey(InputConstants.KEY_RETURN);
         ScreenSteps.await(context, "the sendMode choices open", client -> screen.overlay().showsPopup());
         context.getInput().pressKey(InputConstants.KEY_DOWN);
