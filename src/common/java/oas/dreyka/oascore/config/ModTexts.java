@@ -11,6 +11,18 @@ import oas.dreyka.oascore.platform.Platform;
 public interface ModTexts {
     String ENGLISH = "en_us";
 
+    static String optionKey(String modId, String key) {
+        return modId + ".config." + key;
+    }
+
+    static String categoryKey(String modId, String category) {
+        return modId + ".category." + category;
+    }
+
+    static String tooltipKey(String nameKey) {
+        return nameKey + ".tooltip";
+    }
+
     String name(String modId);
 
     Map<String, String> lang(String modId, String languageCode);

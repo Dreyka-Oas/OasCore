@@ -17,6 +17,7 @@ final class BackupTrim {
     static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final int KEPT = 5;
+    private static final String NOT_TRIMMED = "OasCore could not remove the old backups of {} in {}";
     private static final Comparator<Written> NEWEST_FIRST = Comparator.comparing(Written::name)
         .thenComparing(Written::path)
         .reversed();
@@ -31,7 +32,7 @@ final class BackupTrim {
             files.filter(file -> !file.equals(made))
                 .forEach(file -> BackupName.of(file, own).ifPresent(name -> others.add(new Written(file, name))));
         } catch (IOException | UncheckedIOException e) {
-            LOGGER.warn("OasCore could not remove the old backups of {} in {}", stem, backupDirectory, e);
+            LOGGER.warn(NOT_TRIMMED, stem, backupDirectory, e);
             return;
         }
         others.sort(NEWEST_FIRST);
@@ -44,7 +45,7 @@ final class BackupTrim {
             }
         }
         if (!failures.isEmpty()) {
-            LOGGER.warn("OasCore could not remove the old backups of {} in {}", stem, backupDirectory, failures.get(0));
+            LOGGER.warn(NOT_TRIMMED, stem, backupDirectory, failures.get(0));
         }
     }
 

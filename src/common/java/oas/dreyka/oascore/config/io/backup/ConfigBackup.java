@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import oas.dreyka.oascore.config.io.ConfigPaths;
 
 public final class ConfigBackup {
     private ConfigBackup() {
@@ -70,6 +71,6 @@ public final class ConfigBackup {
 
     private static String stem(Path file) {
         String name = file.getFileName().toString();
-        return name.endsWith(".json") ? name.substring(0, name.length() - ".json".length()) : name;
+        return name.endsWith(ConfigPaths.JSON) ? name.substring(0, name.length() - ConfigPaths.JSON.length()) : name;
     }
 }

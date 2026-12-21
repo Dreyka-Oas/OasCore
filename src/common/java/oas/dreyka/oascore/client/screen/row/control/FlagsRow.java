@@ -32,7 +32,7 @@ public final class FlagsRow extends OptionRow {
         super(host, modId, option);
         for (int index = 0; index < option.choices().size(); index++) {
             int flag = index;
-            buttons.add(new TextButton(BUTTON_WIDTH, 20, CommonComponents.EMPTY, () -> turn(option.choices().get(flag)),
+            buttons.add(new TextButton(BUTTON_WIDTH, CONTROL_HEIGHT, CommonComponents.EMPTY, () -> turn(option.choices().get(flag)),
                 () -> CommonComponents.optionNameValue(ScreenTexts.optionName(modId, option), state(flag))));
         }
         showValue(option.currentText());

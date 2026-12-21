@@ -10,6 +10,7 @@ import oas.dreyka.oascore.client.screen.OptionList;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenContent;
 import oas.dreyka.oascore.client.screen.ScreenLayout;
+import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
@@ -101,7 +102,7 @@ public final class ScreenOverlay implements RowHost {
     }
 
     public void extract(Canvas canvas, int pointerX, int mouseX, int mouseY) {
-        status.extract(canvas, getFont(), screen.height - ScreenLayout.BOTTOM + 4, pointerX, mouseY);
+        status.extract(canvas, getFont(), screen.height - ScreenLayout.BOTTOM + ScreenTexts.TEXT_HALF_HEIGHT, pointerX, mouseY);
         popups.extract(canvas, getFont(), mouseX, mouseY);
     }
 

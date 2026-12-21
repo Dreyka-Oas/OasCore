@@ -13,6 +13,7 @@ import oas.dreyka.oascore.client.view.Canvas;
 final class GridPainter {
     private static final int FRAME_INSET = 4;
     private static final int ICON_INSET = 2;
+    private static final int CELL_BORDER = 1;
     private static final int LETTERS_DROP = 6;
     private static final int TEXT_DROP = 2;
     private static final int WHITE = 0xFFFFFFFF;
@@ -59,12 +60,12 @@ final class GridPainter {
     }
 
     private void cell(Canvas canvas, Font font, GridEntry entry, boolean chosen, boolean pointed, int index) {
-        int left = layout.cellX(index) + 1;
-        int top = layout.cellY(index) + 1;
-        int right = left + GridLayout.CELL - 2;
-        int bottom = top + GridLayout.CELL - 2;
+        int left = layout.cellX(index) + CELL_BORDER;
+        int top = layout.cellY(index) + CELL_BORDER;
+        int right = left + GridLayout.CELL - 2 * CELL_BORDER;
+        int bottom = top + GridLayout.CELL - 2 * CELL_BORDER;
         if (chosen) {
-            canvas.fill(left - 1, top - 1, right + 1, bottom + 1, CHOSEN_EDGE);
+            canvas.fill(left - CELL_BORDER, top - CELL_BORDER, right + CELL_BORDER, bottom + CELL_BORDER, CHOSEN_EDGE);
         }
         canvas.fill(left, top, right, bottom, pointed ? POINTED_FILL : chosen ? CHOSEN_FILL : CELL_FILL);
         if (entry.icon().isEmpty()) {
@@ -85,7 +86,7 @@ final class GridPainter {
         List<FormattedCharSequence> lines = new ArrayList<>();
         lines.add(entry.name().getVisualOrderText());
         Component second = entry.known() ? Component.literal(entry.id()) : UNKNOWN;
-        lines.add(second.copy().withStyle(style -> style.withColor(ScreenTexts.GREY & 0xFFFFFF)).getVisualOrderText());
+        lines.add(second.copy().withStyle(style -> style.withColor(ScreenTexts.GREY_RGB)).getVisualOrderText());
         canvas.tooltip(font, lines, mouseX, mouseY);
     }
 }

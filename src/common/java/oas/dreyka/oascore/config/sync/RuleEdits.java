@@ -2,6 +2,7 @@ package oas.dreyka.oascore.config.sync;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import oas.dreyka.oascore.api.Side;
@@ -24,7 +25,7 @@ public final class RuleEdits {
     private static final int UNKNOWN_ECHO = 64;
     private static final String NOT_SAVED = ", not saved, the settings file could not be written";
     private static final ReportedOnce REPORTED_LEFT_OUT = new ReportedOnce();
-    private static final EditRate RATE = new EditRate(() -> System.nanoTime() / 1_000_000);
+    private static final EditRate RATE = new EditRate(() -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime()));
 
     private RuleEdits() {
     }

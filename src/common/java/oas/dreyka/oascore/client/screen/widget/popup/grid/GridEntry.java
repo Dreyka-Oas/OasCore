@@ -19,8 +19,10 @@ record GridEntry(String id, Component name, ItemStack icon, boolean known, Strin
         return new GridEntry(id, Component.literal(id), ItemStack.EMPTY, false, id.toLowerCase(Locale.ROOT));
     }
 
+    private static final int SHOWN_LETTERS = 2;
+
     String letters() {
         String path = id.substring(id.indexOf(':') + 1);
-        return known ? path.substring(0, Math.min(2, path.length())) : "?";
+        return known ? path.substring(0, Math.min(SHOWN_LETTERS, path.length())) : "?";
     }
 }

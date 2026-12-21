@@ -19,6 +19,7 @@ import oas.dreyka.oascore.game.Names;
 /** What the screens draw with. Each group of versions has its own class of this name, over the drawing calls of the game. */
 public final class Canvas {
     private static final Map<String, ResourceLocation> IDS = new HashMap<>();
+    private static final int ON_TOP_LAYER = 200;
 
     private final GuiGraphics graphics;
 
@@ -90,7 +91,7 @@ public final class Canvas {
     /** Draws over what is already there, texts included. */
     public void onTop(Runnable drawing) {
         graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 200);
+        graphics.pose().translate(0, 0, ON_TOP_LAYER);
         drawing.run();
         graphics.pose().popPose();
     }

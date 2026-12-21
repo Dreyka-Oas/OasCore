@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 
 public final class ConfigSave {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
+    private static final String NOT_BACKED_UP = "OasCore could not back up {}";
 
     private final Clock clock;
     private final OwnWrites ownWrites;
@@ -94,7 +95,7 @@ public final class ConfigSave {
                 LOGGER.warn("OasCore copied {} to {} before saving over it", file.getFileName(), copy));
             return true;
         } catch (IOException e) {
-            LOGGER.error("OasCore could not back up {}", file, e);
+            LOGGER.error(NOT_BACKED_UP, file, e);
             return false;
         }
     }
@@ -111,7 +112,7 @@ public final class ConfigSave {
             }
             broken.remove(file);
         } catch (IOException e) {
-            LOGGER.error("OasCore could not back up {}", file, e);
+            LOGGER.error(NOT_BACKED_UP, file, e);
             hold(file);
         }
     }

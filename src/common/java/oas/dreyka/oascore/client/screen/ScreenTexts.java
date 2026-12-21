@@ -11,11 +11,15 @@ import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.model.FlagTexts;
 import oas.dreyka.oascore.client.screen.model.ListEdit;
+import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 
 public final class ScreenTexts {
     public static final int GREY = 0xFFA0A0A0;
     public static final int HIGHLIGHT_FILL = 0x1AFFFFFF;
+    public static final int GREY_RGB = GREY & 0xFFFFFF;
+    public static final int TEXT_HALF_HEIGHT = 4;
+    private static final String REFUSAL_LINE = "oascore.refusal.line";
 
     private ScreenTexts() {
     }
@@ -25,15 +29,15 @@ public final class ScreenTexts {
     }
 
     public static Component tooltip(String modId, OptionSchema option) {
-        return Component.translatableWithFallback(nameKey(modId, option) + ".tooltip", option.tooltip());
+        return Component.translatableWithFallback(ModTexts.tooltipKey(nameKey(modId, option)), option.tooltip());
     }
 
     private static String nameKey(String modId, OptionSchema option) {
-        return option.line().map(FlagLine::nameKey).orElseGet(() -> modId + ".config." + option.key());
+        return option.line().map(FlagLine::nameKey).orElseGet(() -> ModTexts.optionKey(modId, option.key()));
     }
 
     public static Component categoryTitle(String modId, OptionSchema option) {
-        return Component.translatableWithFallback(modId + ".category." + option.category(), option.categoryTitle());
+        return Component.translatableWithFallback(ModTexts.categoryKey(modId, option.category()), option.categoryTitle());
     }
 
     public static Component value(String modId, OptionSchema option, String text) {
@@ -54,11 +58,11 @@ public final class ScreenTexts {
     }
 
     public static Component choiceTooltip(String modId, OptionSchema option, int index) {
-        return Component.translatableWithFallback(choiceKey(modId, option, index) + ".tooltip", "");
+        return Component.translatableWithFallback(ModTexts.tooltipKey(choiceKey(modId, option, index)), "");
     }
 
     private static String choiceKey(String modId, OptionSchema option, int index) {
-        return modId + ".config." + option.optionKey() + "." + option.choices().get(index);
+        return ModTexts.optionKey(modId, option.optionKey()) + "." + option.choices().get(index);
     }
 
     private static Component flags(String modId, OptionSchema option, String text) {
@@ -87,7 +91,7 @@ public final class ScreenTexts {
     }
 
     public static Component refusal(String modName, Component optionName, Refusal refusal) {
-        return Component.translatable("oascore.refusal.line", modName, optionName, reason(refusal));
+        return Component.translatable(REFUSAL_LINE, modName, optionName, reason(refusal));
     }
 
     public static Component reason(Refusal refusal) {
@@ -100,13 +104,13 @@ public final class ScreenTexts {
     }
 
     public static Component notSent(String modName, Component optionName) {
-        return Component.translatable("oascore.refusal.line", modName, optionName,
+        return Component.translatable(REFUSAL_LINE, modName, optionName,
             Component.translatable("oascore.screen.not_sent"));
     }
 
     public static Component listSummary(List<String> entries) {
         return entries.isEmpty()
-            ? Component.translatable("oascore.screen.list.empty").withStyle(style -> style.withColor(GREY & 0xFFFFFF))
+            ? Component.translatable("oascore.screen.list.empty").withStyle(style -> style.withColor(GREY_RGB))
             : Component.literal(ListEdit.summary(entries, Integer.MAX_VALUE, String::length));
     }
 }

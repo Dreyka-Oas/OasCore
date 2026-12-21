@@ -28,6 +28,8 @@ public final class OptionList extends ScrollList<ListRow> {
     public static final int ROW_HEIGHT = 24;
     public static final int STACKED_ROW_HEIGHT = 36;
     private static final int MAX_ROW_WIDTH = 440;
+    private static final int LIST_SIDES = 16;
+    private static final int READING_PART = 3;
 
     private final RowHost host;
 
@@ -60,7 +62,7 @@ public final class OptionList extends ScrollList<ListRow> {
     }
 
     private static int rowWidth(int listWidth) {
-        return Math.min(listWidth - 16, MAX_ROW_WIDTH);
+        return Math.min(listWidth - LIST_SIDES, MAX_ROW_WIDTH);
     }
 
     public void flush() {
@@ -111,7 +113,7 @@ public final class OptionList extends ScrollList<ListRow> {
             int top = headingTops.get(index);
             boolean counts = atEnd
                 ? top >= listTop && top < listTop + listHeight
-                : top <= listTop + listHeight / 3;
+                : top <= listTop + listHeight / READING_PART;
             if (counts) {
                 chosen = index;
             }

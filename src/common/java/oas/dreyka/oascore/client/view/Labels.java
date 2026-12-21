@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.client.view;
 
+import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
@@ -8,6 +9,7 @@ import net.minecraft.network.chat.Component;
 final class Labels {
     private static final double SHORTEST_SLIDE_SECONDS = 3;
     private static final double SECONDS_PER_PIXEL = 0.5;
+    private static final double NANOS_PER_SECOND = TimeUnit.SECONDS.toNanos(1);
 
     private Labels() {
     }
@@ -20,7 +22,7 @@ final class Labels {
             canvas.centered(font, text, (left + right) / 2, y, color);
             return;
         }
-        double seconds = System.nanoTime() / 1e9;
+        double seconds = System.nanoTime() / NANOS_PER_SECOND;
         double period = Math.max(tooWide * SECONDS_PER_PIXEL, SHORTEST_SLIDE_SECONDS);
         double shown = Math.sin(Math.PI / 2 * Math.cos(2 * Math.PI * seconds / period)) / 2 + 0.5;
         canvas.clip(left, top, right, top + height);

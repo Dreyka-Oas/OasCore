@@ -5,12 +5,14 @@ import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 
 final class ModItem extends ColumnItem {
     private static final int NAME_COLOR = 0xFFFFFFFF;
     private static final int LEAST_TEXT_WIDTH = 24;
+    private static final int ICON_GAP = 4;
 
     private final String modId;
     private final String name;
@@ -48,7 +50,7 @@ final class ModItem extends ColumnItem {
     }
 
     private ShortText fit() {
-        int textWidth = contentWidth() - ModIcons.SIZE - 4;
+        int textWidth = contentWidth() - ModIcons.SIZE - ICON_GAP;
         return textWidth < LEAST_TEXT_WIDTH
             ? ShortText.hidden(name + count)
             : ShortText.of(measure, name, count, textWidth);
@@ -58,7 +60,7 @@ final class ModItem extends ColumnItem {
     protected void draw(Canvas canvas, int mouseX, int mouseY, boolean hovered) {
         Font font = Minecraft.getInstance().font;
         ModIcons.draw(canvas, modId, left(), middle() - ModIcons.SIZE / 2);
-        canvas.text(font, label.shown(), left() + ModIcons.SIZE + 4, middle() - 4, NAME_COLOR);
+        canvas.text(font, label.shown(), left() + ModIcons.SIZE + ICON_GAP, middle() - ScreenTexts.TEXT_HALF_HEIGHT, NAME_COLOR);
         if (hovered) {
             label.tooltip(canvas, font, mouseX, mouseY);
         }

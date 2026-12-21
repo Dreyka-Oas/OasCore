@@ -22,6 +22,14 @@ public final class Canvas {
     private static final String SCROLLER = "minecraft:widget/scroller";
     private static final String SCROLLER_TRACK = "minecraft:widget/scroller_background";
     private static final Map<String, ResourceLocation> IDS = new HashMap<>();
+    private static final int BUTTON_TEXTURE_WIDTH = 200;
+    private static final int BUTTON_TEXTURE_HEIGHT = 20;
+    private static final int BUTTON_BORDER = 4;
+    private static final int FIRST_BUTTON_V = 46;
+    private static final int TRACK_COLOR = 0xFF000000;
+    private static final int HANDLE_SHADOW = 0xFF808080;
+    private static final int HANDLE_COLOR = 0xFFC0C0C0;
+    private static final int ON_TOP_LAYER = 200;
 
     private final GuiGraphics graphics;
 
@@ -56,16 +64,17 @@ public final class Canvas {
     public void button(int x, int y, int width, int height, boolean active, boolean lit) {
         int row = !active ? 0 : lit ? 2 : 1;
         RenderSystem.enableBlend();
-        graphics.blitNineSliced(WIDGETS, x, y, width, height, 20, 4, 200, 20, 0, 46 + row * 20);
+        graphics.blitNineSliced(WIDGETS, x, y, width, height, BUTTON_TEXTURE_HEIGHT, BUTTON_BORDER, BUTTON_TEXTURE_WIDTH,
+            BUTTON_TEXTURE_HEIGHT, 0, FIRST_BUTTON_V + row * BUTTON_TEXTURE_HEIGHT);
     }
 
     /** This version has no sprites: the ones of the game are drawn by hand, or come from pictures of this mod. */
     public void sprite(String name, int x, int y, int width, int height) {
         if (name.equals(SCROLLER_TRACK)) {
-            graphics.fill(x, y, x + width, y + height, 0xFF000000);
+            graphics.fill(x, y, x + width, y + height, TRACK_COLOR);
         } else if (name.equals(SCROLLER)) {
-            graphics.fill(x, y, x + width, y + height, 0xFF808080);
-            graphics.fill(x, y, x + width - 1, y + height - 1, 0xFFC0C0C0);
+            graphics.fill(x, y, x + width, y + height, HANDLE_SHADOW);
+            graphics.fill(x, y, x + width - 1, y + height - 1, HANDLE_COLOR);
         } else {
             RenderSystem.enableBlend();
             graphics.blit(picture(name), x, y, width, height, 0, 0, 1, 1, 1, 1);
@@ -107,7 +116,7 @@ public final class Canvas {
     /** Draws over what is already there, texts included. */
     public void onTop(Runnable drawing) {
         graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 200);
+        graphics.pose().translate(0, 0, ON_TOP_LAYER);
         drawing.run();
         graphics.pose().popPose();
     }

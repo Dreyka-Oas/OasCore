@@ -1,10 +1,12 @@
 package oas.dreyka.oascore.client.screen.widget;
 
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.ViewSlider;
 
@@ -23,12 +25,12 @@ public final class NumberSlider extends ViewSlider {
     private long releasedAt = -1;
 
     public NumberSlider(Component name, SliderScale scale, int width, Consumer<String> commit, Runnable exactEntry) {
-        this(name, scale, width, commit, exactEntry, () -> System.nanoTime() / 1_000_000);
+        this(name, scale, width, commit, exactEntry, () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime()));
     }
 
     NumberSlider(Component name, SliderScale scale, int width, Consumer<String> commit, Runnable exactEntry,
                  LongSupplier clock) {
-        super(width, 20);
+        super(width, ScreenLayout.WIDGET_HEIGHT);
         this.name = name;
         this.scale = scale;
         this.commit = commit;

@@ -4,13 +4,15 @@ import java.nio.file.Path;
 import oas.dreyka.oascore.api.Side;
 
 public record ConfigPaths(String modId, Path directory) {
+    public static final String JSON = ".json";
+
     public static ConfigPaths of(Path oasRoot, String modId) {
         return new ConfigPaths(modId, oasRoot.resolve(modId));
     }
 
     public static String fileName(String modId, Side side) {
         return switch (side) {
-            case RULES -> modId + ".json";
+            case RULES -> modId + JSON;
             case DISPLAY -> modId + "-client.json";
             case LOCAL -> modId + "-local.json";
         };
@@ -29,6 +31,6 @@ public record ConfigPaths(String modId, Path directory) {
     }
 
     public Path legacy() {
-        return directory.resolveSibling(modId + ".json");
+        return directory.resolveSibling(modId + JSON);
     }
 }

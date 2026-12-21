@@ -12,6 +12,7 @@ import oas.dreyka.oascore.boot.report.InstallProblem;
 import oas.dreyka.oascore.boot.text.BootKeys;
 import oas.dreyka.oascore.boot.text.BootText;
 import oas.dreyka.oascore.boot.text.ProblemText;
+import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.Links;
 import oas.dreyka.oascore.client.view.ScrollRow;
@@ -21,6 +22,8 @@ public final class ProblemRow extends ScrollRow {
     public static final int MIN_HEIGHT = 30;
     public static final int BUTTON_WIDTH = 90;
     private static final int LINE_HEIGHT = 11;
+    private static final int TOP_GAP = 2;
+    private static final int VERTICAL_ROOM = 8;
 
     private final Font font;
     private final List<Line> lines = new ArrayList<>();
@@ -36,24 +39,24 @@ public final class ProblemRow extends ScrollRow {
         add(InstallProblemScreen.translated(text, BootKeys.NEEDED_BY, ProblemText.requesters(problem)), textWidth, InstallProblemScreen.GRAY);
         problem.violations().forEach(violation -> add(InstallProblemScreen.translated(text, BootKeys.VIOLATION,
             violation.requesterName(), violation.constraint()), textWidth, InstallProblemScreen.GRAY));
-        download = new TextButton(BUTTON_WIDTH, 20, InstallProblemScreen.translated(text, BootKeys.DOWNLOAD),
+        download = new TextButton(BUTTON_WIDTH, ScreenLayout.WIDGET_HEIGHT, InstallProblemScreen.translated(text, BootKeys.DOWNLOAD),
             () -> Links.ask(owner, problem.link()),
             () -> InstallProblemScreen.translated(text, BootKeys.DOWNLOAD_NARRATION, problem.targetName()));
     }
 
     @Override
     public int height() {
-        return Math.max(MIN_HEIGHT, lines.size() * LINE_HEIGHT + 8);
+        return Math.max(MIN_HEIGHT, lines.size() * LINE_HEIGHT + VERTICAL_ROOM);
     }
 
     @Override
     protected void placed() {
-        download.setPosition(right() - BUTTON_WIDTH, top() + 2);
+        download.setPosition(right() - BUTTON_WIDTH, top() + TOP_GAP);
     }
 
     @Override
     protected void draw(Canvas canvas, int mouseX, int mouseY, boolean hovered) {
-        int y = top() + 2;
+        int y = top() + TOP_GAP;
         for (Line line : lines) {
             canvas.text(font, line.text(), left(), y, line.color());
             y += LINE_HEIGHT;

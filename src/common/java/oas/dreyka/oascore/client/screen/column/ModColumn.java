@@ -21,6 +21,7 @@ import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 public final class ModColumn extends ScrollList<ColumnItem> {
     public static final int WIDTH = 130;
     public static final int COMPACT_WIDTH = 36;
+    private static final int ROW_SIDES = 12;
     private static final int SELECTED_FILL = ScreenTexts.HIGHLIGHT_FILL;
     private static final int OUTLINE = 0xFFFFFFFF;
     private static final int OUTLINED = 0xFF000000;
@@ -57,7 +58,7 @@ public final class ModColumn extends ScrollList<ColumnItem> {
 
     @Override
     protected int rowWidth() {
-        return getWidth() - 12;
+        return getWidth() - ROW_SIDES;
     }
 
     public void showMods(ScreenModel model, String selectedMod) {

@@ -4,6 +4,8 @@ import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 
 public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) {
+    public static final int WIDGET_HEIGHT = 20;
+    public static final int WIDE_WIDGET = 200;
     public static final int CONTROLS_WIDTH = OptionRow.CONTROL_WIDTH + 24;
     public static final int NAME_GAP = 8;
     public static final int NAME_FLOOR = 100;

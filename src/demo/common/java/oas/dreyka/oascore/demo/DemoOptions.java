@@ -36,11 +36,13 @@ public final class DemoOptions {
         List.of("zombie", "skeleton", "creeper", "spider", "husk"));
     public static final ListOption<String> SOFT_ITEMS = LIMITS.idList("softItems", IdKind.ITEM, List.of("white_wool", "feather"), 4);
 
-    private static final OptionGroup WAYS = OPTIONS.rules("ways");
+    private static final String WAYS_CATEGORY = "ways";
+    private static final String EVERYTHING = "everything";
+    private static final OptionGroup WAYS = OPTIONS.rules(WAYS_CATEGORY);
     public static final FlagsOption<Way> MOB_WAYS = WAYS.flags("mobWays", Way.class,
-        List.of(new FlagLine("everything", "", "oascore_demo.group.everything", "ways")),
+        List.of(new FlagLine(EVERYTHING, "", MOD_ID + ".group." + EVERYTHING, WAYS_CATEGORY)),
         () -> Stream.of("creeper", "skeleton", "zombie")
-            .map(id -> new FlagLine("minecraft:" + id, "everything", "entity.minecraft." + id, "ways"))
+            .map(id -> new FlagLine("minecraft:" + id, EVERYTHING, "entity.minecraft." + id, WAYS_CATEGORY))
             .toList());
 
     private static final OptionGroup DISPLAY = OPTIONS.display("display");
@@ -55,7 +57,7 @@ public final class DemoOptions {
     public static final IntOption WORKER_THREADS = MACHINE.integer("workerThreads", 2, 1, 16);
     public static final ListOption<String> HIDDEN_NAMES = MACHINE.textList("hiddenNames", List.of(), 16);
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("oascore_demo");
+    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private DemoOptions() {
     }

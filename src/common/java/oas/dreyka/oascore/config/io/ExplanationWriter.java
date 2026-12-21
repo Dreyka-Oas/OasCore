@@ -14,9 +14,12 @@ import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.TextOption;
 import oas.dreyka.oascore.config.ModSettings;
+import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.Setting;
 
 public final class ExplanationWriter {
+    private static final String PARAGRAPH_END = "\n\n";
+
     private ExplanationWriter() {
     }
 
@@ -24,13 +27,13 @@ public final class ExplanationWriter {
                                 Map<String, String> oasEnglish) {
         Texts texts = new Texts(settings.modId(), modEnglish, oasEnglish);
         StringBuilder out = new StringBuilder();
-        out.append("# ").append(texts.oas("oascore.explain.title", modName)).append("\n\n");
+        out.append("# ").append(texts.oas("oascore.explain.title", modName)).append(PARAGRAPH_END);
         out.append(texts.oas("oascore.explain.intro", modName)).append("\n");
         for (Side side : sides) {
             String fileName = ConfigPaths.fileName(settings.modId(), side);
             for (String category : settings.categories(side)) {
                 String title = texts.mod("category." + category, category);
-                out.append("\n## ").append(texts.oas("oascore.explain.category", title, fileName)).append("\n\n");
+                out.append("\n## ").append(texts.oas("oascore.explain.category", title, fileName)).append(PARAGRAPH_END);
                 settings.settings(side).stream()
                     .filter(setting -> setting.category().equals(category))
                     .forEach(setting -> out.append(line(setting, texts)).append("\n"));
@@ -46,7 +49,8 @@ public final class ExplanationWriter {
     private static String line(Setting<?> setting, Texts texts) {
         Option<?> option = setting.option();
         String key = option.key();
-        String description = texts.mod("config." + key + ".tooltip", texts.mod("config." + key, key));
+        String nameKey = "config." + key;
+        String description = texts.mod(ModTexts.tooltipKey(nameKey), texts.mod(nameKey, key));
         StringJoiner line = new StringJoiner(" ");
         line.add("- `" + key + "`: " + sentence(description));
         line.add(type(option, texts));

@@ -47,7 +47,7 @@ final class RowFace {
     void draw(OptionRow row, Canvas canvas, int mouseX, int mouseY, boolean hovered) {
         Font font = Minecraft.getInstance().font;
         boolean stacked = ScreenLayout.stacks(row.contentWidth());
-        int nameY = stacked ? row.top() + 1 : row.middle() - 4;
+        int nameY = stacked ? row.top() + 1 : row.middle() - ScreenTexts.TEXT_HALF_HEIGHT;
         if (hovered) {
             canvas.fill(row.x(), row.y(), row.x() + row.width(), row.y() + row.height(), HOVER_FILL);
         }

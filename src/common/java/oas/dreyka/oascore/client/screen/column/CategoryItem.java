@@ -15,6 +15,7 @@ final class CategoryItem extends ColumnItem {
     private static final int ACTIVE_COLOR = 0xFFFFFFFF;
     private static final int INDENT = 10;
     private static final int MARKER_WIDTH = 2;
+    private static final int MARKER_LEFT = 2;
 
     private final String modId;
     private final String category;
@@ -58,11 +59,11 @@ final class CategoryItem extends ColumnItem {
         Font font = Minecraft.getInstance().font;
         boolean shown = inView.test(modId, category);
         if (shown) {
-            canvas.fill(left() + 2, middle() - 4, left() + 2 + MARKER_WIDTH,
-                middle() + 4, ACTIVE_COLOR);
+            canvas.fill(left() + MARKER_LEFT, middle() - ScreenTexts.TEXT_HALF_HEIGHT, left() + MARKER_LEFT + MARKER_WIDTH,
+                middle() + ScreenTexts.TEXT_HALF_HEIGHT, ACTIVE_COLOR);
         }
         int color = shown || hovered ? ACTIVE_COLOR : CATEGORY_COLOR;
-        canvas.text(font, label.shown(), left() + INDENT, middle() - 4, color);
+        canvas.text(font, label.shown(), left() + INDENT, middle() - ScreenTexts.TEXT_HALF_HEIGHT, color);
         if (hovered) {
             label.tooltip(canvas, font, mouseX, mouseY);
         }

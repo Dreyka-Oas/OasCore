@@ -7,6 +7,8 @@ import oas.dreyka.oascore.config.InputForms;
 
 public class CodePointBox extends ViewBox {
     private static final int COLOR_CODE = 167;
+    private static final int DELETE = 0x7F;
+    private static final int MOST_UNITS_PER_LETTER = 2;
 
     private int maxLength;
 
@@ -18,7 +20,7 @@ public class CodePointBox extends ViewBox {
     @Override
     public void setMaxLength(int maxLength) {
         this.maxLength = maxLength;
-        super.setMaxLength(maxLength > Integer.MAX_VALUE / 2 ? Integer.MAX_VALUE : maxLength * 2);
+        super.setMaxLength(maxLength > Integer.MAX_VALUE / MOST_UNITS_PER_LETTER ? Integer.MAX_VALUE : maxLength * MOST_UNITS_PER_LETTER);
         if (InputForms.length(getValue()) > maxLength) {
             super.setValue(cut(getValue(), maxLength));
         }
@@ -39,7 +41,7 @@ public class CodePointBox extends ViewBox {
 
     /** The characters the game lets in a text: no line break, no colour code. */
     private static String typeable(String text) {
-        return text.codePoints().filter(letter -> letter >= ' ' && letter != 127 && letter != COLOR_CODE)
+        return text.codePoints().filter(letter -> letter >= ' ' && letter != DELETE && letter != COLOR_CODE)
             .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
     }
 

@@ -13,6 +13,8 @@ public final class Payloads {
     static final int MAX_ENTRIES = 100_000;
     // A claimed size is not trusted to reserve memory: a packet of a few bytes could ask for a huge list.
     private static final int MOST_RESERVED = 256;
+    private static final int BITS_PER_COUNT_BYTE = 7;
+    private static final String TOO_MANY = " elements exceeded max size of: ";
 
     private Payloads() {
     }
@@ -45,7 +47,7 @@ public final class Payloads {
     /** Bytes a count takes: seven bits of it in each. */
     public static int countSize(int count) {
         int size = 1;
-        for (int rest = count >>> 7; rest != 0; rest >>>= 7) {
+        for (int rest = count >>> BITS_PER_COUNT_BYTE; rest != 0; rest >>>= BITS_PER_COUNT_BYTE) {
             size++;
         }
         return size;
@@ -53,7 +55,7 @@ public final class Payloads {
 
     static void writeCount(FriendlyByteBuf buffer, int count) {
         if (count > MAX_ENTRIES) {
-            throw new EncoderException(count + " elements exceeded max size of: " + MAX_ENTRIES);
+            throw new EncoderException(count + TOO_MANY + MAX_ENTRIES);
         }
         buffer.writeVarInt(count);
     }
@@ -64,7 +66,7 @@ public final class Payloads {
             throw new DecoderException(count + " is not a count of elements");
         }
         if (count > MAX_ENTRIES) {
-            throw new DecoderException(count + " elements exceeded max size of: " + MAX_ENTRIES);
+            throw new DecoderException(count + TOO_MANY + MAX_ENTRIES);
         }
         return count;
     }

@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.screen.widget;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.view.KeyPress;
 
 public final class CommitBox extends CodePointBox {
@@ -16,7 +17,7 @@ public final class CommitBox extends CodePointBox {
     };
 
     public CommitBox(Font font, Component name, int width, int maxLength, Consumer<String> commit) {
-        super(font, width, 20, name, maxLength);
+        super(font, width, ScreenLayout.WIDGET_HEIGHT, name, maxLength);
         this.commit = commit;
         setResponder(text -> markRefused(false));
     }

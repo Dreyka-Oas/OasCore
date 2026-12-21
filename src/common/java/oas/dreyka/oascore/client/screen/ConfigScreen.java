@@ -27,6 +27,7 @@ public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
     private static final Component SEARCH_HINT = Component.translatable("oascore.screen.search");
     private static final int TITLE_Y = 7;
     private static final int SEARCH_Y = 19;
+    private static final int DONE_FROM_BOTTOM = 26;
     private static final int TITLE_COLOR = 0xFFFFFFFF;
     private static final int SEPARATOR_COLOR = 0x33FFFFFF;
 
@@ -55,8 +56,8 @@ public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
             scroll = list.scroll();
             typed = search.getValue();
         }
-        search = addRenderableWidget(new ViewBox(font, 200, 20, SEARCH_HINT));
-        search.setPosition(width / 2 - 100, SEARCH_Y);
+        search = addRenderableWidget(new ViewBox(font, ScreenLayout.WIDE_WIDGET, ScreenLayout.WIDGET_HEIGHT, SEARCH_HINT));
+        search.setPosition((width - ScreenLayout.WIDE_WIDGET) / 2, SEARCH_Y);
         search.setValue(typed);
         search.setResponder(text -> refresh(0));
         ScreenLayout layout = ScreenLayout.of(width);
@@ -66,8 +67,8 @@ public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
         column.place(0, ScreenLayout.TOP, layout.columnWidth(), layout.listHeight(height));
         list = addRenderableWidget(new OptionList(overlay));
         list.place(layout.listX(), ScreenLayout.TOP, layout.listWidth(), layout.listHeight(height));
-        TextButton done = addRenderableWidget(new TextButton(200, 20, CommonComponents.GUI_DONE, this::onClose));
-        done.setPosition(width / 2 - 100, height - 26);
+        TextButton done = addRenderableWidget(new TextButton(ScreenLayout.WIDE_WIDGET, ScreenLayout.WIDGET_HEIGHT, CommonComponents.GUI_DONE, this::onClose));
+        done.setPosition((width - ScreenLayout.WIDE_WIDGET) / 2, height - DONE_FROM_BOTTOM);
         refresh(scroll);
     }
 

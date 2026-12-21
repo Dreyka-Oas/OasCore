@@ -8,6 +8,7 @@ import net.minecraft.util.FormattedCharSequence;
 import oas.dreyka.oascore.boot.report.InstallReport;
 import oas.dreyka.oascore.boot.text.BootKeys;
 import oas.dreyka.oascore.boot.text.BootText;
+import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.TextButton;
 import oas.dreyka.oascore.client.view.ViewScreen;
@@ -15,6 +16,12 @@ import oas.dreyka.oascore.client.view.ViewScreen;
 public final class InstallProblemScreen extends ViewScreen {
     private static final int LIST_TOP = 60;
     private static final int FOOTER = 40;
+    private static final int SIDES = 40;
+    private static final int WIDEST_ROW = 460;
+    private static final int BUTTON_GAP = 8;
+    private static final int QUIT_FROM_BOTTOM = 30;
+    private static final int TITLE_Y = 14;
+    private static final int INTRO_Y = 30;
     static final int WHITE = 0xFFFFFFFF;
     static final int GRAY = 0xFFB8B8B8;
 
@@ -34,21 +41,21 @@ public final class InstallProblemScreen extends ViewScreen {
 
     @Override
     protected void build() {
-        int rowWidth = Math.min(width - 40, 460);
+        int rowWidth = Math.min(width - SIDES, WIDEST_ROW);
         intro = font.split(translated(text, BootKeys.INTRO), rowWidth);
         List<ProblemRow> rows = report.problems().stream()
-            .map(problem -> new ProblemRow(problem, text, font, rowWidth - ProblemRow.BUTTON_WIDTH - 8, this))
+            .map(problem -> new ProblemRow(problem, text, font, rowWidth - ProblemRow.BUTTON_WIDTH - BUTTON_GAP, this))
             .toList();
         ProblemList list = addRenderableWidget(new ProblemList(rowWidth, rows));
         list.place(0, LIST_TOP, width, height - LIST_TOP - FOOTER);
-        TextButton quit = addRenderableWidget(new TextButton(200, 20, translated(text, BootKeys.QUIT), Minecraft.getInstance()::stop));
-        quit.setPosition(width / 2 - 100, height - 30);
+        TextButton quit = addRenderableWidget(new TextButton(ScreenLayout.WIDE_WIDGET, ScreenLayout.WIDGET_HEIGHT, translated(text, BootKeys.QUIT), Minecraft.getInstance()::stop));
+        quit.setPosition((width - ScreenLayout.WIDE_WIDGET) / 2, height - QUIT_FROM_BOTTOM);
     }
 
     @Override
     protected void draw(Canvas canvas, int mouseX, int mouseY) {
-        canvas.text(font, title, (width - font.width(title)) / 2, 14, WHITE);
-        int y = 30;
+        canvas.text(font, title, (width - font.width(title)) / 2, TITLE_Y, WHITE);
+        int y = INTRO_Y;
         for (FormattedCharSequence line : intro) {
             canvas.text(font, line, (width - font.width(line)) / 2, y, GRAY);
             y += font.lineHeight + 1;

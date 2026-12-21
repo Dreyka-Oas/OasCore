@@ -100,7 +100,7 @@ public final class SchemaBuilder {
     private static OptionSchema option(String modId, Setting<?> setting, Map<String, String> lang) {
         Option<?> option = setting.option();
         String key = option.key();
-        String prefix = modId + ".config." + key;
+        String prefix = ModTexts.optionKey(modId, key);
         Optional<ListOption<?>> list = option instanceof ListOption<?> listOption ? Optional.<ListOption<?>>of(listOption) : Optional.empty();
         Optional<Option.Range> range = list.map(ListOption::entryRange)
             .filter(entries -> !entries.min().isEmpty())
@@ -110,9 +110,9 @@ public final class SchemaBuilder {
             .map(name -> lang.getOrDefault(prefix + "." + name, name))
             .toList();
         return new OptionSchema(key, setting.category(),
-            lang.getOrDefault(modId + ".category." + setting.category(), setting.category()),
+            lang.getOrDefault(ModTexts.categoryKey(modId, setting.category()), setting.category()),
             setting.side() != Side.RULES, kind(option), lang.getOrDefault(prefix, key),
-            lang.getOrDefault(prefix + ".tooltip", ""), option.defaultText(), setting.currentText(),
+            lang.getOrDefault(ModTexts.tooltipKey(prefix), ""), option.defaultText(), setting.currentText(),
             range.map(Option.Range::min).orElse(""), range.map(Option.Range::max).orElse(""), maxLength(option), choices,
             choiceNames, list.map(ListOption::flavour), list.flatMap(ListOption::idKind), list.map(ListOption::maxEntries).orElse(0), Optional.empty());
     }
@@ -120,12 +120,12 @@ public final class SchemaBuilder {
     /** Each line goes as an option of its own: it is shown, searched, edited and put back to its default like one. */
     private static Stream<OptionSchema> lines(String modId, Setting<?> setting, FlagsOption<?> flags, Map<String, String> lang) {
         List<String> names = flags.names().stream()
-            .map(name -> lang.getOrDefault(modId + ".config." + flags.key() + "." + name, name))
+            .map(name -> lang.getOrDefault(ModTexts.optionKey(modId, flags.key()) + "." + name, name))
             .toList();
         return flags.lines().stream().map(line -> new OptionSchema(EditKey.of(flags.key(), line.key()), line.category(),
-            lang.getOrDefault(modId + ".category." + line.category(), line.category()), setting.side() != Side.RULES,
+            lang.getOrDefault(ModTexts.categoryKey(modId, line.category()), line.category()), setting.side() != Side.RULES,
             OptionSchema.Kind.FLAGS, lang.getOrDefault(line.nameKey(), line.key()),
-            lang.getOrDefault(line.nameKey() + ".tooltip", ""), FlagsOption.INHERITED, setting.currentText(line.key()),
+            lang.getOrDefault(ModTexts.tooltipKey(line.nameKey()), ""), FlagsOption.INHERITED, setting.currentText(line.key()),
             "", "", 0, flags.names(), names, Optional.empty(), Optional.empty(), 0, Optional.of(line)));
     }
 

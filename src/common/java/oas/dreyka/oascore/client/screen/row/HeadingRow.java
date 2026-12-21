@@ -18,6 +18,10 @@ public final class HeadingRow extends ListRow {
     private static final int CATEGORY_HEIGHT = 44;
     private static final int MOD_HEIGHT = 52;
     private static final int ICON_GAP = 4;
+    private static final int ICON_LIFT = 6;
+    private static final int TITLE_LIFT = 8;
+    private static final int LINE_GAP = 2;
+    private static final int SEPARATOR_LIFT = 3;
 
     private final String modId;
     private final String category;
@@ -91,14 +95,14 @@ public final class HeadingRow extends ListRow {
         Font font = Minecraft.getInstance().font;
         int bottom = y() + height();
         if (modHeading) {
-            int iconY = bottom - ModIcons.SIZE - 6;
+            int iconY = bottom - ModIcons.SIZE - ICON_LIFT;
             ModIcons.draw(canvas, modId, left(), iconY);
-            canvas.text(font, shownTitle.shown(), left() + ModIcons.SIZE + ICON_GAP, iconY + 4, TITLE_COLOR);
+            canvas.text(font, shownTitle.shown(), left() + ModIcons.SIZE + ICON_GAP, iconY + ScreenTexts.TEXT_HALF_HEIGHT, TITLE_COLOR);
         } else {
-            int titleY = bottom - 2 * font.lineHeight - 8;
+            int titleY = bottom - 2 * font.lineHeight - TITLE_LIFT;
             canvas.text(font, shownTitle.shown(), left(), titleY, TITLE_COLOR);
-            canvas.text(font, shownSubtitle.shown(), left(), titleY + font.lineHeight + 2, SUBTITLE_COLOR);
-            ListFrame.separator(canvas, left(), bottom - 3, contentWidth());
+            canvas.text(font, shownSubtitle.shown(), left(), titleY + font.lineHeight + LINE_GAP, SUBTITLE_COLOR);
+            ListFrame.separator(canvas, left(), bottom - SEPARATOR_LIFT, contentWidth());
         }
         if (hovered) {
             shownTitle.tooltip(canvas, font, mouseX, mouseY);

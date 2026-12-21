@@ -14,6 +14,7 @@ public abstract class ScrollList<R extends ScrollRow> extends ViewList {
     private static final int BAR_GAP = 8;
     private static final int BAR_WIDTH = 6;
     private static final int SHORTEST_HANDLE = 32;
+    private static final int HANDLE_ROOM = 8;
 
     private final int step;
     private List<R> rows = List.of();
@@ -122,7 +123,7 @@ public abstract class ScrollList<R extends ScrollRow> extends ViewList {
 
     private int handleHeight() {
         int content = maxScroll() + getHeight();
-        return Math.max(Math.min(SHORTEST_HANDLE, getHeight() - 8), getHeight() * getHeight() / content);
+        return Math.max(Math.min(SHORTEST_HANDLE, getHeight() - HANDLE_ROOM), getHeight() * getHeight() / content);
     }
 
     private R rowAt(double mouseX, double mouseY) {

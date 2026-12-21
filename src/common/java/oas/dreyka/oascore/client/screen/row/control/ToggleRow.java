@@ -13,14 +13,14 @@ import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 /** A yes or no option: a button that says which, a click turns it over. */
 public final class ToggleRow extends OptionRow {
     private static final Component OFF =
-        CommonComponents.OPTION_OFF.copy().withStyle(style -> style.withColor(ScreenTexts.GREY & 0xFFFFFF));
+        CommonComponents.OPTION_OFF.copy().withStyle(style -> style.withColor(ScreenTexts.GREY_RGB));
 
     private final TextButton toggle;
     private boolean on;
 
     public ToggleRow(RowHost host, String modId, OptionSchema option) {
         super(host, modId, option);
-        this.toggle = new TextButton(CONTROL_WIDTH, 20, CommonComponents.EMPTY, this::turn,
+        this.toggle = new TextButton(CONTROL_WIDTH, CONTROL_HEIGHT, CommonComponents.EMPTY, this::turn,
             () -> CommonComponents.optionNameValue(ScreenTexts.optionName(modId, option), CommonComponents.optionStatus(on)));
         showValue(option.currentText());
     }

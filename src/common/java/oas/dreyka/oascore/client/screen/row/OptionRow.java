@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.gui.components.AbstractWidget;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.RowHost;
+import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
@@ -17,7 +18,7 @@ import oas.dreyka.oascore.config.sync.payload.OptionSchema;
 public abstract class OptionRow extends ListRow {
     public static final int CONTROL_WIDTH = 140;
     protected static final int NUMBER_LENGTH = 32;
-    static final int CONTROL_HEIGHT = 20;
+    public static final int CONTROL_HEIGHT = ScreenLayout.WIDGET_HEIGHT;
 
     protected final RowHost host;
     protected final String modId;

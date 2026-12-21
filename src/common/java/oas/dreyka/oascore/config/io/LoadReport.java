@@ -43,12 +43,14 @@ public record LoadReport(Path file, List<Problem> problems) {
     }
 
     public record Problem(Kind kind, String key, String detail) {
+        private static final String LEFT_OUT = ", left out";
+
         public String describe() {
             return switch (kind) {
                 case UNKNOWN_KEY -> detail.isEmpty()
-                    ? "unknown option " + key + ", left out"
-                    : "unknown option " + key + ", left out, closest option: " + detail;
-                case AMBIGUOUS_KEY -> key + " could be " + detail + ", left out";
+                    ? "unknown option " + key + LEFT_OUT
+                    : "unknown option " + key + LEFT_OUT + ", closest option: " + detail;
+                case AMBIGUOUS_KEY -> key + " could be " + detail + LEFT_OUT;
                 case REPAIRED_KEY -> key + " read as " + detail;
                 case WRONG_TYPE -> key + " should be " + detail + ", left as it was";
                 case OUT_OF_BOUNDS -> key + " was out of bounds, set to " + detail;

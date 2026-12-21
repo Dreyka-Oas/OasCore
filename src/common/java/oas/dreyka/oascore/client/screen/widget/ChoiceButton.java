@@ -3,6 +3,7 @@ package oas.dreyka.oascore.client.screen.widget;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.TextButton;
 
@@ -18,7 +19,7 @@ public final class ChoiceButton extends TextButton {
     private static final int TEXT_MARGIN = ARROW_MARGIN + ARROW_WIDTH + 2;
 
     public ChoiceButton(int width, Runnable open, Supplier<Component> narration) {
-        super(width, 20, CommonComponents.EMPTY, open, narration);
+        super(width, ScreenLayout.WIDGET_HEIGHT, CommonComponents.EMPTY, open, narration);
     }
 
     @Override

@@ -15,6 +15,7 @@ import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.watch.BrokenFile;
 
 public final class OpsNotice {
+    private static final String LOAD_PROBLEMS = "oascore.notice.load_problems";
     private static final Map<String, String> ENGLISH = LangFile.read(ModTexts.ENGLISH);
 
     private OpsNotice() {
@@ -27,7 +28,7 @@ public final class OpsNotice {
         for (ModSettings settings : registry.registered()) {
             String modId = settings.modId();
             registry.lastRulesReport(modId).filter(report -> report.faults() > 0).ifPresent(report ->
-                player.sendSystemMessage(message("oascore.notice.load_problems", texts.name(modId),
+                player.sendSystemMessage(message(LOAD_PROBLEMS, texts.name(modId),
                     report.faults(), shownPath(modId, report.file()))));
         }
     }
@@ -41,7 +42,7 @@ public final class OpsNotice {
 
     public static void problemsFound(MinecraftServer server, String modId, LoadReport report, ModTexts texts) {
         if (report.faults() > 0 && isRules(modId, report.file())) {
-            tellOperators(server, message("oascore.notice.load_problems", texts.name(modId), report.faults(),
+            tellOperators(server, message(LOAD_PROBLEMS, texts.name(modId), report.faults(),
                 shownPath(modId, report.file())));
         }
     }
