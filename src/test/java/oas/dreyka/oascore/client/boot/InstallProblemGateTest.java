@@ -33,7 +33,7 @@ class InstallProblemGateTest {
 
     @Test
     void aSoundInstallLetsQuickPlayGoWithoutALine() {
-        assertFalse(InstallProblemGate.cancelsQuickPlay(InstallReport.CLEAN, logger));
+        assertFalse(InstallProblemGate.cancelsQuickPlay(new InstallReport(List.of()), logger));
 
         assertEquals(List.of(), List.copyOf(events));
     }

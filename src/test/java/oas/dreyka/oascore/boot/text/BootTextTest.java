@@ -3,6 +3,9 @@ package oas.dreyka.oascore.boot.text;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,10 +35,17 @@ class BootTextTest {
     }
 
     @Test
-    void everyBootKeyIsWrittenInBothLanguages() {
+    void everyBootKeyIsWrittenInBothLanguages() throws IllegalAccessException {
         Map<String, String> english = LangFile.read("en_us");
         Map<String, String> french = LangFile.read("fr_fr");
-        BootKeys.ALL.forEach(key -> assertTrue(english.containsKey(key) && french.containsKey(key), key));
+        List<String> keys = new ArrayList<>();
+        for (Field field : BootKeys.class.getFields()) {
+            if (Modifier.isStatic(field.getModifiers()) && field.getType() == String.class) {
+                keys.add((String) field.get(null));
+            }
+        }
+        assertEquals(17, keys.size());
+        keys.forEach(key -> assertTrue(english.containsKey(key) && french.containsKey(key), key));
     }
 
     @Test

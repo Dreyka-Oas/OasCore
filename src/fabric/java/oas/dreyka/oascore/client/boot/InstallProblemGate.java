@@ -41,7 +41,9 @@ public final class InstallProblemGate {
             shownReport = report;
             LOGGER.info("OasCore shows the install problem screen in {}, {} row(s)", text.languageCode(),
                 report.problems().size());
-            screenLines(report, text).forEach(line -> LOGGER.info("OasCore screen line: {}", line));
+            if (LOGGER.isDebugEnabled()) {
+                screenLines(report, text).forEach(line -> LOGGER.debug("OasCore screen line: {}", line));
+            }
         }
         return screen;
     }

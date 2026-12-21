@@ -1,6 +1,5 @@
 package oas.dreyka.oascore.boot.text;
 
-import java.util.List;
 import oas.dreyka.oascore.boot.report.InstallProblem;
 
 public final class BootKeys {
@@ -21,8 +20,6 @@ public final class BootKeys {
     public static final String KIND_MISSING = "oascore.boot.kind.missing";
     public static final String KIND_TOO_OLD = "oascore.boot.kind.too_old";
     public static final String KIND_DOES_NOT_FIT = "oascore.boot.kind.does_not_fit";
-    public static final List<String> ALL = List.of(TITLE, INTRO, ROW, VERSIONS, VERSIONS_MISSING, VERSIONS_INSTALLED,
-        NEEDED_BY, VIOLATION, DOWNLOAD, DOWNLOAD_NARRATION, QUIT, LOG_HEADER, LOG_LINK, LOG_FOOTER, KIND_MISSING, KIND_TOO_OLD, KIND_DOES_NOT_FIT);
 
     private BootKeys() {
     }
