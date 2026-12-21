@@ -14,7 +14,6 @@ import oas.dreyka.oascore.demo.DemoOptions.SendMode;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 import oas.dreyka.oascore.gametest.world.DemoRules;
-import oas.dreyka.oascore.gametest.world.WorldReady;
 import org.joml.Vector2i;
 
 public final class PopupKeysClientGameTest implements FabricClientGameTest {
@@ -26,7 +25,6 @@ public final class PopupKeysClientGameTest implements FabricClientGameTest {
         context.getInput().resizeWindow(1920, 1080);
         try (OpenWorld open = OpenWorld.create(context)) {
             TestSingleplayerContext world = open.get();
-            WorldReady.await(world);
             TestScreens.useLanguage(context, "fr_fr");
             DemoRules.edit(world, "sendMode", DemoOptions.SEND_MODE.format(SendMode.GROUPED));
             boolean keyboardKept = keyboardChoiceOutlivesAStillPointer(context);

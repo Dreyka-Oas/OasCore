@@ -11,7 +11,6 @@ import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
-import oas.dreyka.oascore.gametest.world.WorldReady;
 
 public final class FallbackIconClientGameTest implements FabricClientGameTest {
     private static final Identifier FALLBACK = Identifier.fromNamespaceAndPath("oascore", "icon/unknown_mod");
@@ -21,7 +20,6 @@ public final class FallbackIconClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
         try (OpenWorld world = OpenWorld.create(context)) {
-            WorldReady.await(world.get());
             TestScreens.useLanguage(context, "en_us");
             capture(context, "wide");
             context.getInput().resizeWindow(640, 480);

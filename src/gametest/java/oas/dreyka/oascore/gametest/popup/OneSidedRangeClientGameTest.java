@@ -15,7 +15,6 @@ import oas.dreyka.oascore.client.screen.widget.popup.entries.EntriesPopup;
 import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
-import oas.dreyka.oascore.gametest.world.WorldReady;
 import org.joml.Vector2i;
 
 public final class OneSidedRangeClientGameTest implements FabricClientGameTest {
@@ -26,7 +25,6 @@ public final class OneSidedRangeClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
         try (OpenWorld world = OpenWorld.create(context)) {
-            WorldReady.await(world.get());
             for (String language : List.of("fr_fr", "en_us")) {
                 TestScreens.useLanguage(context, language);
                 captureRange(context, "trailLength", "at-least-" + language);

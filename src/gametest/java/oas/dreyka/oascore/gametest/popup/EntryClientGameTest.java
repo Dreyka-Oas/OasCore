@@ -22,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.gametest.mixin.ChatComponentAccessor;
-import oas.dreyka.oascore.gametest.world.WorldReady;
 
 public final class EntryClientGameTest implements FabricClientGameTest {
     private static final List<String> LANGUAGES = List.of("fr_fr", "en_us");
@@ -32,7 +31,6 @@ public final class EntryClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
         try (OpenWorld world = OpenWorld.create(context)) {
-            WorldReady.await(world.get());
             for (String language : LANGUAGES) {
                 TestScreens.useLanguage(context, language);
                 openFromPauseMenu(context, language);

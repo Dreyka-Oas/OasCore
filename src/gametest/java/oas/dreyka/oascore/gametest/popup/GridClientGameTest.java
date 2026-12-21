@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
@@ -13,7 +12,6 @@ import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 import oas.dreyka.oascore.gametest.world.OpenWorld;
-import oas.dreyka.oascore.gametest.world.WorldReady;
 
 /** Items and creatures picked in the grid, with the mouse and with the keyboard. */
 public final class GridClientGameTest implements FabricClientGameTest {
@@ -21,8 +19,6 @@ public final class GridClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
         try (OpenWorld open = OpenWorld.create(context)) {
-            TestSingleplayerContext world = open.get();
-            WorldReady.await(world);
             for (String language : List.of("fr_fr", "en_us")) {
                 TestScreens.useLanguage(context, language);
                 capture(context, language);

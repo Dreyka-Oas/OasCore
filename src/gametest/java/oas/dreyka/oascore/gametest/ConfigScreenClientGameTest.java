@@ -27,7 +27,6 @@ import oas.dreyka.oascore.client.screen.widget.NumberSlider;
 import oas.dreyka.oascore.client.sync.ClientSync;
 import oas.dreyka.oascore.gametest.world.DemoFiles;
 import oas.dreyka.oascore.gametest.world.DemoRules;
-import oas.dreyka.oascore.gametest.world.WorldReady;
 
 public final class ConfigScreenClientGameTest implements FabricClientGameTest {
     private static final List<String> LANGUAGES = List.of("fr_fr", "en_us");
@@ -37,7 +36,6 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         context.getInput().resizeWindow(1920, 1080);
         try (OpenWorld open = OpenWorld.create(context)) {
             TestSingleplayerContext world = open.get();
-            WorldReady.await(world);
             displayHandEditsWaitForTheClientTick(context);
             for (String language : LANGUAGES) {
                 TestScreens.useLanguage(context, language);

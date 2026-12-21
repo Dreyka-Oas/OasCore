@@ -18,7 +18,6 @@ import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 import oas.dreyka.oascore.gametest.world.DemoRules;
-import oas.dreyka.oascore.gametest.world.WorldReady;
 import org.joml.Vector2i;
 
 public final class ListFieldClientGameTest implements FabricClientGameTest {
@@ -30,7 +29,6 @@ public final class ListFieldClientGameTest implements FabricClientGameTest {
         context.getInput().resizeWindow(1920, 1080);
         try (OpenWorld open = OpenWorld.create(context)) {
             TestSingleplayerContext world = open.get();
-            WorldReady.await(world);
             for (String language : LANGUAGES) {
                 TestScreens.useLanguage(context, language);
                 capture(context, world, language);

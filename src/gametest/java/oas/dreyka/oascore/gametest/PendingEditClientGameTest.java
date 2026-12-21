@@ -16,7 +16,6 @@ import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 import oas.dreyka.oascore.gametest.world.DemoRules;
-import oas.dreyka.oascore.gametest.world.WorldReady;
 import org.joml.Vector2i;
 
 public final class PendingEditClientGameTest implements FabricClientGameTest {
@@ -28,7 +27,6 @@ public final class PendingEditClientGameTest implements FabricClientGameTest {
         context.getInput().resizeWindow(1920, 1080);
         try (OpenWorld open = OpenWorld.create(context)) {
             TestSingleplayerContext world = open.get();
-            WorldReady.await(world);
             TestScreens.useLanguage(context, "fr_fr");
             DemoRules.edit(world, KEY, "[\"creeper\",\"skeleton\",\"zombie\"]");
             ConfigScreen screen = TestScreens.openSettings(context, DemoOptions.MOD_ID);

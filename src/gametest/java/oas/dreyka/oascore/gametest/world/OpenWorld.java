@@ -15,7 +15,9 @@ public final class OpenWorld implements AutoCloseable {
     }
 
     public static OpenWorld create(ClientGameTestContext context) {
-        return new OpenWorld(context, context.worldBuilder().create());
+        TestSingleplayerContext world = context.worldBuilder().create();
+        WorldReady.await(world);
+        return new OpenWorld(context, world);
     }
 
     public TestSingleplayerContext get() {
