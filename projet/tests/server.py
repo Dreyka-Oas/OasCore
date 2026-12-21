@@ -20,7 +20,8 @@ D = Path(os.environ.get("OASCORE_SERVERS", "/tmp/oascore-servers")) / (f"{V}-{L}
 D.mkdir(parents=True, exist_ok=True)
 t = tuple(map(int, V.split(".")))
 JAVA = "/usr/lib/jvm/java-%s-openjdk/bin/java" % (25 if t >= (26,) else 21 if t >= (1, 20, 5) else 17)
-CAP = ["taskset", "-c", "2-7", "nice", "-n", "10"]
+# One core is enough for these small worlds: mcweb names the least busy one.
+CAP = ["taskset", "-c", subprocess.run(["mcweb", "cores"], capture_output=True, text=True, check=True).stdout.strip(), "nice", "-n", "10"]
 env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS")}
 
 
@@ -37,7 +38,7 @@ def install():
     if not list(D.glob("libraries/**/unix_args.txt")) and not list(D.glob("forge-*shim.jar")):
         name = f"forge-{V}-*" if L == "forge" else "neoforge-" + (V if t >= (26, 1, 1) else V + ".0" if t >= (26,) else V[2:]) + ".*"
         jar = sorted((Path.home() / ".local/share/mcweb/installers").glob(name + "-installer.jar"))[-1]
-        done = subprocess.run(CAP + [JAVA, "-XX:ActiveProcessorCount=3", "-Xmx1G", "-jar", str(jar), "--installServer"], cwd=D, env=env, capture_output=True, text=True)
+        done = subprocess.run(CAP + [JAVA, "-XX:ActiveProcessorCount=1", "-Xmx1G", "-jar", str(jar), "--installServer"], cwd=D, env=env, capture_output=True, text=True)
         if done.returncode:
             sys.exit(f"{V} {L} INSTALL FAIL {done.stdout[-400:]}")
     args = list(D.glob("libraries/**/unix_args.txt"))
@@ -69,7 +70,7 @@ own.mkdir(parents=True, exist_ok=True)
 (own / "oascore_demo-local.json").write_text('{"workerThreads": oops')
 out = D / "out.txt"
 with out.open("w") as log:
-    p = subprocess.Popen(CAP + [JAVA, "-XX:ActiveProcessorCount=3", "-Xmx1G", *run], cwd=D, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
+    p = subprocess.Popen(CAP + [JAVA, "-XX:ActiveProcessorCount=1", "-Xmx1G", *run], cwd=D, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
 
 
 def text():

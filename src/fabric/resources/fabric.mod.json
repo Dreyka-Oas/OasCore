@@ -26,10 +26,8 @@
   "depends": {
     "minecraft": "${minecraft_version}",
     "fabricloader": ">=${loader_minimum}",
-    "java": ">=${java_version}"
-  },
-  "recommends": {
-    "fabric-api": "*"
+    "java": ">=${java_version}",
+    "fabric-api": ">=${fabric_minimum}"
   },
   "suggests": {
     "modmenu": "*"

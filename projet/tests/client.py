@@ -14,10 +14,11 @@ SHOTS = Path(os.environ.get("OASCORE_SHOTS", "/tmp/oascore-shots"))
 SHOTS.mkdir(parents=True, exist_ok=True)
 SERVER = Path(os.environ.get("OASCORE_SERVERS", "/tmp/oascore-servers")) / f"{V}-{L}"
 INSTANCES = Path.home() / ".local/share/mcweb/instances"
-TOGGLE, SLIDER_END, CHOICE, DONE = (969, 318), (1120, 390), (969, 534), (640, 671)
-LIMITS, WAYS, DISPLAY, MACHINE = (100, 299), (120, 359), (120, 419), (110, 479)
+# Measured on a 1280x720 window with the interface size mcweb gives (guiScale 2).
+TOGGLE, SLIDER_END, CHOICE, DONE = (1017, 211), (1145, 259), (1017, 355), (640, 687)
+LIMITS, WAYS, DISPLAY, MACHINE = (66, 199), (120, 239), (83, 279), (72, 319)
 # The button "Nature" of the first line.
-FIRST_WAY = (797, 318)
+FIRST_WAY = (828, 211)
 res = {}
 
 
@@ -36,9 +37,10 @@ def mc(*words):
 
 
 def shot(name):
-    # The picture can be one frame late on a busy computer.
-    time.sleep(.7)
-    mc("shot", SHOTS / f"{V}-{L}-{name}.png")
+    # The first picture can show the frame before: the second one replaces it.
+    time.sleep(.5)
+    for _ in range(2):
+        mc("shot", SHOTS / f"{V}-{L}-{name}.png")
 
 
 def click(at):
@@ -93,7 +95,7 @@ def play(*options):
             shutil.rmtree(folder / "config/oas/oascore_demo", ignore_errors=True)
         # A file, not a pipe: the game keeps the pipe open and reading it would never end.
         with said.open("w") as f:
-            subprocess.run(["mcweb", "play", V, L, str(JAR), "--lock", "--wait", "200", *options], stdout=f, stderr=f, stdin=subprocess.DEVNULL, timeout=500)
+            subprocess.run(["mcweb", "play", V, L, str(JAR), "--lock", "--cores", "2", "--wait", "200", *options], stdout=f, stderr=f, stdin=subprocess.DEVNULL, timeout=500)
         if "in the world" in said.read_text():
             break
     else:
@@ -131,7 +133,7 @@ def single():
     res["three files"] = until(lambda: rules.exists() and client.exists() and local.exists(), 10)
     key("Escape")
     shot("pause")
-    click((290, 432))
+    click((410, 352))
     shot("from-pause")
     key("Escape")
     key("Escape")
@@ -142,16 +144,16 @@ def single():
     shot("general")
     click(CHOICE)
     shot("choice")
-    click((860, 636))
+    click((930, 424))
     res["choice"] = until(lambda: values(rules)["sendMode"] == "one_by_one")
     click(LIMITS)
-    click((1120, 390))
+    click((1145, 259))
     for _ in range(8):
         mc("key", "Backspace")
     mc("type", "Zzz")
     key("Enter")
     res["text"] = until(lambda: "Zzz" in values(rules)["nameTag"])
-    click((969, 534))
+    click((1017, 307))
     shot("list")
     key("Escape")
     click(WAYS)
@@ -165,10 +167,10 @@ def single():
     res["display switch"] = until(lambda: values(client)["showParticles"] is False)
     shot("display")
     click(MACHINE)
-    click((1120, 449))
+    click((1145, 540))
     res["machine slider"] = until(lambda: values(local)["workerThreads"] > 10)
     shot("machine")
-    click((640, 87))
+    click((640, 57))
     mc("type", "son")
     time.sleep(.4)
     shot("search")

@@ -76,7 +76,8 @@ rules file, the old one goes to `backup/` instead.
 This part is for Fabric only: NeoForge and Forge already list missing mods on a screen of their own.
 
 Fabric refuses to start when a mod's required dependency is missing, and says so in an error window
-in English. OasCore takes over that check for the APIs and the Java version OAS mods need. It looks
+in English. That is what happens without Fabric API, which OasCore itself requires. For the other APIs
+and the Java version OAS mods need, OasCore takes over the check. It looks
 at all of them before the game starts, then lists every problem on one screen before the main menu,
 in French when the game is set to French and in English otherwise.
 
@@ -200,7 +201,7 @@ in English too.
 
 Fabric checks every entry of `depends` on its own, before OasCore can say anything. So an OAS mod
 keeps in `depends` what Fabric has to check itself, `minecraft` and `fabricloader` as in any Fabric
-mod plus `oascore`, and lists in `recommends` everything OasCore checks for it: Java, Fabric API and
+mod plus `oascore` and `fabric-api`, and lists in `recommends` everything OasCore checks for it: Java and
 any other API, each with the minimum the mod was built against. In an OAS mod, `recommends` means
 required. A mod that is only nice to have goes in `suggests`.
 
@@ -209,11 +210,11 @@ Fabric an empty entry point instead of the mod's class, and none of the mod's co
 
 ```json
 "depends": {
-  "oascore": ">=1.4.0"
+  "oascore": ">=1.4.0",
+  "fabric-api": ">=<Fabric API version>"
 },
 "recommends": {
-  "java": ">=<Java release>",
-  "fabric-api": ">=<Fabric API version>"
+  "java": ">=<Java release>"
 },
 "entrypoints": {
   "main": [{ "adapter": "oas", "value": "oas.dreyka.examplemod.ExampleMod" }],

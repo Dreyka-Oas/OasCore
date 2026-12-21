@@ -25,6 +25,8 @@ tasks.named('processResources', ProcessResources) {
     def values = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license, mod_authors: mod_authors,
                   mod_description: mod_description, minecraft_version: minecraft_version, java_version: java_version,
                   loader_minimum: findProperty('loader_minimum') ?: loader_version.replaceAll(/^(\d+\.\d+).*/, '$1'),
+                  // Without the game version Fabric API writes after the plus sign. Only Fabric builds have one.
+                  fabric_minimum: (findProperty('fabric_version') ?: '').replaceAll(/\+.*/, ''),
                   mixins: minecraft_version == '1.20.1' ? 'oascore.boot.mixins.json", "oascore.players.mixins.json' : 'oascore.boot.mixins.json']
     inputs.properties values
     filesMatching(['fabric.mod.json', 'META-INF/*.toml', '*.mixins.json']) { expand values }

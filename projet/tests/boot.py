@@ -20,6 +20,7 @@ OASCORE = ROOT / f"build/jars/oascore-fabric-{V}-{NUMBER}.jar"
 D = Path(os.environ.get("OASCORE_SERVERS", "/tmp/oascore-servers")) / (f"{V}-fabric" + "-oldest" * OLDEST)
 t = tuple(map(int, V.split(".")))
 JAVA = "/usr/lib/jvm/java-%s-openjdk/bin/java" % (25 if t >= (26,) else 21 if t >= (1, 20, 5) else 17)
+CAP = ["taskset", "-c", subprocess.run(["mcweb", "cores"], capture_output=True, text=True, check=True).stdout.strip(), "nice", "-n", "10"]
 env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS")}
 MADE = D / "fixtures"
 shutil.rmtree(MADE, ignore_errors=True)
@@ -49,9 +50,11 @@ def carrying(fixture, oascore):
 api1, api2, a, b, java = (FIX / f"{name}.jar" for name in ("api-1.0.0", "api-2.0.0", "a", "b", "javaneed"))
 nested, newer = carrying("nested", OASCORE), carrying("newer", renumbered("9.0.0"))
 STOPPED = "OasCore stopped the game before it loaded"
+# Without Fabric API the loader itself refuses, before any mod runs.
+REFUSED = "of fabric-api, which is missing"
 # name: mods, Fabric API present, expected lines, lines that must not appear
 SCENARIOS = {
-    "absent": ([OASCORE, a], False, [STOPPED, r"Fabric API: not installed", r"oascore_fixture_api: not installed\. Minimum version: 1\.5\.0\. Needed by: OasCore Test A"], ["test A started"]),
+    "absent": ([OASCORE, a], False, [REFUSED], [STOPPED, "test A started"]),
     "too old": ([OASCORE, api1, b], True, [STOPPED, r"OasCore Test API: version too old\. Installed version: 1\.0\.0, minimum version: 2\.0\.0\. Needed by: OasCore Test B"], ["test B started", "Fabric API:"]),
     "two minimums": ([OASCORE, api1, a, b], True, [STOPPED, r"minimum version: 2\.0\.0\. Needed by: OasCore Test A.*OasCore Test B"], ["test A started", "test B started", "minimum version: 1.5.0"]),
     "java": ([OASCORE, java], True, [STOPPED, r"Java: version too old\. Installed version: \d+, minimum version: 99\. Needed by: OasCore Test Java.*adoptium\.net"], ["test Java started"]),
@@ -70,7 +73,7 @@ for name, (mods, api, expected, unwanted) in SCENARIOS.items():
             jar.unlink()
     out = D / "boot.txt"
     with out.open("w") as log:
-        p = subprocess.Popen(["taskset", "-c", "2-7", "nice", "-n", "10", JAVA, "-XX:ActiveProcessorCount=3", "-Xmx1G", "-jar", "server.jar", "nogui"], cwd=D, env=env,
+        p = subprocess.Popen(CAP + [JAVA, "-XX:ActiveProcessorCount=1", "-Xmx1G", "-jar", "server.jar", "nogui"], cwd=D, env=env,
             stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
     end = time.time() + 240
     while p.poll() is None and time.time() < end and "Done (" not in out.read_text(errors="replace"):
@@ -78,7 +81,7 @@ for name, (mods, api, expected, unwanted) in SCENARIOS.items():
     if p.poll() is None:
         p.communicate("stop\n", 60)
     text = out.read_text(errors="replace")
-    stopped = STOPPED in expected
+    stopped = STOPPED in expected or REFUSED in expected
     wrong = [e for e in expected if not re.search(e, text)] + [u for u in unwanted if u in text]
     if p.returncode != (1 if stopped else 0):
         wrong.append(f"exit {p.returncode}")

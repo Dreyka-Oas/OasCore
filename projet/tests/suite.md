@@ -36,6 +36,6 @@ The game tests of 6 and 7 need the real names of the game, so they run from 26.1
 
 Two things look like faults of the mod and are not to be undone:
 
-- `fabric-api` stays in `recommends` of OasCore's own `fabric.mod.json`. In `depends`, Fabric Loader stops the game
-  first and the player never sees OasCore's report: the `absent` scenario of test 2 fails.
+- `fabric-api` is in `depends` of OasCore's own `fabric.mod.json`: without it Fabric Loader stops the game with its
+  own message, before OasCore's report. The `absent` scenario of test 2 expects that message.
 - The test servers run with `sync-chunk-writes=false`: on a busy disk 1.20.1 took over a minute to save its spawn.
