@@ -31,7 +31,7 @@ class ScreenLayoutTest {
         ScreenLayout usual = ScreenLayout.of(480);
 
         assertFalse(usual.stacked());
-        assertTrue(usual.columnWidth() == ModColumn.WIDTH);
+        assertEquals(ModColumn.WIDTH, usual.columnWidth());
     }
 
     @Test

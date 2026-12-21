@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.io.ConfigFileWriter;
@@ -75,14 +74,13 @@ class ConfigRegistryTest {
     }
 
     @Test
-    void anAcceptedEditIsSavedAndAnnounced() throws Exception {
+    void anAcceptedEditIsSavedAndAnnounced() throws IOException {
         List<String> announced = new ArrayList<>();
         registry.events().onRulesChanged(settings -> announced.add(settings.modId()));
         registry.register("demo");
         assertTrue(registry.edit("demo", "sleepDistance", "64", Side.RULES).isAccepted());
         assertEquals(64, demo.sleepDistance.get());
         assertTrue(rulesText().contains("\"sleepDistance\": 64"));
-        TimeUnit.SECONDS.sleep(1);
         assertEquals(List.of("demo"), announced);
     }
 

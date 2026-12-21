@@ -2,6 +2,7 @@ package oas.dreyka.oascore.config.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -35,7 +36,7 @@ class FileReplaceTest {
         assertEquals(NEW, Files.readString(file));
         assertEquals(3, moves.atomicCalls);
         assertEquals(2, pauses.size());
-        assertEquals(true, pauses.get(1) > pauses.get(0));
+        assertTrue(pauses.get(1) > pauses.get(0), () -> "pauses " + pauses);
         assertOnlyTheFileIsLeft(file);
     }
 
