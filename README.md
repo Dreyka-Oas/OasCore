@@ -7,6 +7,8 @@ Java version those mods need are there, so a player reads a clear message instea
 Players never install it on its own. Each OAS mod embeds a copy, and when several of them do, the
 loader keeps the newest.
 
+Website: https://oascore.persodreykaoas.workers.dev
+
 | Minecraft | Java | Fabric | NeoForge | Forge |
 |---|---|---|---|---|
 | 1.20.1 | 17 | yes | no | yes |
