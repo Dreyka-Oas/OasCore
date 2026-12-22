@@ -4,6 +4,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import oas.dreyka.oascore.config.Numbers;
 
+/** Where each part of the list panel goes, above or below its button. */
 final class EntriesLayout {
     static final int MOST_LINES = 8;
     static final int LINE = 16;
@@ -129,10 +130,9 @@ final class EntriesLayout {
     }
 
     int entryAt(double mouseX, double mouseY) {
-        int offset = (int) Math.floor((mouseY - top - PADDING) / LINE);
-        int index = first + offset;
+        int index = first + (int) Math.floor((mouseY - top - PADDING) / LINE);
         boolean inside = contains(mouseX, mouseY) && mouseX < textRight() && mouseY >= top + PADDING;
-        return inside && offset < rows && index < content.count() ? index : -1;
+        return inside && index < first + rows && index < content.count() ? index : -1;
     }
 
     int tailLineAt(double mouseX, double mouseY) {

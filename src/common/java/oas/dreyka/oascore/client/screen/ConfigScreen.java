@@ -22,8 +22,8 @@ import oas.dreyka.oascore.client.view.ViewScreen;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 
+/** The settings screen: a search box, the column of mods and the list of options. */
 public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
-    private static final int TITLE_Y = 7;
     private static final int TITLE_COLOR = 0xFFFFFFFF;
     private static final int SEPARATOR_COLOR = 0x33FFFFFF;
 
@@ -80,7 +80,7 @@ public final class ConfigScreen extends ViewScreen implements SchemaReceiver {
 
     @Override
     protected void draw(Canvas canvas, int mouseX, int mouseY) {
-        canvas.centered(font, title, width / 2, TITLE_Y, TITLE_COLOR);
+        canvas.centered(font, title, width / 2, ScreenLayout.TITLE_Y, TITLE_COLOR);
         canvas.fill(column.getX() + column.getWidth(), ScreenLayout.TOP, list.getX(), height - ScreenLayout.BOTTOM, SEPARATOR_COLOR);
         overlay.extract(canvas, hidesPointer() ? -1 : mouseX, mouseX, mouseY);
     }

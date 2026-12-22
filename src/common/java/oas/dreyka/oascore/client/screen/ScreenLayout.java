@@ -9,12 +9,14 @@ import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.TextButton;
 import oas.dreyka.oascore.client.view.ViewBox;
 
+/** Where each part of the settings screen goes for a given width. */
 public record ScreenLayout(int columnWidth, int listWidth, int rowContentWidth) {
     public static final int WIDGET_HEIGHT = 20;
     public static final int WIDE_WIDGET = 200;
     public static final int CONTROLS_WIDTH = OptionRow.CONTROL_WIDTH + 24;
     public static final int NAME_GAP = 8;
     public static final int NAME_FLOOR = 100;
+    static final int TITLE_Y = 7;
     static final int TOP = 48;
     public static final int BOTTOM = 52;
     static final Component SEARCH_HINT = Component.translatable("oascore.screen.search");
