@@ -2,6 +2,8 @@
 
 ## 1.4.1
 
+This version fixes the settings screen and holds up better against damaged files and players flooding a server.
+
 - Fixed: pressing Enter in the settings screen with no control selected raised an error.
 - Fixed: a small settings file with thousands of nested braces crashed the game. It is now treated as a broken file.
 - Fixed: a player flooding the server with rule changes got an answer to each one. Only the first refusal of each second
