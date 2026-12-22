@@ -91,6 +91,8 @@ def play(*options):
     said = SHOTS / f"{V}-{L}-play.txt"
     for _ in range(2):
         mc("stop")
+        # With a fixed MCWEB_SLOT, the page of the game just stopped still holds the port for a moment.
+        time.sleep(5)
         for folder in set(INSTANCES.glob(f"{V}-{L}*")) - played_by_others():
             shutil.rmtree(folder / "config/oas/oascore_demo", ignore_errors=True)
         # A file, not a pipe: the game keeps the pipe open and reading it would never end.
