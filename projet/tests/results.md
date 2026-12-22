@@ -26,6 +26,19 @@ The commit adds nothing to the server tick. The client tick gains one look at th
 In the game, alone then joined, jars holding these fixes: `PASS 22 / 22` on the 26 cells. Forge 26.3 and 26.4.1 needed replays:
 the test tool refused to start the second game while it was still closing the first.
 
+## Clean code, step 9, 2026-12-22, commit a04b029, computer shared with other work
+
+| Test | Cells | Result |
+|---|---|---|
+| Unit tests, demo and fixture jars, game tests | 26 builds, Fabric 26.1.2 to 26.4.1 | passed |
+| Dedicated server, newest and oldest accepted Fabric loader | 26 and 9 | `PASS 14 / 14` each |
+| Startup check | 9, twice | `PASS 7 / 7` each |
+| In the game, alone then joined | 26 | `PASS 22 / 22` each, pictures looked at on NeoForge 1.21.1 only |
+
+The first run in the game stopped early: the test tool refused to start a game while it was still closing the one before.
+`client.py` now waits five seconds after closing a game. On that run Fabric 1.21.8 also went past its 15 minutes, for a reason
+not found; it passed on the second run.
+
 ## OasCore 1.4.1, final jars, 2026-12-22, computer shared with other work
 
 | Test | Cells | Result |
