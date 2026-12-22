@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
@@ -17,6 +16,7 @@ import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 import oas.dreyka.oascore.config.watch.ListenerFailure;
+import oas.dreyka.oascore.platform.SteadyClock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,7 +36,7 @@ public final class RemoteEditor implements SettingEditor {
     }
 
     public RemoteEditor(Consumer<EditRulePayload> sender, Executor settler) {
-        this(sender, settler, () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime()));
+        this(sender, settler, SteadyClock::millis);
     }
 
     RemoteEditor(Consumer<EditRulePayload> sender, Executor settler, LongSupplier millis) {

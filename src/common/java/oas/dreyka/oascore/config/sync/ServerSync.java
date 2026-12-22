@@ -17,12 +17,13 @@ import oas.dreyka.oascore.config.sync.payload.OpenScreenRequestPayload;
 import oas.dreyka.oascore.config.sync.screen.ScreenRequests;
 import oas.dreyka.oascore.config.watch.ServerExecutor;
 import oas.dreyka.oascore.platform.ServerNetwork;
+import oas.dreyka.oascore.platform.SteadyClock;
 
 /** The server half: sends the rules to players, answers their screen and their edits. */
 public final class ServerSync {
     private final ConfigRegistry registry;
     private final ModTexts texts;
-    private final ScreenRequests screens = new ScreenRequests(() -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime()));
+    private final ScreenRequests screens = new ScreenRequests(SteadyClock::millis);
     private final AtomicReference<MinecraftServer> running = new AtomicReference<>();
 
     public ServerSync(ConfigRegistry registry, ModTexts texts) {
