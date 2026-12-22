@@ -1,5 +1,16 @@
 # Results
 
+## OasCore 1.4.1, final jars, 2026-12-22, computer shared with other work
+
+| Test | Cells | Result |
+|---|---|---|
+| Unit tests, demo and fixture jars, game tests | 26 builds, Fabric 26.1.2 to 26.4.1 | passed |
+| Dedicated server, newest and oldest accepted Fabric loader | 26 and 9 | `PASS 14 / 14` each |
+| Startup check | 9, twice | `PASS 7 / 7` each |
+| In the game, alone then joined | 26 | `PASS 22 / 22` each, pictures looked at (French and English) |
+
+Forge 1.21.1 missed 9 points on the first run, with the processor full; `PASS 22 / 22` when replayed.
+
 ## Replay before changes, 2026-12-22, master 09c3ca5 (1.4.0), computer shared with other work
 
 | Test | Cells | Result |
