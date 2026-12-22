@@ -1,11 +1,15 @@
 # OasCore
 
-OasCore is the library that every OAS mod carries inside its jar. It gives all OAS mods one settings
+<img src="media/icon/icon-400.png" width="128" alt="OasCore icon">
+
+OasCore is the library that the OAS mods carry inside their jar. It gives them one shared settings
 screen, with one folder of files per mod. On Fabric it also checks at startup that the APIs and the
 Java version those mods need are there, so a player reads a clear message instead of a crash.
 
-Players never install it on its own. Each OAS mod embeds a copy, and when several of them do, the
+Players do not need to install it: the mods that use it embed a copy, and when several of them do, the
 loader keeps the newest.
+
+![The settings screen, with the mods on the left and the settings of Custom Clear Lag on the right](web/public/assets/img/screen-en-with-pc.webp)
 
 Website: https://oascore.persodreykaoas.workers.dev
 
@@ -15,7 +19,7 @@ Website: https://oascore.persodreykaoas.workers.dev
 | 1.21.1, 1.21.4, 1.21.8, 1.21.11 | 21 | yes | yes | yes |
 | 26.1.2, 26.2, 26.3, 26.4.1 | 25 | yes | yes | yes |
 
-Fabric needs Fabric API.
+Required: [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric, nothing on NeoForge and Forge.
 
 ## Changing settings
 
@@ -27,6 +31,8 @@ name. Each setting gets the control that fits it: a switch, a slider next to the
 text field, or a list of choices. Hovering a setting's name shows what it changes, its default and
 its limits. The arrow at the end of a row puts the default back, and the search field at the top
 looks through every mod at once.
+
+![Creatures picked by clicking them in a grid of icons](web/public/assets/img/grid-en-with-pc.webp)
 
 A change applies the moment it is made, with no restart. A value the setting cannot take is
 refused, and the line at the bottom of the screen says why.
@@ -89,6 +95,8 @@ Each missing or outdated API gets one line, with the version needed and the mods
 When two mods ask for different versions of the same API, the line keeps the higher one. A mod that
 needs a newer Java than the one running the game gets its own line, pointing to Adoptium. Every line
 has a button that opens a download page, and a Quit button closes the game.
+
+![The startup screen naming a missing API, the version needed and the mod asking for it](web/public/assets/img/missing-en-without-pc.webp)
 
 The code of the mods concerned never runs, so nothing crashes on the way to that screen. On a
 dedicated server the same report goes to the log, in English, and the server stops cleanly.

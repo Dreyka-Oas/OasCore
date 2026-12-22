@@ -32,6 +32,7 @@ PLAN.md
 projet/PROJECT.md
 projet/store/*
 !projet/store/links.md
+!projet/store/page.md
 __pycache__/
 .ia/
 .superpowers/
