@@ -7,6 +7,7 @@ import java.util.Map;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.config.ConfigRegistry;
 
+/** Opens the settings screen from Mod Menu. */
 public final class ModMenuEntry implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {

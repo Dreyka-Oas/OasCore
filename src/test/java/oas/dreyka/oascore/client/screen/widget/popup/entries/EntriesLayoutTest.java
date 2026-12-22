@@ -12,6 +12,7 @@ import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks where the list panel opens and how it scrolls. */
 class EntriesLayoutTest {
     private static final int SCREEN_HEIGHT = 240;
     private static final int REFUSAL_ROOM = 3;

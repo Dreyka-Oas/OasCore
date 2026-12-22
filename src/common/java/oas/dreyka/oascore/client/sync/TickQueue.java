@@ -7,6 +7,7 @@ import oas.dreyka.oascore.config.watch.ListenerFailure;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Runs the tasks of other threads on the next client tick. */
 public final class TickQueue implements Executor {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
 

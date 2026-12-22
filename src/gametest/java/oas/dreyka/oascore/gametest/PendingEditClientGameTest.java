@@ -18,6 +18,7 @@ import oas.dreyka.oascore.gametest.screen.TestScreens;
 import oas.dreyka.oascore.gametest.world.DemoRules;
 import org.joml.Vector2i;
 
+/** Checks that two entries removed around a rebuild of the screen are both kept. */
 public final class PendingEditClientGameTest implements FabricClientGameTest {
     private static final String KEY = "bannedWords";
     private static final int SETTLE_TICKS = 20;

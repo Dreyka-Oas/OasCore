@@ -4,6 +4,7 @@ import java.util.stream.IntStream;
 import net.minecraft.client.gui.components.AbstractWidget;
 import oas.dreyka.oascore.config.Numbers;
 
+/** Where the popup of choices goes and which of its rows are visible. */
 final class ChoiceWindow {
     static final int ITEM_HEIGHT = 14;
     static final int PADDING = 3;

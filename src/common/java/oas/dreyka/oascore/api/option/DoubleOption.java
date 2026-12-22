@@ -7,6 +7,7 @@ import oas.dreyka.oascore.config.InputForms;
 import oas.dreyka.oascore.config.Numbers;
 import oas.dreyka.oascore.config.Slot;
 
+/** A decimal setting. An infinite bound leaves that side open. */
 public final class DoubleOption extends Option<Double> {
     private final double min;
     private final double max;

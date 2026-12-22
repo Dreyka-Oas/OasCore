@@ -17,6 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.config.io.LoadReport;
 
+/** Turns the bytes of a file into JSON, with a size limit and errors in plain words. */
 final class JsonFile {
     private static final int MAX_BYTES = 1 << 20;
     private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");

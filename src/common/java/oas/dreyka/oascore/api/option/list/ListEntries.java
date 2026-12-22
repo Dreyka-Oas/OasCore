@@ -6,6 +6,7 @@ import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 
+/** How one kind of list entry is read, checked and written. */
 public sealed interface ListEntries<E> permits TextEntries, IdEntries, IntegerEntries, DecimalEntries {
     Parsed<E> fromJson(JsonElement element);
 

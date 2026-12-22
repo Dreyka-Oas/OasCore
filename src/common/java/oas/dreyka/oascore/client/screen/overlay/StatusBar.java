@@ -12,6 +12,7 @@ import oas.dreyka.oascore.client.screen.model.StatusLine;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 
+/** Draws the status line or a refusal, with a tooltip when the text does not fit. */
 final class StatusBar {
     private static final int STATUS_COLOR = ScreenTexts.GREY;
     private static final int REFUSAL_COLOR = 0xFFFF5555;

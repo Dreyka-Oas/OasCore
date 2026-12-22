@@ -8,6 +8,7 @@ import oas.dreyka.oascore.client.view.ButtonPress;
 import oas.dreyka.oascore.client.view.IconButton;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** Puts an option back to its default. Hidden while the option already has it. */
 final class ResetButton {
     private static final int ICON = 13;
     private static final String SPRITE = "oascore:widget/reset";

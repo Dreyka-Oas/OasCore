@@ -8,6 +8,7 @@ import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.config.Numbers;
 
+/** Draws the popup of choices. */
 final class ChoicePainter {
     private static final int FRAME_INSET = 4;
     private static final int TEXT_MARGIN = 6;

@@ -13,6 +13,7 @@ import oas.dreyka.oascore.config.sync.SchemaBuilder;
 import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.OpenScreenRequestPayload;
 
+/** Builds the model of the screen from the local files, or from the server the player is on. */
 public final class ModelSource {
     private static final List<Side> COMPUTER_SIDES = List.of(Side.DISPLAY, Side.LOCAL);
 

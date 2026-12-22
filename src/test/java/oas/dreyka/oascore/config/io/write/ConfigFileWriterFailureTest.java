@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that a failed write leaves no temporary file. */
 class ConfigFileWriterFailureTest {
     @TempDir
     Path folder;

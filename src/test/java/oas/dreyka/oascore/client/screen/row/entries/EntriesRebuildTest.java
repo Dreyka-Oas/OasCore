@@ -17,6 +17,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks a removed entry still waiting when the screen is rebuilt. */
 class EntriesRebuildTest {
 
     private final List<String> sent = new ArrayList<>();

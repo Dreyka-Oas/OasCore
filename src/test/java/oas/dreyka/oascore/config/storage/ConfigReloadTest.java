@@ -28,6 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks what operators are told after each hand edit. */
 class ConfigReloadTest {
     private static final Clock CLOCK = TestClock.FIXED;
     private static final String WRONG_TYPE = "{\"general\": {\"sleepDistance\": \"far\"}}";

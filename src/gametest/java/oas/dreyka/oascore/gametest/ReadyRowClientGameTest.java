@@ -10,6 +10,7 @@ import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 
+/** Checks that a row already in view leaves the list where it was. */
 public final class ReadyRowClientGameTest implements FabricClientGameTest {
     private static final String KEY = "enabled";
     private static final int SETTLE_TICKS = 10;

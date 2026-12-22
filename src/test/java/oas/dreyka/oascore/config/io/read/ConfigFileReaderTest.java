@@ -18,6 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.problems;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.values;
 
+/** Checks what is read, repaired and reported in a settings file. */
 class ConfigFileReaderTest {
     @TempDir
     Path folder;

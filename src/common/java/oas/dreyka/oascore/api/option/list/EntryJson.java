@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 
+/** JSON reading shared by the kinds of list entries. */
 final class EntryJson {
     private EntryJson() {
     }

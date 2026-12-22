@@ -9,6 +9,7 @@ import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 
+/** Stands in for the screen around a row. */
 public final class TestHost implements RowHost {
     private static final Font FONT = TestFont.fixedWidth();
 

@@ -20,6 +20,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.RulesSchemaPayload;
 
+/** The settings the screen shows, and the editor each one goes to. */
 public final class ScreenModel {
     private static final SettingEditor NO_RULES = (modId, key, text, done) ->
         done.accept(EditOutcome.refused("", Refusal.of(Refusal.Reason.NOT_ALLOWED)));

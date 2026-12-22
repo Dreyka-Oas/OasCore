@@ -13,6 +13,7 @@ import oas.dreyka.oascore.boot.report.InstallProblem.Kind;
 import oas.dreyka.oascore.boot.report.InstallProblem.Minimum;
 import oas.dreyka.oascore.boot.report.InstallProblem.Violation;
 
+/** Groups what the mods ask into one problem for each missing or unfit mod. */
 public final class RequirementAggregator {
     public static final String JAVA_ID = "java";
     private static final Comparator<String> NAME_ORDER = Comparator.<String, String>comparing(name -> name.toLowerCase(Locale.ROOT))

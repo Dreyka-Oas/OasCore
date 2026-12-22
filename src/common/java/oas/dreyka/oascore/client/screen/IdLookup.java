@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.game.Names;
 
+/** The ids the running game knows for a kind. */
 @FunctionalInterface
 public interface IdLookup {
     Set<String> ids(IdKind kind);

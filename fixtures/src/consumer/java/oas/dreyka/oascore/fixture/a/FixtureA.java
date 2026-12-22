@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import oas.dreyka.oascore.fixture.api.FixtureApi;
 import org.slf4j.LoggerFactory;
 
+/** Test mod that logs its start with an answer of the fixture API. */
 public final class FixtureA implements ModInitializer {
     @Override
     public void onInitialize() {

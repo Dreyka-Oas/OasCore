@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.view.ViewBox;
 import oas.dreyka.oascore.config.InputForms;
 
+/** A text box that counts whole characters, as the options do, where the game counts halves of some. */
 public class CodePointBox extends ViewBox {
     private static final int COLOR_CODE = 167;
     private static final int DELETE = 0x7F;

@@ -20,6 +20,7 @@ import oas.dreyka.oascore.platform.SteadyClock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Sends an edit to the server and waits for its answer. */
 public final class RemoteEditor implements SettingEditor {
     static final long LONGEST_WAIT_MILLIS = 10_000;
     private static final EditOutcome DROPPED = EditOutcome.refused("", Refusal.of(Refusal.Reason.TOO_FAST));

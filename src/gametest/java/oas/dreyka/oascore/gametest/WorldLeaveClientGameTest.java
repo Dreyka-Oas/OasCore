@@ -6,6 +6,7 @@ import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.world.LeaveRace;
 import oas.dreyka.oascore.gametest.world.OpenWorld;
 
+/** Checks that leaving a world works when the server ends at the worst moment. */
 public final class WorldLeaveClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {

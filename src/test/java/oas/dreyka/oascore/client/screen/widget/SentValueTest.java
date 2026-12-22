@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/** Checks which texts are sent, and how often. */
 class SentValueTest {
     private final SentValue sent = new SentValue();
 

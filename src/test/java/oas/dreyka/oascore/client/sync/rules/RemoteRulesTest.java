@@ -21,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks which values of a server are taken, and that they never reach the local file. */
 class RemoteRulesTest {
     private static final Object SERVER = new Object();
 

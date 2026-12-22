@@ -26,6 +26,7 @@ import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** Describes the settings of a mod the way the screen draws them. */
 public final class SchemaBuilder {
     static final int MAX_TEXT = 500;
     static final int SCHEMA_BUDGET = 1_000_000;

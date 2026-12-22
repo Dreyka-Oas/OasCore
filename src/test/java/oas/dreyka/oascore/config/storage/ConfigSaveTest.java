@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks files that are missing, linked or held when they are saved. */
 class ConfigSaveTest {
     private static final Clock CLOCK = TestClock.FIXED;
 

@@ -16,6 +16,7 @@ import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks the settings kept on one computer. */
 class LocalSideTest {
     @TempDir
     Path oasRoot;

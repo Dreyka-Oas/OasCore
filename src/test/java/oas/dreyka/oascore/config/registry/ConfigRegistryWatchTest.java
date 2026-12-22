@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks hand edits made while the game runs. */
 class ConfigRegistryWatchTest {
     private static final Clock CLOCK = TestClock.FIXED;
 

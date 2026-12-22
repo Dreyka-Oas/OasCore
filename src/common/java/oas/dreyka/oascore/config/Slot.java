@@ -7,6 +7,7 @@ import oas.dreyka.oascore.config.watch.ListenerFailure;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** The value in use: the one of the server while connected, else the local one. Any thread may read it. */
 public final class Slot<T> {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
 

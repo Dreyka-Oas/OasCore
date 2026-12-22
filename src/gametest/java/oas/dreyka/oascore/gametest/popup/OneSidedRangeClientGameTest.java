@@ -17,6 +17,7 @@ import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 import org.joml.Vector2i;
 
+/** Checks ranges with one bound, and boxes filled with characters the game counts twice. */
 public final class OneSidedRangeClientGameTest implements FabricClientGameTest {
     private static final int CLEF = 0x1D11E;
     private static final int NAME_TAG_LENGTH = 16;

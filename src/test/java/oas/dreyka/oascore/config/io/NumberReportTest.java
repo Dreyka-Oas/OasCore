@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.problems;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.values;
 
+/** Checks what is reported for a badly written number. */
 class NumberReportTest {
     @TempDir
     Path folder;

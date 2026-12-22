@@ -3,6 +3,7 @@ package oas.dreyka.oascore.config.sync.payload.schema;
 import java.util.List;
 import oas.dreyka.oascore.config.sync.payload.wire.WireCodec;
 
+/** The options of one mod, as the screen draws them. */
 public record ModSchema(String modId, String name, List<OptionSchema> options) {
     public static final WireCodec<ModSchema> CODEC = WireCodec.of(
         (buffer, schema) -> {

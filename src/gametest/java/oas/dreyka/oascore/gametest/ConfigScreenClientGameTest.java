@@ -28,6 +28,7 @@ import oas.dreyka.oascore.client.sync.ClientSync;
 import oas.dreyka.oascore.gametest.world.DemoFiles;
 import oas.dreyka.oascore.gametest.world.DemoRules;
 
+/** Edits the demo settings on the real screen and checks what reaches the game. */
 public final class ConfigScreenClientGameTest implements FabricClientGameTest {
     private static final List<String> LANGUAGES = List.of("fr_fr", "en_us");
 

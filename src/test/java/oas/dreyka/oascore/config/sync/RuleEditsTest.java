@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks how the server treats the edits of the players. */
 class RuleEditsTest {
     @TempDir
     Path folder;

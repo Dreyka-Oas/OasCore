@@ -7,6 +7,7 @@ import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.config.ModSettings;
 import org.junit.jupiter.api.Test;
 
+/** Checks who may open the settings screen, and what the others are told. */
 class OpenRightsTest {
     @Test
     void outsideAWorldTheScreenAlwaysOpens() {

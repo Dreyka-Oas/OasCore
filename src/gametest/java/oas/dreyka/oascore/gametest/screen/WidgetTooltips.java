@@ -5,6 +5,7 @@ import net.minecraft.util.Util;
 import oas.dreyka.oascore.gametest.mixin.AbstractWidgetAccessor;
 import oas.dreyka.oascore.gametest.mixin.WidgetTooltipHolderAccessor;
 
+/** Tells when a tooltip is about to show. */
 public final class WidgetTooltips {
     private WidgetTooltips() {
     }

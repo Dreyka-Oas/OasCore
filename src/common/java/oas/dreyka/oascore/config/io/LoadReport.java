@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
+/** What was wrong in a settings file and what was done about it. */
 public record LoadReport(Path file, List<Problem> problems) {
     private static final Set<Kind> COPIED_BEFORE_SAVE = Set.of(Kind.UNKNOWN_KEY, Kind.AMBIGUOUS_KEY, Kind.WRONG_TYPE,
         Kind.READ_AS_WINDOWS_1252, Kind.DUPLICATE_KEY, Kind.DROPPED_LIST_ENTRY);

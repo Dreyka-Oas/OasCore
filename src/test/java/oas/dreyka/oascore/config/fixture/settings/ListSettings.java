@@ -8,6 +8,7 @@ import oas.dreyka.oascore.api.option.ListOption;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.config.ModSettings;
 
+/** Settings with one list of each kind the tests need. */
 public final class ListSettings {
     public final ModSettings settings;
     public final ListOption<String> bannedWords;

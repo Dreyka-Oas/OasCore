@@ -27,6 +27,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks damaged files, and backups that fail, when a mod registers. */
 class ConfigRegistryLoadTest {
     private static final Clock CLOCK = TestClock.FIXED;
 

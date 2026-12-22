@@ -10,6 +10,7 @@ import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 
+/** The lines under the box of the list panel: suggested ids, or why an entry was refused. */
 final class EntriesTail {
     static final int MOST_REFUSAL_LINES = 3;
     private static final int TEXT_DROP = 2;

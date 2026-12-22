@@ -3,6 +3,7 @@ package oas.dreyka.oascore.config.io;
 import java.nio.file.Path;
 import oas.dreyka.oascore.api.Side;
 
+/** Where the files of one mod are. */
 public record ConfigPaths(String modId, Path directory) {
     public static final String JSON = ".json";
 

@@ -11,6 +11,7 @@ import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.screen.widget.popup.grid.catalog.GridEntry;
 import oas.dreyka.oascore.client.view.Canvas;
 
+/** Draws the popup with the grid of icons. */
 final class GridPainter {
     private static final int FRAME_INSET = 4;
     private static final int ICON_INSET = 2;

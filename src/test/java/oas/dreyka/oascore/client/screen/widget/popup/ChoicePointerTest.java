@@ -10,6 +10,7 @@ import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks that a still pointer leaves the keyboard choice alone. */
 class ChoicePointerTest {
     private final List<Integer> picked = new ArrayList<>();
 

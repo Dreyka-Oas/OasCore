@@ -11,6 +11,7 @@ import java.util.HexFormat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** Remembers what OasCore wrote, to tell it from a hand edit. */
 public final class OwnWrites {
     private static final int FINGERPRINT_BYTES = 1 << 20;
 

@@ -10,6 +10,7 @@ import oas.dreyka.oascore.api.Side;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Reads again the files changed by hand, on the thread their side runs on. */
 public final class HandEdits implements AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
 

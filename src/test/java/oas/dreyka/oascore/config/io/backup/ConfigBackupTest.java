@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that backups never replace each other and that only the newest are kept. */
 class ConfigBackupTest {
     private static final Instant START = Instant.parse("2026-09-28T10:00:00Z");
 

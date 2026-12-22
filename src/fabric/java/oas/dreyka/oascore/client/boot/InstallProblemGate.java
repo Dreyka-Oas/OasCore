@@ -16,6 +16,7 @@ import oas.dreyka.oascore.client.game.GameScreens;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Shows the install problems in place of the title screen and stops a quick play. */
 public final class InstallProblemGate {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static InstallProblemScreen screen;

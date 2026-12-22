@@ -2,6 +2,7 @@ package oas.dreyka.oascore.boot.text;
 
 import oas.dreyka.oascore.boot.report.InstallProblem;
 
+/** The translation keys of the texts shown before the game starts. */
 public final class BootKeys {
     public static final String TITLE = "oascore.boot.title";
     public static final String INTRO = "oascore.boot.intro";

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/** Checks when a remembered value is built again. */
 class RememberedTest {
     private final List<Integer> built = new ArrayList<>();
     private final Remembered<Integer, StringBuilder> cut = new Remembered<>(width -> {

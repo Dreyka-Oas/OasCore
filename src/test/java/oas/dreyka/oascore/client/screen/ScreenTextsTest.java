@@ -11,6 +11,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema.Kind;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks the sentences the screen shows for ranges and refusals. */
 class ScreenTextsTest {
     @BeforeAll
     static void bootstrap() {

@@ -2,6 +2,7 @@ package oas.dreyka.oascore.config.watch;
 
 import java.util.function.Consumer;
 
+/** Decides which failures of a listener are reported and which must end the program. */
 public final class ListenerFailure {
     private ListenerFailure() {
     }

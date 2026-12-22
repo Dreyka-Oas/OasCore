@@ -12,6 +12,7 @@ import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** One option of the list: its name, its controls and its reset button. */
 public abstract class OptionRow extends ListRow {
     public static final int CONTROL_WIDTH = 140;
     protected static final int NUMBER_LENGTH = 32;

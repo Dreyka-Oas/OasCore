@@ -8,6 +8,7 @@ import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import oas.dreyka.oascore.platform.Platform;
 
+/** The name and the texts of a mod in a language, with English for what is missing. */
 public interface ModTexts {
     String ENGLISH = "en_us";
 

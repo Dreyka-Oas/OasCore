@@ -23,6 +23,7 @@ import oas.dreyka.oascore.config.fixture.FileSystemSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks what is written, and that a file is always whole. */
 class ConfigFileWriterTest {
     @TempDir
     Path folder;

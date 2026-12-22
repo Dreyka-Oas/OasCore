@@ -16,6 +16,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.event.Level;
 import org.slf4j.event.SubstituteLoggingEvent;
 
+/** Checks which download link is chosen, and that a damaged table of links does no harm. */
 class DownloadLinksTest {
     private static final String TABLE = "/oascore/links.json";
     private final DownloadLinks links = new DownloadLinks(Map.of(

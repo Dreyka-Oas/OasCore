@@ -8,6 +8,7 @@ import java.util.Set;
 import oas.dreyka.oascore.config.io.LoadReport;
 import org.junit.jupiter.api.Test;
 
+/** Checks when a misspelt name is repaired. */
 class NameRepairTest {
     @Test
     void oneTypoBetweenTwoOptionsIsLeftOut() {

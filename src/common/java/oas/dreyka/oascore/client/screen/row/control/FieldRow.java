@@ -9,6 +9,7 @@ import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** A row with a text field. */
 public final class FieldRow extends OptionRow {
     private final CommitBox box;
 

@@ -13,6 +13,7 @@ import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 
+/** The panel where entries are added to a list and removed from it. */
 public final class EntriesPopup implements ListPopup {
     private static final int FRAME_INSET = 4;
 

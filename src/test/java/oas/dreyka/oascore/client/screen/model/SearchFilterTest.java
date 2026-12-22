@@ -16,6 +16,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks what a search finds. */
 class SearchFilterTest {
     @BeforeAll
     static void bootstrap() {

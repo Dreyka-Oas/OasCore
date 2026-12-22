@@ -21,6 +21,7 @@ import oas.dreyka.oascore.config.io.backup.ConfigBackup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Loads the files of a mod and keeps what was wrong for the operators. */
 public final class ConfigLoad {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
 

@@ -2,6 +2,7 @@ package oas.dreyka.oascore.config.fixture;
 
 import java.nio.charset.StandardCharsets;
 
+/** Files with bytes that are not UTF-8. */
 public final class RawBytes {
     private RawBytes() {
     }

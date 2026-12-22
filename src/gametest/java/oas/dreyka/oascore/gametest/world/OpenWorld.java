@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.server.MinecraftServer;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 
+/** A test world that is left properly at the end of a test. */
 public final class OpenWorld implements AutoCloseable {
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;

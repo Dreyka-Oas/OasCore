@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import oas.dreyka.oascore.api.option.list.ListFlavour;
 
+/** Described options ready for the tests. */
 public final class TestSchemas {
     private static final int TEXT_LENGTH = 16;
 

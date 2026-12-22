@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/** The name of a backup: its time and a number, which also put backups in order. */
 record BackupName(String stamp, int copy) implements Comparable<BackupName> {
     private static final Comparator<BackupName> WRITE_ORDER =
         Comparator.comparing(BackupName::stamp).thenComparingInt(BackupName::copy);

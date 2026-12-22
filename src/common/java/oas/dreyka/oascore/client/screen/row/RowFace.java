@@ -8,6 +8,7 @@ import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.IconButton;
 
+/** Places and draws the name, the controls and the reset button of a row. */
 final class RowFace {
     private static final int NAME_COLOR = 0xFFFFFFFF;
     private static final int HOVER_FILL = ScreenTexts.HIGHLIGHT_FILL;

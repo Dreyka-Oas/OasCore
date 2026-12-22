@@ -21,6 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.problems;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.values;
 
+/** Checks what is reported for each kind of bad list entry. */
 class ListEntryReportTest {
     @TempDir
     Path folder;

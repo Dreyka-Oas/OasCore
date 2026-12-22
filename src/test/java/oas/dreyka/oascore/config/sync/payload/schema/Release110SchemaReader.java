@@ -6,6 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import oas.dreyka.oascore.config.sync.payload.wire.WireCodec;
 import oas.dreyka.oascore.config.sync.payload.wire.WireLists;
 
+/** Reads a description of settings the way release 1.1.0 does, to check that it still can. */
 public final class Release110SchemaReader {
     private static final List<String> KNOWN_KINDS = List.of("BOOL", "INTEGER", "DECIMAL", "TEXT", "CHOICE");
     private static final WireCodec<List<String>> TEXTS = WireLists.texts();

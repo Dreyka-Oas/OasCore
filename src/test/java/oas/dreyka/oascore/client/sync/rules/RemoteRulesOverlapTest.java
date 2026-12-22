@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks the values of the server when two connections overlap. */
 class RemoteRulesOverlapTest {
     private static final Object FIRST_SERVER = new Object();
     private static final Object SECOND_SERVER = new Object();

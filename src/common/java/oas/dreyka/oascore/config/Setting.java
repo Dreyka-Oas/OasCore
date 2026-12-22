@@ -6,6 +6,7 @@ import oas.dreyka.oascore.api.option.Option;
 import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 
+/** An option with its category, its side and the place its value is kept. */
 public record Setting<T>(String category, Side side, Option<T> option, Slot<T> slot) {
     public String key() {
         return option.key();

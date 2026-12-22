@@ -7,6 +7,7 @@ import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 
+/** Holds the open popup and hands it the mouse and the keyboard first. */
 public final class PopupLayer {
     private Optional<Popup> open = Optional.empty();
 

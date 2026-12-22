@@ -14,6 +14,7 @@ import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.fixture.settings.DemoSettings;
 import org.junit.jupiter.api.Test;
 
+/** Checks the text that explains the settings. */
 class ExplanationWriterTest {
     private static final Map<String, String> ENGLISH = Map.of(
         "demo.config.sleepDistance.tooltip", "How far a mob must be from every player before it falls asleep.",

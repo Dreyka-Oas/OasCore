@@ -7,6 +7,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import oas.dreyka.oascore.config.sync.payload.wire.WireCodec;
 import oas.dreyka.oascore.config.sync.payload.wire.WireLists;
 
+/** Packet with the values of the rules in use on the server. */
 public record RuleValuesPayload(String modId, Map<String, String> values) implements OasPacket {
     public static final WireCodec<RuleValuesPayload> CODEC = WireCodec.of(RuleValuesPayload::write, RuleValuesPayload::read);
     public static final PacketKind<RuleValuesPayload> KIND =

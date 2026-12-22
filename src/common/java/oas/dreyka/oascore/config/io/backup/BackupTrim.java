@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Keeps the newest backups of a file and deletes the others. */
 final class BackupTrim {
     static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");

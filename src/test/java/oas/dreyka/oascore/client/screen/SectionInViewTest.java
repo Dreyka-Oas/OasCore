@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/** Checks which heading the left column marks while the list scrolls. */
 class SectionInViewTest {
     private static final List<Integer> TOPS = List.of(-200, 60, 250, 330);
 

@@ -12,6 +12,7 @@ import oas.dreyka.oascore.config.EditKey;
 import oas.dreyka.oascore.config.sync.payload.wire.WireCodec;
 import oas.dreyka.oascore.config.sync.payload.wire.WireLists;
 
+/** One option as the screen draws it, or one line of an option edited line by line. */
 public record OptionSchema(String key, String category, String categoryTitle, boolean display, Kind kind,
                            String name, String tooltip, String defaultText, String currentText, String min,
                            String max, int maxLength, List<String> choices, List<String> choiceNames,

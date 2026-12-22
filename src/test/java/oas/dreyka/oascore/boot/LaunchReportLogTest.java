@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.event.Level;
 import org.slf4j.event.SubstituteLoggingEvent;
 
+/** Checks the lines the install problems leave in the log. */
 class LaunchReportLogTest {
     @Test
     void writesOneEnglishLinePerTargetAndItsViolations() throws Exception {

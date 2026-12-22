@@ -12,6 +12,7 @@ import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks where the popup of choices opens and how a choice is picked. */
 class ChoicePopupTest {
     private static final int SCREEN_HEIGHT = 240;
 

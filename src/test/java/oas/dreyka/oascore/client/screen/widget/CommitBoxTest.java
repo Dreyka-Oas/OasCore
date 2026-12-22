@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.fixture.TestLetters.OUTSIDE_THE_BASIC_PLANE;
 
+/** Checks that the text box counts whole characters. */
 class CommitBoxTest {
     @BeforeAll
     static void bootstrap() {

@@ -15,6 +15,7 @@ import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import org.joml.Vector2i;
 
+/** Finds and clicks what the tests need on a screen. */
 public final class TestScreens {
     private static final int CROSS_INSET = 7;
     private static final int RELOAD_TICKS = 1200;

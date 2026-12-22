@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.keys;
 import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.textList;
 
+/** Checks which settings the screen shows and where their edits go. */
 class ScreenModelTest {
     @BeforeAll
     static void bootstrap() {

@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks which files are reported, and that nothing stops the watcher. */
 class ConfigWatcherTest {
     @TempDir
     Path folder;

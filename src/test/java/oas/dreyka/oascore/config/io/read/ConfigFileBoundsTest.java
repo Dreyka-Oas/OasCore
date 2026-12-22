@@ -13,6 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.problems;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.values;
 
+/** Checks that values out of bounds are brought back inside. */
 class ConfigFileBoundsTest {
     @TempDir
     Path folder;

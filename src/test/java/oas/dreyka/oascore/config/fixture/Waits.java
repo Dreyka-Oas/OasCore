@@ -3,6 +3,7 @@ package oas.dreyka.oascore.config.fixture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
+/** Waits for something done by another thread. */
 public final class Waits {
     private static final long PAUSE_MILLIS = 20;
 

@@ -14,6 +14,7 @@ import oas.dreyka.oascore.config.io.read.ConfigFileReader.Status;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that a file nested very deep never stops the game. */
 class DeepNestingTest {
     private static final int VERY_DEEP = 100_000;
 

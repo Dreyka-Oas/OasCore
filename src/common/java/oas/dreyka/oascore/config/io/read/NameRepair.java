@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.stream.IntStream;
 import oas.dreyka.oascore.config.io.LoadReport;
 
+/** Matches misspelt and former names with options, only when there is no doubt. */
 public final class NameRepair {
     private static final int REPAIR_DISTANCE = 2;
     private static final int SUGGESTION_DISTANCE = 4;

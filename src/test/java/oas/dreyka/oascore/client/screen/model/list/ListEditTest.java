@@ -13,6 +13,7 @@ import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.Test;
 
+/** Checks how entries are added to a list, removed from it and summed up. */
 class ListEditTest {
     private static final List<String> MOBS = List.of("minecraft:zombie", "minecraft:skeleton", "oasdemo:ghost",
         "minecraft:spider", "minecraft:husk");

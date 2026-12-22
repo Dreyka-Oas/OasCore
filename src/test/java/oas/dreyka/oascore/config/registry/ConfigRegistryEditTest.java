@@ -27,6 +27,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks edits that repeat a value or cannot be written. */
 class ConfigRegistryEditTest {
     private static final Clock CLOCK = TestClock.FIXED;
 

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.problems;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.values;
 
+/** Checks that what the JSON parser lets through is still reported. */
 class LenientFileTest {
     @TempDir
     Path folder;

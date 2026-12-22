@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.sync.payload.wire.WireTrips.roundTrip;
 import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.textList;
 
+/** Checks the longest list the network accepts. */
 class ListCapWireTest {
     private static final int CAP = ListOption.MOST_ENTRIES;
     private static final int STRUCTURE = 300;

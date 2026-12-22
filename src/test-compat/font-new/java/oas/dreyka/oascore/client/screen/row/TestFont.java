@@ -10,6 +10,7 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.RandomSource;
 
+/** A font for tests with no game window: every letter is six pixels wide. */
 public final class TestFont {
     private static final BakedGlyph GLYPH = new BakedGlyph() {
         @Override

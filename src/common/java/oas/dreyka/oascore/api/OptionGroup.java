@@ -19,6 +19,7 @@ import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Slot;
 
+/** One category of settings. Each method declares one option in it. */
 public final class OptionGroup {
     private static final Pattern CAMEL_CASE = Pattern.compile("[a-z][a-zA-Z0-9]*");
 

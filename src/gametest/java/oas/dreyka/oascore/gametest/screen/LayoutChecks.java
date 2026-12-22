@@ -8,6 +8,7 @@ import oas.dreyka.oascore.client.screen.OptionList;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 
+/** Checks that no part of the settings screen overlaps another. */
 public final class LayoutChecks {
     private LayoutChecks() {
     }

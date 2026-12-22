@@ -9,6 +9,7 @@ import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.InputForms;
 
+/** The id entries of a list. Only the form is checked: the mod that adds an id may be missing. */
 public record IdEntries(int maxLength) implements ListEntries<String> {
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
     public static final String DEFAULT_NAMESPACE = "minecraft:";

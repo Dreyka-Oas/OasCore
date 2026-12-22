@@ -6,6 +6,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.demo.DemoOptions;
 
+/** Finds the settings files of the demo mod. */
 public final class DemoFiles {
     private DemoFiles() {
     }

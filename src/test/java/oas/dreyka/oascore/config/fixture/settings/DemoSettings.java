@@ -11,6 +11,7 @@ import oas.dreyka.oascore.api.option.DoubleOption;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.TextOption;
 
+/** The settings most tests work on. */
 public final class DemoSettings {
     public final ModSettings settings;
     public final BoolOption enabled;

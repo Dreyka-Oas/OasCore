@@ -17,6 +17,7 @@ import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.io.ConfigPaths;
 
+/** Writes the text file that explains each setting of a mod. */
 public final class ExplanationWriter {
     private static final String PARAGRAPH_END = "\n\n";
 

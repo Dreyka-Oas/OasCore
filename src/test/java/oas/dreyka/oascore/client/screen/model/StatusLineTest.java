@@ -6,6 +6,7 @@ import java.util.List;
 import oas.dreyka.oascore.client.screen.model.ScreenModel.State;
 import org.junit.jupiter.api.Test;
 
+/** Checks which message wins under the list. */
 class StatusLineTest {
     @Test
     void aRefusalWinsOverEverything() {

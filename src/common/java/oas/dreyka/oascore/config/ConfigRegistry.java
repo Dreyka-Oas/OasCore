@@ -22,6 +22,7 @@ import oas.dreyka.oascore.config.storage.ConfigSave;
 import oas.dreyka.oascore.config.watch.HandEdits;
 import oas.dreyka.oascore.config.watch.OwnWrites;
 
+/** All the settings of all the mods: declared, loaded, edited, and read again after a hand edit. */
 public final class ConfigRegistry implements AutoCloseable {
     private static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_-]{1,63}");
 

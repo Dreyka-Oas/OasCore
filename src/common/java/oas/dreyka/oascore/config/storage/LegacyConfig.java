@@ -10,6 +10,7 @@ import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.io.backup.ConfigBackup;
 
+/** Moves the single file of older versions into the folder of the mod, or into the backups. */
 public final class LegacyConfig {
     private LegacyConfig() {
     }

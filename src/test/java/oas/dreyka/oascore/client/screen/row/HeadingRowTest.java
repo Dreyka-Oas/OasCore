@@ -10,6 +10,7 @@ import oas.dreyka.oascore.client.screen.OptionList;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks the titles of the list: cut, spaced and with their side. */
 class HeadingRowTest {
     @BeforeAll
     static void bootstrap() {

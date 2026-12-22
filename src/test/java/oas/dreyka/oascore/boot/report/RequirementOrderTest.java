@@ -15,6 +15,7 @@ import oas.dreyka.oascore.boot.report.InstallProblem.Kind;
 import oas.dreyka.oascore.boot.report.InstallProblem.Violation;
 import org.junit.jupiter.api.Test;
 
+/** Checks that problems read in the same order however the mods are found. */
 class RequirementOrderTest {
     private final RequirementAggregator aggregator = new RequirementAggregator(LINKS);
 

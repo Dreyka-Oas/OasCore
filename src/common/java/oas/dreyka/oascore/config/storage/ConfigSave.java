@@ -18,6 +18,7 @@ import oas.dreyka.oascore.config.watch.OwnWrites;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Saves the files of a mod. A file that could not be read or backed up is never overwritten. */
 public final class ConfigSave {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final String NOT_BACKED_UP = "OasCore could not back up {}";

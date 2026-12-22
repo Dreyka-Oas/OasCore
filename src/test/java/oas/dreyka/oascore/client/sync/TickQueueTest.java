@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
 
+/** Checks that each waiting task runs once, even after one that fails. */
 class TickQueueTest {
     @Test
     void aNoticeHandedOverByTheNetworkIsDeliveredOnceByTheNextDrain() throws InterruptedException {

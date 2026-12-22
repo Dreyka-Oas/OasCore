@@ -6,6 +6,7 @@ import java.util.List;
 import net.fabricmc.loader.api.metadata.ModDependency.Kind;
 import org.junit.jupiter.api.Test;
 
+/** Checks whose needs are read. */
 class RequirementReaderTest {
     @Test
     void readsOasModsAndOasCoreOnly() {

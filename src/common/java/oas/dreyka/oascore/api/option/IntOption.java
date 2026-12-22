@@ -8,6 +8,7 @@ import oas.dreyka.oascore.config.InputForms;
 import oas.dreyka.oascore.config.Numbers;
 import oas.dreyka.oascore.config.Slot;
 
+/** A whole number setting. The lowest or highest int as a bound leaves that side open. */
 public final class IntOption extends Option<Integer> {
     private static final BigInteger LOWEST = BigInteger.valueOf(Integer.MIN_VALUE);
     private static final BigInteger HIGHEST = BigInteger.valueOf(Integer.MAX_VALUE);

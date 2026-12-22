@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.loader.api.Version;
 
+/** One mod that is missing, too old, or of a version that does not fit. */
 public record InstallProblem(
     String targetId,
     String targetName,

@@ -17,6 +17,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that the newest backup is kept even when its file time is lost. */
 class BackupOrderTest {
     private static final Instant START = Instant.parse("2026-09-28T10:00:00Z");
 

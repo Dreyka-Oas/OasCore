@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
 import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 
+/** The forms of numbers and texts accepted, the same when typed and in a file. */
 public final class InputForms {
     private static final Pattern PLAIN_DECIMAL = Pattern.compile("[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");
 

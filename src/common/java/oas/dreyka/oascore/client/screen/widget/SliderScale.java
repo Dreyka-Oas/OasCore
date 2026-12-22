@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import oas.dreyka.oascore.config.Numbers;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** Turns a slider position into a value, and back. */
 public record SliderScale(double min, double max, int decimals) {
     public static final double MAX_SLIDER_SPAN = 1000;
     private static final int LEAST_DECIMALS = 2;

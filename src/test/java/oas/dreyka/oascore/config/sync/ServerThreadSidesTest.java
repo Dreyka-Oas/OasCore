@@ -21,6 +21,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks which thread applies a hand edit on each kind of server. */
 class ServerThreadSidesTest {
     @TempDir
     Path oasRoot;

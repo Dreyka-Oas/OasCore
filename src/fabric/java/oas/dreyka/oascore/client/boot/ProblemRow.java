@@ -20,6 +20,7 @@ import oas.dreyka.oascore.client.view.Links;
 import oas.dreyka.oascore.client.view.scroll.ScrollRow;
 import oas.dreyka.oascore.client.view.TextButton;
 
+/** One install problem of the screen. */
 public final class ProblemRow extends ScrollRow {
     public static final int MIN_HEIGHT = 30;
     public static final int BUTTON_WIDTH = 90;

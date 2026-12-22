@@ -17,6 +17,7 @@ import oas.dreyka.oascore.config.fixture.settings.FlagSettings;
 import oas.dreyka.oascore.config.fixture.settings.FlagSettings.Way;
 import org.junit.jupiter.api.Test;
 
+/** Checks how an option made of lines of flags is read, edited and written. */
 class FlagsOptionTest {
     private final FlagsOption<Way> rules = FlagSettings.standalone().rules;
 

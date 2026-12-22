@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 
+/** Checks how often a player may ask for the rules. */
 class ScreenRequestsTest {
     private static final UUID ALEX = new UUID(0, 1);
     private static final UUID STEVE = new UUID(0, 2);

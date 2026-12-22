@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import oas.dreyka.oascore.client.screen.model.list.ListEdit;
 
+/** The content of the list panel, read from the list each time. */
 record LiveEntries(Supplier<List<String>> entries, ListEdit edit, EntriesTail tail, IdSuggestions ids) implements EntriesContent {
     @Override
     public int count() {

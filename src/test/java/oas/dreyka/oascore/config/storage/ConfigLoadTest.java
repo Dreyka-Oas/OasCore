@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks how unusual files are loaded and what is kept of them. */
 class ConfigLoadTest {
     private static final Clock CLOCK = TestClock.FIXED;
 

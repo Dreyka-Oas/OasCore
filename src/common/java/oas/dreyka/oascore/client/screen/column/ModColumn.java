@@ -15,6 +15,7 @@ import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.scroll.ScrollList;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** The left column, with the mods and their categories. */
 public final class ModColumn extends ScrollList<ColumnItem> {
     public static final int WIDTH = 130;
     public static final int COMPACT_WIDTH = 36;

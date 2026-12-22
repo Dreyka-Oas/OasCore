@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.junit.jupiter.api.Test;
 
+/** Checks the icon shown for a mod without one. */
 class ModIconsTest {
     @Test
     void aModWithoutIconGetsANeutralSpriteRatherThanTheOasMark() {

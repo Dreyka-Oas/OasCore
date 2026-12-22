@@ -1,5 +1,6 @@
 package oas.dreyka.oascore.client.screen.model;
 
+/** Picks the one message shown under the list. */
 public enum StatusLine {
     NONE(""),
     REFUSAL(""),

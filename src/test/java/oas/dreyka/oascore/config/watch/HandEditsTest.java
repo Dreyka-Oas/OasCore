@@ -15,6 +15,7 @@ import oas.dreyka.oascore.api.Side;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks which changes count as hand edits and where they are read again. */
 class HandEditsTest {
     @TempDir
     Path folder;

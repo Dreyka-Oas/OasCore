@@ -17,6 +17,7 @@ import oas.dreyka.oascore.client.view.Click;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 
+/** The box where a new entry is typed. */
 final class EntriesField {
     private static final Component ADD = Component.translatable("oascore.screen.list.add");
     private static final Component HINT = ADD.copy().withStyle(style -> style.withColor(ScreenTexts.GREY_RGB));

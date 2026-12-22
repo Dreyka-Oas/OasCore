@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/** Checks which failures end the program. */
 class ListenerFailureTest {
     @Test
     void onlyAMachineErrorOtherThanAStackOverflowEndsTheProgram() {

@@ -15,6 +15,7 @@ import oas.dreyka.oascore.client.view.scroll.ScrollList;
 import oas.dreyka.oascore.client.view.scroll.ScrollRow;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** The scrolling list of options, with a heading for each mod and category. */
 public final class OptionList extends ScrollList<ListRow> {
     public static final int ROW_HEIGHT = 24;
     public static final int STACKED_ROW_HEIGHT = 36;

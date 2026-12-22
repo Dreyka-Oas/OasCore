@@ -9,6 +9,7 @@ import net.fabricmc.loader.api.metadata.version.VersionComparisonOperator;
 import net.fabricmc.loader.api.metadata.version.VersionPredicate;
 import oas.dreyka.oascore.boot.report.InstallProblem.Minimum;
 
+/** What one mod asks of another. */
 public record Requirement(String targetId, List<VersionPredicate> anyOf, String requesterName) {
     public Requirement {
         anyOf = List.copyOf(anyOf);

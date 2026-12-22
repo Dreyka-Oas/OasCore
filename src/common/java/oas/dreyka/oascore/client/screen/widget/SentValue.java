@@ -2,6 +2,7 @@ package oas.dreyka.oascore.client.screen.widget;
 
 import java.util.Optional;
 
+/** Remembers what was shown, sent and refused, so the same text is not sent twice. */
 public final class SentValue {
     private String shown = "";
     private Optional<String> waiting = Optional.empty();

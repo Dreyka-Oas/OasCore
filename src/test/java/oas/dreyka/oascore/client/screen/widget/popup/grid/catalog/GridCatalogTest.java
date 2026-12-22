@@ -10,6 +10,7 @@ import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks the order and the search of the grid of icons. */
 class GridCatalogTest {
     @BeforeAll
     static void bootstrap() {

@@ -9,6 +9,7 @@ import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.InputForms;
 
+/** The decimal entries of a list, kept between two bounds. */
 public record DecimalEntries(double min, double max) implements ListEntries<Double> {
     @Override
     public Parsed<Double> fromJson(JsonElement element) {

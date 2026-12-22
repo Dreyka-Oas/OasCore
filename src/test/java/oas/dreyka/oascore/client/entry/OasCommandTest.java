@@ -17,6 +17,7 @@ import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks how the chat command reads and completes the name of a mod. */
 class OasCommandTest {
     @TempDir
     Path oasRoot;

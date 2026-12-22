@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Assumptions;
 
+/** Prepares file trouble for the tests. */
 public final class FileSystemSupport {
     private FileSystemSupport() {
     }

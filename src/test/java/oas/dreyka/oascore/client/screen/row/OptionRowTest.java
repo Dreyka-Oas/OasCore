@@ -26,6 +26,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks the controls of a row, and what it shows when an edit cannot leave. */
 class OptionRowTest {
     private static final SettingEditor OFFLINE = (modId, key, text, done) -> {
         throw new IllegalStateException("Cannot send packets when not in game!");

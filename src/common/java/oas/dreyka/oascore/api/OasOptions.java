@@ -5,6 +5,7 @@ import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
 
+/** The settings of one mod, declared by category and side. */
 public final class OasOptions {
     private final ModSettings settings;
 

@@ -5,6 +5,7 @@ import com.google.gson.JsonPrimitive;
 import java.util.Optional;
 import oas.dreyka.oascore.config.Slot;
 
+/** An on or off setting. */
 public final class BoolOption extends Option<Boolean> {
     public BoolOption(String key, boolean defaultValue, Slot<Boolean> slot) {
         super(key, defaultValue, slot);

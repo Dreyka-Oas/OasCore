@@ -6,6 +6,7 @@ import java.util.Set;
 import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.client.screen.IdLookup;
 
+/** The known ids that match what is being typed. */
 public final class IdSuggestions {
     static final int MOST_SHOWN = 6;
 

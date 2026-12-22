@@ -14,6 +14,7 @@ import oas.dreyka.oascore.client.screen.widget.SliderScale;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** A row with a slider, replaced by a text field to type an exact number. */
 public final class SliderRow extends OptionRow {
     private final NumberSlider slider;
     private final CommitBox box;

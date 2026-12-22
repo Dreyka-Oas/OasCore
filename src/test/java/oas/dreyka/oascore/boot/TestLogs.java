@@ -6,6 +6,7 @@ import org.slf4j.event.EventRecordingLogger;
 import org.slf4j.event.SubstituteLoggingEvent;
 import org.slf4j.helpers.SubstituteLogger;
 
+/** A logger that records its lines for a test. */
 public final class TestLogs {
     private TestLogs() {
     }

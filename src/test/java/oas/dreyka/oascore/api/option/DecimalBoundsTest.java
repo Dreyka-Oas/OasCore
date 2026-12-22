@@ -9,6 +9,7 @@ import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.api.option.ParsedChecks.assertRefused;
 
+/** Checks decimal options with a bound missing. */
 class DecimalBoundsTest {
     @Test
     void aMissingUpperBoundIsPositiveInfinity() {

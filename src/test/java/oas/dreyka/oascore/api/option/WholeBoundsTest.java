@@ -6,6 +6,7 @@ import java.util.Optional;
 import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
 
+/** Checks whole number options with a bound missing. */
 class WholeBoundsTest {
     @Test
     void aMissingUpperBoundLeavesTheMaximumOpen() {

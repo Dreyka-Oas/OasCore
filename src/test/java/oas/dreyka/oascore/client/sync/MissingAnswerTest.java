@@ -11,6 +11,7 @@ import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import org.junit.jupiter.api.Test;
 
+/** Checks the edits the server never answers. */
 class MissingAnswerTest {
     private static final EditOutcome DROPPED = EditOutcome.refused("", Refusal.of(Refusal.Reason.TOO_FAST));
 

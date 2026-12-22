@@ -16,6 +16,7 @@ import oas.dreyka.oascore.gametest.screen.TestScreens;
 import oas.dreyka.oascore.gametest.world.DemoRules;
 import org.joml.Vector2i;
 
+/** Checks that a still pointer keeps the keyboard choice and that Tab stays in the list panel. */
 public final class PopupKeysClientGameTest implements FabricClientGameTest {
     private static final int FIRST_ROW_OFFSET = 10;
     private static final int SETTLE_TICKS = 20;

@@ -12,6 +12,7 @@ import java.util.Optional;
 import oas.dreyka.oascore.boot.report.InstallProblem.Kind;
 import org.junit.jupiter.api.Test;
 
+/** Checks which needs become a problem and what each problem says. */
 class RequirementAggregatorTest {
     private final RequirementAggregator aggregator = new RequirementAggregator(LINKS);
 

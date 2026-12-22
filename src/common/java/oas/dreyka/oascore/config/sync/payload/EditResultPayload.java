@@ -7,6 +7,7 @@ import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.sync.payload.wire.WireCodec;
 import oas.dreyka.oascore.config.sync.payload.wire.WireLists;
 
+/** Packet with the answer of the server to an edit. */
 public record EditResultPayload(String modId, String key, String currentText, String reason, List<String> arguments)
     implements OasPacket {
     private static final WireCodec<List<String>> TEXTS = WireLists.texts();

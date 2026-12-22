@@ -21,6 +21,7 @@ import oas.dreyka.oascore.api.option.list.ListFlavour;
 import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** Adds and removes entries of a list, with the same checks as the option itself. */
 public final class ListEdit {
 
     private final ListOption<?> option;

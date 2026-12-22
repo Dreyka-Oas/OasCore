@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/** Marks the greeting, so the log shows that the mixins of a test mod are applied. */
 @Mixin(FixtureApi.class)
 abstract class FixtureApiMixin {
     @Inject(method = "greet", at = @At("RETURN"), cancellable = true)

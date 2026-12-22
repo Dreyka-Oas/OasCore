@@ -21,6 +21,7 @@ import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 import oas.dreyka.oascore.gametest.world.DemoFiles;
 
+/** Checks on a running server who may edit a rule, and that a hand edit of the file applies. */
 public final class RuleEditGameTest {
     private static final Path RULES = DemoFiles.file(Side.RULES);
 

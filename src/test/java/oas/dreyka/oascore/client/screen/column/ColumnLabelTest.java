@@ -6,6 +6,7 @@ import java.util.function.ToIntFunction;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
+/** Checks that the names in the left column never pass its width. */
 class ColumnLabelTest {
     private static final ToIntFunction<String> SIX_WIDE = text -> text.length() * 6;
     private static final ColumnHooks HOOKS = new ColumnHooks(SIX_WIDE, modId -> { }, (modId, category) -> { },

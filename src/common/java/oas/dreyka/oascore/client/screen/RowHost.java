@@ -6,6 +6,7 @@ import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 
+/** What a row needs from the screen around it. */
 public interface RowHost {
     ScreenModel model();
 

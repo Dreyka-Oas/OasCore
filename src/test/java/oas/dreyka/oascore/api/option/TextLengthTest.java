@@ -9,6 +9,7 @@ import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.fixture.TestLetters.OUTSIDE_THE_BASIC_PLANE;
 
+/** Checks that text limits count whole characters. */
 class TextLengthTest {
     @Test
     void aCharacterOutsideTheBasicPlaneCountsOnce() {

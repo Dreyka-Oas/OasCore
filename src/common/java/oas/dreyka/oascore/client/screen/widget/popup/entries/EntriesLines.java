@@ -10,6 +10,7 @@ import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.config.Numbers;
 
+/** Draws the entries of the list panel, their remove crosses and the scrollbar. */
 final class EntriesLines {
     private static final int TEXT_DROP = 4;
     private static final int CROSS_DROP = 1;

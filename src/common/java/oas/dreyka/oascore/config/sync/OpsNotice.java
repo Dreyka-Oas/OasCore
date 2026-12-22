@@ -14,6 +14,7 @@ import oas.dreyka.oascore.config.io.ConfigPaths;
 import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.watch.BrokenFile;
 
+/** Tells the operators about broken files and problems found. */
 public final class OpsNotice {
     private static final String LOAD_PROBLEMS = "oascore.notice.load_problems";
     private static final Map<String, String> ENGLISH = LangFile.read(ModTexts.ENGLISH);

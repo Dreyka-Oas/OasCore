@@ -15,6 +15,7 @@ import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.api.option.list.ListEntries;
 import oas.dreyka.oascore.config.InputForms;
 
+/** Reads, checks and writes a whole list. */
 public final class ListValues<E> {
     private final ListEntries<E> entries;
     private final int maxEntries;

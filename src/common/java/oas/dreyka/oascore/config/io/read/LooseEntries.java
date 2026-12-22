@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.config.io.LoadReport;
 
+/** Finds the list entries written without quotes, which the JSON parser accepts without a word. */
 final class LooseEntries {
     private static final Pattern NUMBER = Pattern.compile("-?(0|[1-9]\\d*)(\\.\\d+)?([eE][+-]?\\d+)?");
     private static final Set<String> WORDS = Set.of("true", "false", "null");

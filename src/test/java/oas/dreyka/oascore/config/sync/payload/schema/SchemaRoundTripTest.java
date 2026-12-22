@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.option;
 
+/** Checks that lists and flags cross the network, and that an older reader skips them. */
 class SchemaRoundTripTest {
     @BeforeAll
     static void bootstrap() {

@@ -7,6 +7,7 @@ import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.InputForms;
 
+/** The text entries of a list, each limited in characters. */
 public record TextEntries(int maxLength) implements ListEntries<String> {
     @Override
     public Parsed<String> fromJson(JsonElement element) {

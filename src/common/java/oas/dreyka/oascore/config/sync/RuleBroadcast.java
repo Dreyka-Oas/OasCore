@@ -15,6 +15,7 @@ import oas.dreyka.oascore.config.sync.payload.wire.WireLists;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 import oas.dreyka.oascore.platform.ServerNetwork;
 
+/** Sends the values of the rules to the players, split so each packet stays small enough. */
 public final class RuleBroadcast {
     private RuleBroadcast() {
     }

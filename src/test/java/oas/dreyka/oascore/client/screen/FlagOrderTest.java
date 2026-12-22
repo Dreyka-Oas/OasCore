@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.keys;
 
+/** Checks the order of the lines of an option made of flags. */
 class FlagOrderTest {
     @BeforeAll
     static void bootstrap() {

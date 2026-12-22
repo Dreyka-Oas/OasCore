@@ -26,6 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks what the start and the end of a connection change on the client. */
 class ConnectionWiringTest {
     private static final Object SERVER = new Object();
     private static final Object OLD_SERVER = new Object();

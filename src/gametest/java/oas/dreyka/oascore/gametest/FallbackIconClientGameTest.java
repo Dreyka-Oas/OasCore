@@ -12,6 +12,7 @@ import oas.dreyka.oascore.demo.DemoOptions;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 
+/** Checks the neutral icon shown for a mod without one, on a wide and a narrow screen. */
 public final class FallbackIconClientGameTest implements FabricClientGameTest {
     private static final Identifier FALLBACK = Identifier.fromNamespaceAndPath("oascore", "icon/unknown_mod");
     private static final int SETTLE_TICKS = 10;

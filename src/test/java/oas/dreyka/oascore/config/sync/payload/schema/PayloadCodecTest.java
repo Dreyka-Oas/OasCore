@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.sync.payload.wire.WireTrips.roundTrip;
 
+/** Checks that each packet is read as it was written. */
 class PayloadCodecTest {
     @BeforeAll
     static void bootstrap() {

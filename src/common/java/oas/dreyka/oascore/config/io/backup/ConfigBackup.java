@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import oas.dreyka.oascore.config.io.ConfigPaths;
 
+/** Puts a settings file in the backups before it is rewritten. */
 public final class ConfigBackup {
     private ConfigBackup() {
     }

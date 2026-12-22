@@ -10,6 +10,7 @@ import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 
+/** A category in the left column. */
 final class CategoryItem extends ColumnItem {
     private static final int CATEGORY_COLOR = ScreenTexts.GREY;
     private static final int ACTIVE_COLOR = 0xFFFFFFFF;

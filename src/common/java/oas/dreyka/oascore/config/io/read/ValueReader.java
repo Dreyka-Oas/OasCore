@@ -16,6 +16,7 @@ import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.io.LoadReport;
 import oas.dreyka.oascore.config.io.read.ConfigFileReader.Found;
 
+/** Reads the value of one option, brings it inside its bounds and reports what was wrong. */
 final class ValueReader {
     private ValueReader() {
     }

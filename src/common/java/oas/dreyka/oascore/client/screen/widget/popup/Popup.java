@@ -5,6 +5,7 @@ import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 
+/** A panel above the screen that belongs to one option. */
 public interface Popup {
     String modId();
 

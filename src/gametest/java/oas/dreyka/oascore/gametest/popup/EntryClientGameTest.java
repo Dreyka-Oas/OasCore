@@ -23,6 +23,7 @@ import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.gametest.mixin.ChatComponentAccessor;
 
+/** Opens the settings screen by each way in: the pause menu, the chat command and Mod Menu. */
 public final class EntryClientGameTest implements FabricClientGameTest {
     private static final List<String> LANGUAGES = List.of("fr_fr", "en_us");
     private static final Component PAUSE_BUTTON = Component.translatable("oascore.pause.button");

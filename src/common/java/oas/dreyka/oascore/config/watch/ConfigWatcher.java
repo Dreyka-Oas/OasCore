@@ -22,6 +22,7 @@ import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Watches the settings folders and reports a file once nothing writes to it any more. */
 public final class ConfigWatcher implements AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final long QUIET_MILLIS = 250;

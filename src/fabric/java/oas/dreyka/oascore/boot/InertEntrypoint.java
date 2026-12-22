@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
+/** Stands in for the entrypoint of a mod that must not start: does nothing and gives neutral answers. */
 public final class InertEntrypoint implements InvocationHandler {
     private final Class<?> type;
 

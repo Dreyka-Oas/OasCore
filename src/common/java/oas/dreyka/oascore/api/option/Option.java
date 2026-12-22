@@ -9,6 +9,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.config.Slot;
 
+/** One setting: its key, its default, its current value, and how a text becomes a value. */
 public abstract sealed class Option<T> permits BoolOption, IntOption, DoubleOption, TextOption, ChoiceOption, ListOption,
     FlagsOption {
     private static final Pattern KEY = Pattern.compile("[a-z][a-zA-Z0-9]*");

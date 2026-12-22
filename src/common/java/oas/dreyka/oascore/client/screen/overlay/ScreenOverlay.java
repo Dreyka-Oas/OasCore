@@ -20,6 +20,7 @@ import oas.dreyka.oascore.client.view.Click;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 
+/** What lies above the list: the open popup, the status line and the refusals. */
 public final class ScreenOverlay implements RowHost {
     private final Screen screen;
     private final ScreenModel model;

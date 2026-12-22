@@ -8,6 +8,7 @@ import oas.dreyka.oascore.client.screen.model.SearchFilter;
 import oas.dreyka.oascore.client.screen.model.StatusLine;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** What the screen shows: the selected mod or the search results, and the status line. */
 public final class ScreenContent {
     private final ScreenModel model;
     private String selectedMod;

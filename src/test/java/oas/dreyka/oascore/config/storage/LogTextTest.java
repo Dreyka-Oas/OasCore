@@ -9,6 +9,7 @@ import java.util.Random;
 import oas.dreyka.oascore.config.io.LoadReport;
 import org.junit.jupiter.api.Test;
 
+/** Checks that a text from a file cannot break a line of the log. */
 class LogTextTest {
     @Test
     void controlCharactersAreWrittenAsCodes() {

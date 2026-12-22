@@ -9,6 +9,7 @@ import oas.dreyka.oascore.boot.text.BootText;
 import oas.dreyka.oascore.boot.text.ProblemText;
 import org.slf4j.Logger;
 
+/** Writes the problems of the install to the log. */
 public final class LaunchReportLog {
     private LaunchReportLog() {
     }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/** Checks the list shown while edits wait for their answer. */
 class PendingEntriesTest {
     private static final List<String> CONFIRMED = List.of("minecraft:zombie");
 

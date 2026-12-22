@@ -14,6 +14,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks a removed entry still waiting when the server leaves. */
 class EntriesDisconnectTest {
     private static final List<String> CONFIRMED = List.of("creeper", "skeleton", "zombie");
 

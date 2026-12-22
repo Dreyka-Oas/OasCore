@@ -14,6 +14,7 @@ import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.fixture.TestLetters.OUTSIDE_THE_BASIC_PLANE;
 
+/** Checks how single list entries are written and counted. */
 class ListEntryFormTest {
     private final ListOption<Double> numbers = ListOption.decimals("chances", List.of(), 0, 1000, 8, new Slot<>(List.of()));
     private final ListOption<Integer> whole = ListOption.integers("levels", List.of(), 0, 100, 8, new Slot<>(List.of()));

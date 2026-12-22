@@ -8,6 +8,7 @@ import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.sync.payload.OpenScreenRequestPayload;
 import oas.dreyka.oascore.game.Players;
 
+/** Who may open the settings screen, and what the others are told. */
 public final class OpenRights {
     static final String OPERATORS_ONLY = "oascore.command.reserved";
     static final String NO_OASCORE = "oascore.command.no_oascore";

@@ -10,6 +10,7 @@ import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
 
+/** Records the lines OasCore logs during a test. */
 public final class LogLines implements AutoCloseable {
     private final Logger logger = (Logger) LogManager.getLogger("OasCore");
     private final Level levelBefore = logger.getLevel();

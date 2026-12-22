@@ -4,6 +4,7 @@ import oas.dreyka.oascore.config.ModTexts;
 
 import java.util.Map;
 
+/** A mod with a name and no translation. */
 public final class TestTexts {
     public static final ModTexts NONE = new ModTexts() {
         @Override

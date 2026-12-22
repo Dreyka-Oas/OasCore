@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.function.ToIntFunction;
 import org.junit.jupiter.api.Test;
 
+/** Checks how a long text is cut. */
 class ShortTextTest {
     private static final ToIntFunction<String> SIX_WIDE = text -> text.length() * 6;
 

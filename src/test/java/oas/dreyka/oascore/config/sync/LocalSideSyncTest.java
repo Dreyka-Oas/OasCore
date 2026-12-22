@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that settings kept on one computer never cross the network. */
 class LocalSideSyncTest {
     private static final Object SERVER = new Object();
 

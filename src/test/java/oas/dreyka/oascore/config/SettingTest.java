@@ -13,6 +13,7 @@ import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.api.option.Refusal;
 import org.junit.jupiter.api.Test;
 
+/** Checks when an edit is stored, saved and announced. */
 class SettingTest {
     private final Slot<Integer> slot = new Slot<>(48);
     private final IntOption option = new IntOption("sleepDistance", 48, 8, 256, slot);

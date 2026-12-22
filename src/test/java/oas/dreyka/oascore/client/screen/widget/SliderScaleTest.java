@@ -10,6 +10,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema.Kind;
 import org.junit.jupiter.api.Test;
 
+/** Checks the values a slider can reach. */
 class SliderScaleTest {
     private static final SliderScale DISTANCE = new SliderScale(8, 256, 0);
     private static final SliderScale CHANCE = new SliderScale(0, 1, 2);

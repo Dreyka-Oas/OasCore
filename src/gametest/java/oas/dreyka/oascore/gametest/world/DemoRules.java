@@ -5,6 +5,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.demo.DemoOptions;
 
+/** Changes the rules of the demo mod. */
 public final class DemoRules {
     private DemoRules() {
     }

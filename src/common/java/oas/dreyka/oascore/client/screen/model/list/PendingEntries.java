@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+/** The lists sent and not answered yet, so a second edit builds on the first. */
 public final class PendingEntries {
     private final NavigableMap<Long, List<String>> waiting = new TreeMap<>();
     private long nextRequest;

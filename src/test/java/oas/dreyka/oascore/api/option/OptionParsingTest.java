@@ -13,6 +13,7 @@ import oas.dreyka.oascore.config.fixture.TestLetters;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.api.option.ParsedChecks.assertRefused;
 
+/** Checks how each kind of option reads a text or a JSON value. */
 class OptionParsingTest {
     @Test
     void wholeNumbersAreReadThenChecked() {

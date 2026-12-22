@@ -8,6 +8,7 @@ import oas.dreyka.oascore.config.EditKey;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.Setting;
 
+/** Applies an edit to the files of this computer. */
 public record LocalEditor(ConfigRegistry registry, List<Side> sides) implements SettingEditor {
     public LocalEditor(ConfigRegistry registry, Side side) {
         this(registry, List.of(side));

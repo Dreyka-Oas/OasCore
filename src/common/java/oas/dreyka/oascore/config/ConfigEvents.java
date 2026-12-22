@@ -13,6 +13,7 @@ import oas.dreyka.oascore.config.watch.ListenerFailure;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Tells listeners about changed rules, broken files and problems found. */
 public final class ConfigEvents {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
 

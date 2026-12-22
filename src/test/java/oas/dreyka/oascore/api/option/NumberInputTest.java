@@ -10,6 +10,7 @@ import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.api.option.ParsedChecks.assertRefused;
 
+/** Checks that a number typed and the same one in a file are treated alike. */
 class NumberInputTest {
     private final DoubleOption decimal = new DoubleOption("wakeChance", 0.25, -100, 100, new Slot<>(0.25));
     private final IntOption whole = new IntOption("sleepDistance", 48, 8, 256, new Slot<>(48));

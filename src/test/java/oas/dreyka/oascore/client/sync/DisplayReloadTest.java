@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that a hand edit waits for the client tick. */
 class DisplayReloadTest {
     @TempDir
     Path folder;

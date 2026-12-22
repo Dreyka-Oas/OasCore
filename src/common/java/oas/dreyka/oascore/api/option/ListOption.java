@@ -14,6 +14,7 @@ import oas.dreyka.oascore.api.option.list.TextEntries;
 import oas.dreyka.oascore.api.option.list.values.ListValues;
 import oas.dreyka.oascore.config.Slot;
 
+/** A setting that holds a list of texts, numbers or ids, up to a set number of entries. */
 public final class ListOption<E> extends Option<List<E>> {
     public static final int DEFAULT_MAX_ENTRIES = 64;
     public static final int MOST_ENTRIES = 256;

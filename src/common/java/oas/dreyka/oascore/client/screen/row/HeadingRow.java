@@ -12,6 +12,7 @@ import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.ListFrame;
 
+/** The title above the options of a mod or a category. */
 public final class HeadingRow extends ListRow {
     private static final int TITLE_COLOR = 0xFFFFFFFF;
     private static final int SUBTITLE_COLOR = ScreenTexts.GREY;

@@ -14,6 +14,7 @@ import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.TextButton;
 import oas.dreyka.oascore.client.view.ViewScreen;
 
+/** The screen that lists the install problems, with a download button for each. */
 public final class InstallProblemScreen extends ViewScreen {
     private static final int LIST_TOP = 60;
     private static final int FOOTER = 40;

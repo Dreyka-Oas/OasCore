@@ -19,6 +19,7 @@ import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import oas.dreyka.oascore.client.screen.widget.NumberSlider;
 
+/** Steps shared by the tests of the settings screen: wait, open, check. */
 public final class ScreenSteps {
     private ScreenSteps() {
     }

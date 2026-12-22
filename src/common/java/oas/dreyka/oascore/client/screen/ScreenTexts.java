@@ -14,6 +14,7 @@ import oas.dreyka.oascore.client.screen.model.list.ListEdit;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** The texts and colours shared by the parts of the screen. */
 public final class ScreenTexts {
     public static final int GREY = 0xFFA0A0A0;
     public static final int HIGHLIGHT_FILL = 0x1AFFFFFF;

@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/** Checks that the mod is compiled for the Java release it declares. */
 class JavaReleaseTest {
     private static final String JAVA_RELEASE_PROPERTY = "oascore.javaRelease";
     private static final String OWN_CLASS_FILE = "OasCoreMod.class";

@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/** Checks that the highest minimum version wins in any order. */
 class MinimumOrderTest {
     private final RequirementAggregator aggregator = new RequirementAggregator(LINKS);
 

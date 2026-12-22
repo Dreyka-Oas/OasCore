@@ -7,6 +7,7 @@ import oas.dreyka.oascore.boot.report.InstallReport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Stops a server whose install has problems. A client shows them on a screen instead. */
 public final class OasCorePreLaunch implements PreLaunchEntrypoint {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
 

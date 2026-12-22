@@ -8,6 +8,7 @@ import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.InputForms;
 
+/** The whole number entries of a list, kept between two bounds. */
 public record IntegerEntries(int min, int max) implements ListEntries<Integer> {
     @Override
     public Parsed<Integer> fromJson(JsonElement element) {

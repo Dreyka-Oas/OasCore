@@ -8,6 +8,7 @@ import oas.dreyka.oascore.api.option.Option.Parsed;
 import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
 
+/** Checks what the constructors of the options refuse. */
 class OptionContractTest {
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})

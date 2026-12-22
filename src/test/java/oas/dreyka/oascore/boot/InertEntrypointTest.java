@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import net.fabricmc.api.ModInitializer;
 import org.junit.jupiter.api.Test;
 
+/** Checks that the stand-in of a mod that must not start does nothing. */
 class InertEntrypointTest {
     public interface Sample {
         void start();

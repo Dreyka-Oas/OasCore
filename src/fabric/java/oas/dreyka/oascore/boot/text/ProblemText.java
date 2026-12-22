@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.fabricmc.loader.api.Version;
 import oas.dreyka.oascore.boot.report.InstallProblem;
 
+/** Puts versions and the mods asking for them into words. */
 public final class ProblemText {
     private ProblemText() {
     }

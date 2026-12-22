@@ -12,6 +12,7 @@ import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 import org.junit.jupiter.api.Test;
 
+/** Checks the waiting edits when a connection starts or ends. */
 class RemoteEditorConnectionTest {
     private static final EditResultPayload ACCEPTED =
         EditResultPayload.of("demo", "sleepDistance", EditOutcome.accepted("100"));

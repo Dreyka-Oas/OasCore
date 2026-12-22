@@ -14,6 +14,7 @@ import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks that each edit sent to the server gets its own answer. */
 class RemoteEditorTest {
     @BeforeAll
     static void bootstrap() {

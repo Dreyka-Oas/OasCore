@@ -5,6 +5,7 @@ import oas.dreyka.oascore.api.TestOptions;
 import oas.dreyka.oascore.api.option.IntOption;
 import oas.dreyka.oascore.config.ModSettings;
 
+/** Settings with a rule and an option kept on one computer. */
 public final class MachineSettings {
     public final IntOption speed;
     public final IntOption cpuThreads;

@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks what is remembered after a save that failed. */
 class OwnWritesTest {
     @TempDir
     Path folder;

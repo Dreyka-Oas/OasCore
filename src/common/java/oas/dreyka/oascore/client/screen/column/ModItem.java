@@ -9,6 +9,7 @@ import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
 
+/** A mod in the left column, with its icon and its name. */
 final class ModItem extends ColumnItem {
     private static final int NAME_COLOR = 0xFFFFFFFF;
     private static final int LEAST_TEXT_WIDTH = 24;

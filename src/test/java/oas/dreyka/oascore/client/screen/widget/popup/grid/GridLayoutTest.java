@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/** Checks the size and the scrolling of the grid of icons. */
 class GridLayoutTest {
     @Test
     void theWindowStaysInsideTheSmallestScreen() {

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+/** Checks the key of an edit, for a whole option and for one line of it. */
 class EditKeyTest {
     @Test
     void aKeyWithoutALineAimsAtTheWholeOption() {

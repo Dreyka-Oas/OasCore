@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.event.Level;
 import org.slf4j.event.SubstituteLoggingEvent;
 
+/** Checks when a quick play is stopped, and what the log says then. */
 class InstallProblemGateTest {
     private final Queue<SubstituteLoggingEvent> events = new ArrayDeque<>();
     private final Logger logger = TestLogs.recording(events);

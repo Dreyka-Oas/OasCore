@@ -14,6 +14,7 @@ import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.sync.payload.RuleValuesPayload;
 
+/** Puts the rules of the server over the local ones until the connection ends. Never saved here. */
 public final class RemoteRules {
     private final ConfigRegistry registry;
     private final Executor listeners;

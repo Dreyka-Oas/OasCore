@@ -9,6 +9,7 @@ import java.util.function.BiFunction;
 import java.util.regex.Pattern;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** Finds options by name or key. Case, accents and ligatures do not matter. */
 public final class SearchFilter {
     private static final Pattern ACCENTS = Pattern.compile("\\p{M}+");
     private static final Map<String, String> LIGATURES = Map.of("œ", "oe", "æ", "ae", "ø", "o", "ł", "l", "ß", "ss");

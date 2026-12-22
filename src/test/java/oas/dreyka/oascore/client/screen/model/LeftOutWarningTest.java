@@ -17,6 +17,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.TestSchemas;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks that an option the screen cannot draw is reported once. */
 class LeftOutWarningTest {
     @BeforeAll
     static void bootstrap() {

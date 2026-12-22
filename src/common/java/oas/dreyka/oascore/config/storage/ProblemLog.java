@@ -6,6 +6,7 @@ import oas.dreyka.oascore.config.io.LoadReport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Logs the first problems of a file, then only how many are left. */
 final class ProblemLog {
     static final int LISTED = 20;
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");

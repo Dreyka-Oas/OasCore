@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/** Checks the row of an option made of flags. */
 class FlagsRowTest {
     /** The row of a 427 pixels wide screen, the usual window at its usual scale. */
     private static final int NARROWEST = 276;

@@ -13,6 +13,7 @@ import oas.dreyka.oascore.client.screen.widget.CommitBox;
 import net.minecraft.client.gui.components.AbstractWidget;
 import org.joml.Vector2i;
 
+/** Checks the keys, the double click and the wheel on the settings screen. */
 final class KeyboardChecks {
     private KeyboardChecks() {
     }

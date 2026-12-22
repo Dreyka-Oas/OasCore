@@ -15,6 +15,7 @@ import oas.dreyka.oascore.config.io.LoadReport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks where the single file of older versions goes. */
 class LegacyConfigTest {
     private final Clock clock = TestClock.FIXED;
 

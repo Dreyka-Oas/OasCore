@@ -16,6 +16,7 @@ import oas.dreyka.oascore.boot.report.InstallProblem;
 import oas.dreyka.oascore.config.LangFile;
 import org.junit.jupiter.api.Test;
 
+/** Checks the texts shown before the game starts, in both languages. */
 class BootTextTest {
     @Test
     void everyFrenchVariantReadsFrench() {

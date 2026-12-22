@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.loader.api.metadata.ModDependency.Kind;
 
+/** Collects what OasCore and the mods using it ask for, minus what Fabric already checks. */
 public final class RequirementReader {
     public static final String OASCORE_ID = "oascore";
     private static final Set<String> CHECKED_BY_FABRIC = Set.of("minecraft", "fabricloader");

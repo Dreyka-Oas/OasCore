@@ -20,6 +20,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
 
+/** Writes a file through a temporary one, so a crash never leaves half a file. */
 public final class ConfigFileWriter {
     private static final int MAX_LINKS = 40;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();

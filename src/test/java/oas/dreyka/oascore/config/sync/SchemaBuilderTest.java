@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.option;
 
+/** Checks how settings are described for the screen. */
 class SchemaBuilderTest {
     private static final ModTexts FRENCH = new ModTexts() {
         @Override

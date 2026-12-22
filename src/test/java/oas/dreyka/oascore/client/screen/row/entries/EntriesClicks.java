@@ -10,6 +10,7 @@ import oas.dreyka.oascore.client.screen.widget.popup.entries.EntriesPopup;
 import oas.dreyka.oascore.client.view.ViewButton;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** Opens the list panel and clicks its crosses for the tests. */
 final class EntriesClicks {
     static final OptionSchema WORDS = new OptionSchema("bannedWords", "limits", "Limits", false,
         OptionSchema.Kind.LIST, "Banned words", "", "[\"creeper\"]", "[\"creeper\",\"skeleton\",\"zombie\"]", "", "", 16,

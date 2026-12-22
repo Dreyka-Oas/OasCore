@@ -24,6 +24,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks what a row shows after each answer of the server. */
 class RowAnswerTest {
     private static final OptionSchema SLEEP_DISTANCE = new OptionSchema("sleepDistance", "general", "General", false,
         OptionSchema.Kind.INTEGER, "Sleep distance", "", "48", "48", "8", "256", 0, List.of(), List.of());

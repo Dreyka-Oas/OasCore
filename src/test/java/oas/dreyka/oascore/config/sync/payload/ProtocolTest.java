@@ -11,6 +11,7 @@ import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.junit.jupiter.api.Test;
 
+/** Checks that names sent over the network change only with the protocol number. */
 class ProtocolTest {
     private static final Map<Integer, List<String>> KINDS_BY_PROTOCOL = Map.of(
         1, List.of("BOOL", "INTEGER", "DECIMAL", "TEXT", "CHOICE", "LIST", "FLAGS"));

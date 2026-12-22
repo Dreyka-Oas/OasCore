@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.view.KeyPress;
 
+/** A text box that sends its text on Enter or when it loses the focus, and turns red when refused. */
 public final class CommitBox extends CodePointBox {
     private static final int NORMAL_COLOR = 0xFFE0E0E0;
     private static final int REFUSED_COLOR = 0xFFFF5555;

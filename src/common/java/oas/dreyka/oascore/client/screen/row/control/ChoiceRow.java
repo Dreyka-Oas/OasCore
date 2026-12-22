@@ -15,6 +15,7 @@ import oas.dreyka.oascore.client.screen.widget.popup.Choices;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** A row with a button that opens the possible choices. */
 public final class ChoiceRow extends OptionRow {
     private final ChoiceButton button;
 

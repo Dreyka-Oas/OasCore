@@ -26,6 +26,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import static oas.dreyka.oascore.config.sync.payload.wire.WireTrips.roundTrip;
 
+/** Checks that a wrong count is refused before any memory is taken for it. */
 class WireBoundsTest {
     private static final int HUGE = Integer.MAX_VALUE;
     private static final int LONGEST_SENDABLE = 8192;

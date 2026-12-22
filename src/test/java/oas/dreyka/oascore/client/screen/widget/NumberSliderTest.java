@@ -13,6 +13,7 @@ import oas.dreyka.oascore.client.view.KeyPress;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks when a slider sends its value, by mouse and by keyboard. */
 class NumberSliderTest {
     private final List<String> sent = new ArrayList<>();
     private int exactEntries;

@@ -10,6 +10,7 @@ import oas.dreyka.oascore.config.LangFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that odd language files are read as far as possible. */
 class LangFileTest {
     @TempDir
     Path folder;

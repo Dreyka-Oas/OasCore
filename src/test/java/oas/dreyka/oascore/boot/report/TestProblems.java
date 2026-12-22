@@ -7,6 +7,7 @@ import net.fabricmc.loader.api.VersionParsingException;
 import oas.dreyka.oascore.boot.report.InstallProblem.Kind;
 import oas.dreyka.oascore.boot.report.InstallProblem.Minimum;
 
+/** Install problems ready for the tests. */
 public final class TestProblems {
     private TestProblems() {
     }

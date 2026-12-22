@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Puts a new file in place of the old one, and tries again when another program holds it. */
 final class FileReplace {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final long[] PAUSES_MILLIS = {10, 20, 40, 80, 160};

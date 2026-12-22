@@ -22,6 +22,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import sun.misc.Unsafe;
 
+/** Checks who may change a rule. */
 public class EditPermissionTest {
     private static boolean operator;
     private static MinecraftServer server;

@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Optional;
 import oas.dreyka.oascore.config.Slot;
 
+/** A setting that takes one value of an enum, written in lowercase. */
 public final class ChoiceOption<E extends Enum<E>> extends Option<E> {
     private final List<E> choices;
 

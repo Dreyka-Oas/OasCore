@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import oas.dreyka.oascore.client.view.Canvas;
 
+/** A text cut to a width with an ellipsis. */
 public final class ShortText {
     private static final String ELLIPSIS = "...";
     private static final int TOOLTIP_WIDTH = 220;

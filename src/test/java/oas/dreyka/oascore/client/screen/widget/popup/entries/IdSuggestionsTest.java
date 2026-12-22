@@ -11,6 +11,7 @@ import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.client.screen.IdLookup;
 import org.junit.jupiter.api.Test;
 
+/** Checks which ids are suggested while typing. */
 class IdSuggestionsTest {
     private static final Set<String> MOBS = Set.of("minecraft:zombie", "minecraft:zombie_villager", "minecraft:skeleton",
         "oasdemo:zomb_thing", "minecraft:husk");

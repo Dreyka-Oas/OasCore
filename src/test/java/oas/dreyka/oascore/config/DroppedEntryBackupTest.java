@@ -15,6 +15,7 @@ import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that a file is copied before a bad list entry is dropped from it. */
 class DroppedEntryBackupTest {
     private static final Clock CLOCK = TestClock.FIXED;
 

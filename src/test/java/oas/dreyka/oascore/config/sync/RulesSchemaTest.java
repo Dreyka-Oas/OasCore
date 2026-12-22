@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import static oas.dreyka.oascore.config.fixture.TestLetters.HEAVY_TEXT;
 
+/** Checks that a mod too big to send is left out and named once. */
 class RulesSchemaTest {
     private static final int HEAVY_OPTIONS = 30;
     @TempDir

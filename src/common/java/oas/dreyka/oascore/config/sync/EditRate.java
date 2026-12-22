@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.LongSupplier;
 
+/** Limits how many edits a player may send in a short time. */
 final class EditRate {
     static final int MOST_EDITS = 20;
     static final long WINDOW_MILLIS = 1_000;

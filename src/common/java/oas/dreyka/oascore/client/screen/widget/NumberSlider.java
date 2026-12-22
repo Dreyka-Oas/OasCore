@@ -9,6 +9,7 @@ import oas.dreyka.oascore.client.screen.ScreenLayout;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.ViewSlider;
 
+/** A slider that sends its value once released. A double click asks to type the number. */
 public final class NumberSlider extends ViewSlider {
     static final long DOUBLE_CLICK_MILLIS = 250;
     private static final int REFUSED_COLOR = 0xFF5555;

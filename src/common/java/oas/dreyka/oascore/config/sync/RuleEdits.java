@@ -21,6 +21,7 @@ import oas.dreyka.oascore.platform.SteadyClock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Applies the edits sent by players, after checking their rights and their pace. */
 public final class RuleEdits {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final int UNKNOWN_ECHO = 64;

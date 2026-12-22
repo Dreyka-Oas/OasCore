@@ -18,6 +18,7 @@ import oas.dreyka.oascore.config.fixture.TestTexts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that edited lines of flags are saved and read back. */
 class FlagsFileTest {
     @TempDir
     Path oasRoot;

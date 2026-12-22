@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.fixture.TestLetters.HEAVY_TEXT;
 
+/** Checks how the values of the rules are split into packets. */
 class RuleBroadcastTest {
     @BeforeAll
     static void bootstrap() {

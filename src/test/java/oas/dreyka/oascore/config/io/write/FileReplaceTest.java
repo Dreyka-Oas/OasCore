@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks how a file held by another program is replaced. */
 class FileReplaceTest {
     private static final String OLD = "{\"serverEnabled\": false}\n";
     private static final String NEW = "{\"serverEnabled\": true}\n";

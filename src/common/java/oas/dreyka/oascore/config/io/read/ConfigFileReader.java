@@ -16,6 +16,7 @@ import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.io.LoadReport;
 
+/** Reads a settings file, repairs what it can and reports the rest. */
 public final class ConfigFileReader {
     private ConfigFileReader() {
     }

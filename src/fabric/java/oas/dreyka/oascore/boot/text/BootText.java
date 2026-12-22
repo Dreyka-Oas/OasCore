@@ -4,6 +4,7 @@ import java.util.Locale;
 import java.util.Map;
 import oas.dreyka.oascore.config.LangFile;
 
+/** The texts shown before the game has loaded its languages, in French or English. */
 public final class BootText {
     public static final String ENGLISH = "en_us";
     public static final String FRENCH = "fr_fr";

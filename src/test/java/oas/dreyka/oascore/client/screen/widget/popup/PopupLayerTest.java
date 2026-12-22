@@ -16,6 +16,7 @@ import oas.dreyka.oascore.config.fixture.GameBoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/** Checks what an open popup does with the keys and clicks, and when it closes. */
 class PopupLayerTest {
     private final List<Integer> picked = new ArrayList<>();
     private final PopupLayer layer = new PopupLayer();

@@ -13,6 +13,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import oas.dreyka.oascore.config.fixture.GameBoot;
 
+/** Loads the English texts of the screen for tests with no game window. */
 public final class EnglishScreen {
     private static final List<String> FILES = List.of("/assets/minecraft/lang/en_us.json", "/assets/oascore/lang/en_us.json");
 

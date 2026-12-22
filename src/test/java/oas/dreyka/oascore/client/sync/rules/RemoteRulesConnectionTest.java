@@ -23,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that the values of a server last as long as its connection. */
 class RemoteRulesConnectionTest {
     private static final Object SERVER = new Object();
 

@@ -10,6 +10,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.api.option.Option;
 
+/** The settings of one mod. Nothing can be added once they are registered. */
 public final class ModSettings {
     private final String modId;
     private final List<Setting<?>> settings = new CopyOnWriteArrayList<>();

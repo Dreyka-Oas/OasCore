@@ -3,6 +3,7 @@ package oas.dreyka.oascore.api.option;
 import java.util.List;
 import java.util.Locale;
 
+/** Why a value was refused, with the details its translated message shows. */
 public record Refusal(Reason reason, List<String> arguments) {
     public Refusal {
         arguments = List.copyOf(arguments);

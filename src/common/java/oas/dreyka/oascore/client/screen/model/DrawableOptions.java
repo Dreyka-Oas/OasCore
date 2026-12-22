@@ -9,6 +9,7 @@ import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Keeps the options the screen can draw and reports each of the others once. */
 final class DrawableOptions {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final int MAX_DECIMALS = 32;

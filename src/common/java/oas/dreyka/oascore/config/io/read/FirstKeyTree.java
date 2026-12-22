@@ -13,6 +13,7 @@ import java.io.StringReader;
 import java.util.List;
 import oas.dreyka.oascore.config.io.LoadReport;
 
+/** Reads JSON keeping the first of repeated keys. The depth is limited so no file can overflow the stack. */
 final class FirstKeyTree {
     static final int DEEPEST = 64;
 

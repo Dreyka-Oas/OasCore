@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
+/** Checks that each build plugin has one exact version. */
 class PinnedBuildTest {
     private static final Pattern VERSION = Pattern.compile("version '([^']+)'");
 

@@ -5,6 +5,7 @@ import java.util.concurrent.Phaser;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl;
 
+/** Holds the end of the server until the other test threads have arrived, to test leaving a world then. */
 public final class LeaveRace {
     private static final AtomicBoolean ARMED = new AtomicBoolean();
     private static final Duration LONGEST_HOLD = Duration.ofSeconds(30);

@@ -14,6 +14,7 @@ import oas.dreyka.oascore.config.Slot;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.api.option.ParsedChecks.assertRefused;
 
+/** Checks how lists are read, checked and written. */
 class ListOptionParsingTest {
     @Test
     void eachListFlavourReadsAndWritesAJsonArray() {

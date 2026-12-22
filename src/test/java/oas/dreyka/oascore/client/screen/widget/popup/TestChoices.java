@@ -6,6 +6,7 @@ import java.util.stream.IntStream;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
+/** Popups of choices ready for the tests. */
 final class TestChoices {
     private static final int ANCHOR_LEFT = 10;
     private static final int ANCHOR_WIDTH = 140;

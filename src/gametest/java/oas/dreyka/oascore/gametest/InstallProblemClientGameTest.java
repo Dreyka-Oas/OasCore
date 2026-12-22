@@ -27,6 +27,7 @@ import oas.dreyka.oascore.gametest.mixin.ConfirmLinkScreenAccessor;
 import oas.dreyka.oascore.gametest.screen.ScreenSteps;
 import oas.dreyka.oascore.gametest.screen.TestScreens;
 
+/** Checks that Escape keeps the install problem screen open and that Download asks for the right link. */
 public final class InstallProblemClientGameTest implements FabricClientGameTest {
     private static final String LINK = "https://modrinth.com/mod/fabric-api";
     private static final int SETTLE_TICKS = 10;

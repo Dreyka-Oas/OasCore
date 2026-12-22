@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks which language file the texts of a mod come from. */
 class ModTextsTest {
     private static final String KEY = "demo.config.enabled";
 

@@ -11,6 +11,7 @@ import oas.dreyka.oascore.api.Side;
 import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.io.read.ConfigFileReader.Outcome;
 
+/** Reads a settings file for a test and sums up the result. */
 public final class ReadOutcomes {
     private ReadOutcomes() {
     }

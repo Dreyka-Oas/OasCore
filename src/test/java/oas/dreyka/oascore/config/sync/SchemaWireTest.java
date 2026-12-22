@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static oas.dreyka.oascore.config.sync.payload.schema.TestSchemas.option;
 
+/** Checks what is cut or left out to fit in a packet. */
 class SchemaWireTest {
     private static final String LONG_TOOLTIP = "a" + "\uD840\uDC00".repeat(699);
 

@@ -17,6 +17,7 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Where to download a missing mod: a known link, its homepage, or a search on Modrinth. */
 public final class DownloadLinks {
     private static final Logger LOGGER = LoggerFactory.getLogger("OasCore");
     private static final String TABLE = "/oascore/links.json";

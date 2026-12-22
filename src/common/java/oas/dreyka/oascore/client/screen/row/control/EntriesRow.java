@@ -22,6 +22,7 @@ import oas.dreyka.oascore.client.screen.widget.popup.entries.IdSuggestions;
 import oas.dreyka.oascore.client.screen.widget.popup.grid.GridPopup;
 import oas.dreyka.oascore.config.sync.payload.schema.OptionSchema;
 
+/** A row with a button that opens the panel of a list. */
 public final class EntriesRow extends OptionRow {
     private static final int TEXT_ROOM = 36;
 

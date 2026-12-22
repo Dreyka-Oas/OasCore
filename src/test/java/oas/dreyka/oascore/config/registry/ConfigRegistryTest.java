@@ -27,6 +27,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks the life of the settings of a mod: registered, read, edited, saved. */
 class ConfigRegistryTest {
     private static final Clock CLOCK = TestClock.FIXED;
     private static final ModTexts TEXTS = new ModTexts() {

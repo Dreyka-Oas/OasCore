@@ -20,6 +20,7 @@ import oas.dreyka.oascore.gametest.screen.TestScreens;
 import oas.dreyka.oascore.gametest.world.DemoRules;
 import org.joml.Vector2i;
 
+/** Adds, refuses and removes list entries on the real screen, in French and English. */
 public final class ListFieldClientGameTest implements FabricClientGameTest {
     private static final List<String> LANGUAGES = List.of("fr_fr", "en_us");
     private static final String WORDS = "[\"zombie\",\"skeleton\",\"ghost\",\"creeper\",\"spider\",\"husk\",\"cow\",\"pig\",\"sheep\"]";

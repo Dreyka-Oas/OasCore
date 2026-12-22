@@ -18,6 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.problems;
 import static oas.dreyka.oascore.config.io.read.ReadOutcomes.values;
 
+/** Checks lists edited by hand with mistakes in them. */
 class ConfigFileListsTest {
     @TempDir
     Path folder;

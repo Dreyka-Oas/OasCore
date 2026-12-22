@@ -6,6 +6,7 @@ import java.util.Optional;
 import oas.dreyka.oascore.config.InputForms;
 import oas.dreyka.oascore.config.Slot;
 
+/** A text setting with a limit counted in characters. */
 public final class TextOption extends Option<String> {
     static final int LONGEST_SENDABLE = 8192;
 

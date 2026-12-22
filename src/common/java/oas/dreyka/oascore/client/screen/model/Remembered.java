@@ -2,6 +2,7 @@ package oas.dreyka.oascore.client.screen.model;
 
 import java.util.function.Function;
 
+/** Keeps the last value built until what it was built from changes. */
 public final class Remembered<K, V> {
     private final Function<K, V> build;
     private K key;

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import oas.dreyka.oascore.client.screen.column.ModColumn;
 import org.junit.jupiter.api.Test;
 
+/** Checks that the parts of the screen fit at every width. */
 class ScreenLayoutTest {
     @Test
     void everyWidthLeavesRoomForTheNameBesideOrAboveTheControls() {

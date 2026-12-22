@@ -13,6 +13,7 @@ import oas.dreyka.oascore.config.Slot;
 import oas.dreyka.oascore.config.fixture.settings.DemoSettings;
 import org.junit.jupiter.api.Test;
 
+/** Checks what is refused when an option is declared. */
 class OptionDeclarationTest {
     private final OasOptions options = TestOptions.wrap(new ModSettings("demo"));
 

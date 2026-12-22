@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Checks that a player sending too many edits is slowed down alone. */
 class EditFloodTest {
     private static final UUID ALEX = new UUID(0, 1);
     private static final UUID STEVE = new UUID(0, 2);

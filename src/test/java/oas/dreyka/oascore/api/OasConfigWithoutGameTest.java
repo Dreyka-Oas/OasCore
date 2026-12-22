@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import oas.dreyka.oascore.api.option.IntOption;
 import org.junit.jupiter.api.Test;
 
+/** Checks what a mod can do with its settings without a launched game. */
 class OasConfigWithoutGameTest {
     @Test
     void settingsAreDeclaredAndReadWithoutAGame() {

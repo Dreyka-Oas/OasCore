@@ -14,6 +14,7 @@ import oas.dreyka.oascore.boot.report.ModFacts;
 import oas.dreyka.oascore.boot.report.RequirementAggregator;
 import oas.dreyka.oascore.boot.report.RequirementReader;
 
+/** Checks once per launch that everything the mods need is there. */
 public final class InstallCheck {
     private InstallCheck() {
     }

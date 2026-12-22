@@ -10,6 +10,7 @@ import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 
+/** The list of choices that opens at a button. */
 public final class ChoicePopup implements Popup {
     private static final int UNSEEN = Integer.MIN_VALUE;
 

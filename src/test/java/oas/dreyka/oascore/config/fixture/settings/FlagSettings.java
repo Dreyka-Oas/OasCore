@@ -6,6 +6,7 @@ import oas.dreyka.oascore.api.option.FlagLine;
 import oas.dreyka.oascore.api.option.FlagsOption;
 import oas.dreyka.oascore.config.ModSettings;
 
+/** Settings with an option made of lines of flags. */
 public final class FlagSettings {
     public final ModSettings settings;
     public final FlagsOption<Way> rules;
