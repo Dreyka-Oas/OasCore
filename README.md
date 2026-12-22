@@ -243,11 +243,11 @@ each change, then depend on the one that fits:
 repositories { mavenLocal() }
 
 // fabric-loom from 26.1
-implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.4.0"
+implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.4.1"
 // fabric-loom-remap before 26.1
-modImplementation "oas.dreyka.oascore:oascore-fabric-1.21.1:1.4.0"
+modImplementation "oas.dreyka.oascore:oascore-fabric-1.21.1:1.4.1"
 // ModDevGradle and ForgeGradle
-implementation "oas.dreyka.oascore:oascore-neoforge-1.21.1:1.4.0"
+implementation "oas.dreyka.oascore:oascore-neoforge-1.21.1:1.4.1"
 ```
 
 The mod's jar then carries OasCore, so players never install it. On Fabric the jar goes in

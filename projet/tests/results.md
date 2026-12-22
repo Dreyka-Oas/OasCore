@@ -1,5 +1,17 @@
 # Results
 
+## Replay before changes, 2026-12-22, master 09c3ca5 (1.4.0), computer shared with other work
+
+| Test | Cells | Result |
+|---|---|---|
+| Unit tests, demo and fixture jars, game tests | 26 builds, Fabric 26.1.2 to 26.4.1 | passed |
+| Dedicated server, newest and oldest accepted Fabric loader | 26 and 9 | `PASS 14 / 14` each (Forge 26.4.1 on the second run) |
+| Startup check | 9, twice | `PASS 7 / 7` each |
+| In the game, alone then joined | 26 | `PASS 22 / 22` each: 23 on the first run, 3 on the second (two could not start on the busy computer) |
+
+Found: Enter in the settings screen with no control focused raises a NullPointerException in `OptionList.focusedRow`
+(seen once on Fabric 26.4.1). `OptionListTest` fails on it.
+
 Checks of the last full run, on the final jars of 1.4.0, 2026-12-21, on a computer shared with other work.
 
 | Test | Cells | Result |

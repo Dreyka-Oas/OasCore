@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- Fixed: pressing Enter in the settings screen with no control selected raised an error.
+- NeoForge 26.4.1 is built with NeoForge 26.4.1.5-beta.
+
 ## 1.4.0
 
 This version lets a mod offer grouped on and off rules, and change its settings from its own code.
