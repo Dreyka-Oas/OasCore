@@ -1,5 +1,31 @@
 # Results
 
+## Speed and security, step 8, 2026-12-22, fixes of commit 22023d3
+
+Flood of one player, one packet per millisecond for 10 seconds, on a simulated clock with the classes built for Fabric 26.4.1.
+"After" is counted by running the limits; "before" is one answer per packet, as the code did. Bytes are the content of the
+packets, without their headers, for the test mod `demo`.
+
+| Measure | Before | After |
+|---|---|---|
+| Answers to the 9,800 edits past the limit of 20 per second | 9,800 packets, 313,600 bytes | 10 packets, 320 bytes |
+| Rules screens sent for 10,000 requests | 10,000 packets, 4,140,000 bytes | 20 packets, 8,280 bytes |
+| Reads of `en_us.json` for a player in English, per mod | 2 | 1 |
+| Start-up, ms per tick, memory | not measured | not measured |
+
+The commit adds nothing to the server tick. The client tick gains one look at the edits still waiting for an answer.
+
+- Security: a file nested deeper than 64 objects is treated as broken instead of overflowing the stack, control characters
+  can no longer add lines to the log, and the Forge renamer has an exact version. Rules are public, the README says so.
+- Network: past the limit, one refusal per second and per player; about two rules screens per second and per player. A server
+  thread running late can send one screen more. Rules sent when they change or when a player joins are as before.
+- CPU: no cost per server tick found by reading the code; the screen limit also bounds how often a player makes the server
+  build it. Time not measured.
+- GPU: no drawing code changed; reading the code found nothing worth changing. Not measured.
+
+In the game, alone then joined, jars holding these fixes: `PASS 22 / 22` on the 26 cells. Forge 26.3 and 26.4.1 needed replays:
+the test tool refused to start the second game while it was still closing the first.
+
 ## OasCore 1.4.1, final jars, 2026-12-22, computer shared with other work
 
 | Test | Cells | Result |
