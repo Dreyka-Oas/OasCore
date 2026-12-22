@@ -41,7 +41,8 @@ public final class OptionList extends ScrollList<ListRow> {
 
     /** The option the keyboard is on. */
     Optional<OptionRow> focusedRow() {
-        return optionRows().filter(row -> row.widgets().contains(getFocused())).findFirst();
+        return Optional.ofNullable(getFocused())
+            .flatMap(focused -> optionRows().filter(row -> row.widgets().contains(focused)).findFirst());
     }
 
     private Stream<OptionRow> optionRows() {
