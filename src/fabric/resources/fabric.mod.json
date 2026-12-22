@@ -36,6 +36,8 @@
     "modmenu": {
       "badges": ["library"],
       "links": {
+        "modmenu.modrinth": "https://modrinth.com/mod/oascore",
+        "modmenu.curseforge": "https://www.curseforge.com/minecraft/mc-mods/oascore",
         "modmenu.youtube": "https://www.youtube.com/@OasWork",
         "modmenu.patreon": "https://www.patreon.com/DreykaOas"
       }
