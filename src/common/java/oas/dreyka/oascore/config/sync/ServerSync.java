@@ -1,6 +1,9 @@
 package oas.dreyka.oascore.config.sync;
 
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import net.minecraft.server.MinecraftServer;
@@ -11,6 +14,7 @@ import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 import oas.dreyka.oascore.config.sync.payload.OasPacket;
 import oas.dreyka.oascore.config.sync.payload.OpenScreenRequestPayload;
+import oas.dreyka.oascore.config.sync.screen.ScreenRequests;
 import oas.dreyka.oascore.config.watch.ServerExecutor;
 import oas.dreyka.oascore.platform.ServerNetwork;
 
@@ -18,6 +22,7 @@ import oas.dreyka.oascore.platform.ServerNetwork;
 public final class ServerSync {
     private final ConfigRegistry registry;
     private final ModTexts texts;
+    private final ScreenRequests screens = new ScreenRequests(() -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime()));
     private final AtomicReference<MinecraftServer> running = new AtomicReference<>();
 
     public ServerSync(ConfigRegistry registry, ModTexts texts) {
@@ -31,8 +36,7 @@ public final class ServerSync {
 
     /** Before the worlds load. */
     public void starting(MinecraftServer server) {
-        useServerThread(registry, new ServerExecutor(server, () -> !server.isRunning() || server.isStopped()),
-            server.isDedicatedServer());
+        useServerThread(registry, untilStopped(server), server.isDedicatedServer());
     }
 
     public void started(MinecraftServer server) {
@@ -41,6 +45,7 @@ public final class ServerSync {
 
     public void stopped(MinecraftServer server) {
         running.set(null);
+        screens.forget();
         dropServerThread(registry, server.isDedicatedServer());
     }
 
@@ -51,10 +56,22 @@ public final class ServerSync {
 
     public void receive(MinecraftServer server, ServerPlayer player, OasPacket packet) {
         if (packet instanceof OpenScreenRequestPayload) {
-            ServerNetwork.send(player, RuleEdits.schemaFor(server, player, registry, texts));
+            screens.request(player.getUUID(), () -> sendScreen(server, player.getUUID()), (task, delay) ->
+                CompletableFuture.delayedExecutor(delay, TimeUnit.MILLISECONDS, untilStopped(server)).execute(task));
         } else if (packet instanceof EditRulePayload edit) {
-            ServerNetwork.send(player, RuleEdits.handle(server, player, edit, registry));
+            RuleEdits.handle(server, player, edit, registry).ifPresent(result -> ServerNetwork.send(player, result));
         }
+    }
+
+    private void sendScreen(MinecraftServer server, UUID id) {
+        ServerPlayer player = server.getPlayerList().getPlayer(id);
+        if (player != null) {
+            ServerNetwork.send(player, RuleEdits.schemaFor(server, player, registry, texts));
+        }
+    }
+
+    private static Executor untilStopped(MinecraftServer server) {
+        return new ServerExecutor(server, () -> !server.isRunning() || server.isStopped());
     }
 
     private void whileRunning(Consumer<MinecraftServer> action) {

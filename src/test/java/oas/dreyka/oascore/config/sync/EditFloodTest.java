@@ -74,6 +74,35 @@ class EditFloodTest {
     }
 
     @Test
+    void aFloodIsAnsweredOncePerWindow() {
+        int answers = 0;
+        for (int edit = 0; edit < 30_000; edit++) {
+            if (!rate.allows(ALEX) && rate.answersRefusal(ALEX)) {
+                answers++;
+            }
+            if (edit % 10 == 9) {
+                now.incrementAndGet();
+            }
+        }
+
+        assertEquals(3, answers);
+    }
+
+    @Test
+    void aRefusalOfOnePlayerLeavesTheOtherItsAnswer() {
+        for (int edit = 0; edit < EditRate.MOST_EDITS; edit++) {
+            rate.allows(ALEX);
+            rate.allows(STEVE);
+        }
+
+        assertFalse(rate.allows(ALEX));
+        assertTrue(rate.answersRefusal(ALEX));
+        assertFalse(rate.answersRefusal(ALEX));
+        assertFalse(rate.allows(STEVE));
+        assertTrue(rate.answersRefusal(STEVE));
+    }
+
+    @Test
     void anOperatorClickingAsFastAsAHandCanIsNeverRefused() {
         for (int click = 0; click < 600; click++) {
             assertTrue(rate.allows(ALEX), "click " + click);

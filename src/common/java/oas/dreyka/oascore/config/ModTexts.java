@@ -40,8 +40,11 @@ public interface ModTexts {
 
             @Override
             public Map<String, String> lang(String modId, String languageCode) {
+                String code = plainCode(languageCode);
                 Map<String, String> merged = new HashMap<>(read(files, modId, ENGLISH));
-                merged.putAll(read(files, modId, plainCode(languageCode)));
+                if (!code.equals(ENGLISH)) {
+                    merged.putAll(read(files, modId, code));
+                }
                 return merged;
             }
         };

@@ -39,6 +39,9 @@ setting only changes what one player sees, and it stays on that player's compute
 they join. A machine setting fits the computer that runs the game, such as how many threads a mod
 may use. A player and a server owner each keep their own, and no server sends or replaces it.
 
+Rules are public: every player with OasCore receives them, so a password or any other secret belongs in
+a machine setting (`local`), never in a rule.
+
 In single player, and on a LAN world you host, every rule is yours to change. On a dedicated
 server, rules belong to operators, meaning players allowed to use `/gamerule`, and they change them
 from the same screen. Other players open it for their display and machine settings only, which

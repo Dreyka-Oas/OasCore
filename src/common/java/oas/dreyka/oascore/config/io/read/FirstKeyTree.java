@@ -14,6 +14,8 @@ import java.util.List;
 import oas.dreyka.oascore.config.io.LoadReport;
 
 final class FirstKeyTree {
+    static final int DEEPEST = 64;
+
     private FirstKeyTree() {
     }
 
@@ -25,16 +27,19 @@ final class FirstKeyTree {
         } catch (EOFException empty) {
             return JsonNull.INSTANCE;
         }
-        JsonElement root = value(reader, problems);
+        JsonElement root = value(reader, problems, 1);
         if (reader.peek() != JsonToken.END_DOCUMENT) {
             throw new MalformedJsonException("Did not consume the entire document");
         }
         return root;
     }
 
-    private static JsonElement value(JsonReader reader, List<LoadReport.Problem> problems) throws IOException {
+    private static JsonElement value(JsonReader reader, List<LoadReport.Problem> problems, int depth) throws IOException {
         if (reader.peek() != JsonToken.BEGIN_OBJECT) {
             return JsonParser.parseReader(reader);
+        }
+        if (depth > DEEPEST) {
+            throw new MalformedJsonException("More than " + DEEPEST + " nested objects, " + reader);
         }
         JsonObject object = new JsonObject();
         reader.beginObject();
@@ -44,7 +49,7 @@ final class FirstKeyTree {
                 reportDuplicate(key, problems);
                 reader.skipValue();
             } else {
-                object.add(key, value(reader, problems));
+                object.add(key, value(reader, problems, depth + 1));
             }
         }
         reader.endObject();

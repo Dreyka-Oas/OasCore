@@ -64,6 +64,7 @@ public final class ClientSync {
 
     public static void tick() {
         TICKS.drain();
+        EDITOR.settleUnanswered();
     }
 
     public static SettingEditor editor() {

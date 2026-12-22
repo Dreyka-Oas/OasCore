@@ -3,6 +3,12 @@
 ## 1.4.1
 
 - Fixed: pressing Enter in the settings screen with no control selected raised an error.
+- Fixed: a small settings file with thousands of nested braces crashed the game. It is now treated as a broken file.
+- Fixed: a player flooding the server with rule changes got an answer to each one. Only the first refusal of each second
+  is answered, and the settings screen stops waiting after ten seconds.
+- Fixed: a player asking for the rules screen over and over made the server build it each time. It is sent at most twice
+  a second.
+- Fixed: a text setting or a settings file could add false lines to the log. Control characters are now written as codes.
 - NeoForge 26.4.1 is built with NeoForge 26.4.1.5-beta.
 
 ## 1.4.0

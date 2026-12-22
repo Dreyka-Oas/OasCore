@@ -61,7 +61,7 @@ public final class RuleEditGameTest {
         String text = DemoOptions.BANNED_WORDS.format(wanted);
         EditRulePayload payload = new EditRulePayload(DemoOptions.MOD_ID, "bannedWords", text);
 
-        EditResultPayload accepted = RuleEdits.handle(server, operator, payload, ConfigRegistry.global());
+        EditResultPayload accepted = RuleEdits.handle(server, operator, payload, ConfigRegistry.global()).orElseThrow();
 
         helper.assertValueEqual(accepted.reason(), "", "reason given to an operator setting a list");
         helper.assertValueEqual(DemoOptions.BANNED_WORDS.get(), wanted, "bannedWords after an accepted edit");
@@ -74,6 +74,6 @@ public final class RuleEditGameTest {
 
     private static EditResultPayload edit(MinecraftServer server, ServerPlayer player, int value) {
         EditRulePayload payload = new EditRulePayload(DemoOptions.MOD_ID, "sleepDistance", String.valueOf(value));
-        return RuleEdits.handle(server, player, payload, ConfigRegistry.global());
+        return RuleEdits.handle(server, player, payload, ConfigRegistry.global()).orElseThrow();
     }
 }

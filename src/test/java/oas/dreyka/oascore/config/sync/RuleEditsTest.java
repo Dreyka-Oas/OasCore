@@ -86,6 +86,14 @@ class RuleEditsTest {
     }
 
     @Test
+    void aTextValueCannotAddALineToTheLog() {
+        EditRulePayload edit = new EditRulePayload("demo", "nameTag", "a\nb");
+
+        assertEquals(Optional.of("Alex set demo nameTag to a\\u000ab"),
+            RuleEdits.changeLine("Alex", edit, "Sleepy", EditOutcome.accepted("a\nb")));
+    }
+
+    @Test
     void anOperatorSetsAListRuleAndAPlayerWithoutRightsGetsTheListBack() {
         EditRulePayload edit = new EditRulePayload("lists", "bannedWords", "[\"creeper\",\"ghast\"]");
 

@@ -14,7 +14,7 @@ final class ProblemLog {
     }
 
     static void warn(Path file, List<LoadReport.Problem> problems) {
-        problems.stream().limit(LISTED).forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), problem.describe()));
+        problems.stream().limit(LISTED).forEach(problem -> LOGGER.warn("{}: {}", file.getFileName(), LogText.oneLine(problem.describe())));
         if (problems.size() > LISTED) {
             LOGGER.warn("{}: {} more problems are not listed", file.getFileName(), problems.size() - LISTED);
         }

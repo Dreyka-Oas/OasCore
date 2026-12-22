@@ -29,6 +29,17 @@ final class EditRate {
         return true;
     }
 
+    /** Whether a refused edit gets an answer: the first of each window does. */
+    synchronized boolean answersRefusal(UUID player) {
+        long now = millis.getAsLong();
+        Stamps stamps = recent.computeIfAbsent(player, id -> new Stamps());
+        if (now - stamps.refusalAnswered < WINDOW_MILLIS) {
+            return false;
+        }
+        stamps.refusalAnswered = now;
+        return true;
+    }
+
     private void forgetQuiet(long now) {
         Iterator<Stamps> players = recent.values().iterator();
         while (players.hasNext()) {
@@ -41,6 +52,7 @@ final class EditRate {
     private static final class Stamps {
         private final long[] times = new long[MOST_EDITS];
         private int next;
+        private long refusalAnswered = Long.MIN_VALUE / 2;
 
         Stamps() {
             Arrays.fill(times, Long.MIN_VALUE / 2);
@@ -51,7 +63,7 @@ final class EditRate {
         }
 
         long newest() {
-            return times[(next + MOST_EDITS - 1) % MOST_EDITS];
+            return Math.max(refusalAnswered, times[(next + MOST_EDITS - 1) % MOST_EDITS]);
         }
 
         void add(long time) {

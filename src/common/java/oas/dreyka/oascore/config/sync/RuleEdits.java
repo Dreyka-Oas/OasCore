@@ -12,6 +12,7 @@ import oas.dreyka.oascore.config.EditKey;
 import oas.dreyka.oascore.config.EditOutcome;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.Setting;
+import oas.dreyka.oascore.config.storage.LogText;
 import oas.dreyka.oascore.config.sync.payload.EditResultPayload;
 import oas.dreyka.oascore.config.sync.payload.EditRulePayload;
 import oas.dreyka.oascore.config.sync.payload.schema.ModSchema;
@@ -52,13 +53,14 @@ public final class RuleEdits {
         }
     }
 
-    public static EditResultPayload handle(MinecraftServer server, ServerPlayer player, EditRulePayload edit,
-                                           ConfigRegistry registry) {
+    /** Empty past the first refusal of a flood: answering each edit would cost the server what the limit saves. */
+    public static Optional<EditResultPayload> handle(MinecraftServer server, ServerPlayer player, EditRulePayload edit,
+                                                     ConfigRegistry registry) {
         if (!RATE.allows(player.getUUID())) {
-            return refusedTooFast(edit, registry);
+            return RATE.answersRefusal(player.getUUID()) ? Optional.of(refusedTooFast(edit, registry)) : Optional.empty();
         }
         if (!EditPermission.canEdit(server, player)) {
-            return refusedWithoutRights(edit, registry);
+            return Optional.of(refusedWithoutRights(edit, registry));
         }
         String before = rule(edit, registry).map(setting -> setting.currentText(EditKey.of(edit.key()).part())).orElse("");
         EditOutcome outcome = registry.edit(edit.modId(), edit.key(), edit.text(), Side.RULES);
@@ -69,7 +71,7 @@ public final class RuleEdits {
                 LOGGER.warn("{}", line);
             }
         });
-        return EditResultPayload.of(edit.modId(), edit.key(), outcome);
+        return Optional.of(EditResultPayload.of(edit.modId(), edit.key(), outcome));
     }
 
     static Optional<String> changeLine(String player, EditRulePayload edit, String before, EditOutcome outcome) {
@@ -78,7 +80,7 @@ public final class RuleEdits {
             return Optional.empty();
         }
         String line = player + " set " + edit.modId() + " " + edit.key() + " to " + outcome.currentText();
-        return Optional.of(notSaved ? line + NOT_SAVED : line);
+        return Optional.of(LogText.oneLine(notSaved ? line + NOT_SAVED : line));
     }
 
     private static Optional<Setting<?>> rule(EditRulePayload edit, ConfigRegistry registry) {
