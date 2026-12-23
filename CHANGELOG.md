@@ -4,6 +4,7 @@
 
 This version makes the pick windows of the settings screen easier to use.
 
+- New icon: a command block, on the mod pages, in the mod list and on the pause menu button.
 - The window that picks items or mobs darkens the screen behind it and has a close cross.
 - Fixed: the scrollbar of a pick window or list could not be held and dragged.
 - Fixed: a slow server could send one rules screen more than the limit of two a second.
