@@ -60,14 +60,21 @@ public final class ServerSync {
             screens.request(player.getUUID(), () -> sendScreen(server, player.getUUID()), (task, delay) ->
                 CompletableFuture.delayedExecutor(delay, TimeUnit.MILLISECONDS, untilStopped(server)).execute(task));
         } else if (packet instanceof EditRulePayload edit) {
-            RuleEdits.handle(server, player, edit, registry).ifPresent(result -> ServerNetwork.send(player, result));
+            RuleEdits.handle(server, player, edit, registry).ifPresent(result -> answer(player, result));
         }
     }
 
     private void sendScreen(MinecraftServer server, UUID id) {
         ServerPlayer player = server.getPlayerList().getPlayer(id);
         if (player != null) {
-            ServerNetwork.send(player, RuleEdits.schemaFor(server, player, registry, texts));
+            answer(player, RuleEdits.schemaFor(server, player, registry, texts));
+        }
+    }
+
+    /** A player who never announced the packets of OasCore gets nothing: NeoForge would raise an error for each answer. */
+    private static void answer(ServerPlayer player, OasPacket packet) {
+        if (ServerNetwork.canSend(player, packet.kind())) {
+            ServerNetwork.send(player, packet);
         }
     }
 
