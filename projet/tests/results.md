@@ -50,6 +50,10 @@ not found; it passed on the second run.
 
 Forge 1.21.1 missed 9 points on the first run, with the processor full; `PASS 22 / 22` when replayed.
 
+Replayed on the jars built from commit 7ee93bb: build, unit and game tests passed, dedicated servers `PASS 14 / 14` on
+26 and on the 9 oldest Fabric loaders, startup 18 of 18, in the game `PASS 22 / 22` on 26 of 26 (16 on 2026-12-22, 10 on
+2026-12-23; general and list pictures of those 10 looked at).
+
 ## Replay before changes, 2026-12-22, master 09c3ca5 (1.4.0), computer shared with other work
 
 | Test | Cells | Result |

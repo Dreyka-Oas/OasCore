@@ -12,6 +12,7 @@ This version fixes the settings screen and holds up better against damaged files
   a second.
 - Fixed: a text setting or a settings file could add false lines to the log. Control characters are now written as codes.
 - NeoForge 26.4.1 is built with NeoForge 26.4.1.5-beta.
+- On Fabric, the Mod Menu page of OasCore links to Modrinth and CurseForge.
 
 ## 1.4.0
 
