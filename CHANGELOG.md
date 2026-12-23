@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.2
+
+This version makes the pick windows of the settings screen easier to use.
+
+- The window that picks items or mobs darkens the screen behind it and has a close cross.
+- Fixed: the scrollbar of a pick window or list could not be held and dragged.
+- Fixed: a slow server could send one rules screen more than the limit of two a second.
+
 ## 1.4.1
 
 This version fixes the settings screen and holds up better against damaged files and players flooding a server.
