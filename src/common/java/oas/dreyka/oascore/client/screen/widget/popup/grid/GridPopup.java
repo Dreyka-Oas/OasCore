@@ -5,14 +5,13 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.api.option.list.IdKind;
-import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
 import oas.dreyka.oascore.client.screen.widget.popup.ListSource;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
+import oas.dreyka.oascore.client.screen.widget.popup.bar.Bar;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
@@ -27,8 +26,7 @@ public final class GridPopup implements ListPopup {
     private final GridPainter painter;
     private final GridInput input;
     private final GridSearch search;
-    private Component message = CommonComponents.EMPTY;
-    private Optional<Refusal> refusal = Optional.empty();
+    private GridAnswer answer = GridAnswer.NONE;
     private int rowToRestore;
     private boolean closed;
 
@@ -42,10 +40,6 @@ public final class GridPopup implements ListPopup {
         this.input = new GridInput(layout,
             id -> choice.toggle(id).ifPresent(refused -> answered(false, Optional.of(refused))));
         this.search = new GridSearch(layout, font, input::forget);
-    }
-
-    public static boolean offers(IdKind kind) {
-        return kind == IdKind.ITEM || kind == IdKind.ENTITY;
     }
 
     @Override
@@ -63,8 +57,7 @@ public final class GridPopup implements ListPopup {
         if (previous instanceof GridPopup grid) {
             // Kept as it is: a cell must not move under the pointer because it was just clicked.
             search.keep(grid.search);
-            message = grid.message;
-            refusal = grid.refusal;
+            answer = grid.answer;
             input.keep(grid.input);
             rowToRestore = grid.layout.scroll().firstRow();
         }
@@ -79,8 +72,12 @@ public final class GridPopup implements ListPopup {
 
     @Override
     public void answered(boolean accepted, Optional<Refusal> reason) {
-        refusal = accepted ? Optional.empty() : reason;
-        message = accepted ? CommonComponents.EMPTY : ScreenTexts.entryMessage(reason);
+        answer = GridAnswer.of(accepted, reason);
+    }
+
+    @Override
+    public Optional<Bar> bar() {
+        return layout.scroll().bar();
     }
 
     @Override
@@ -121,7 +118,7 @@ public final class GridPopup implements ListPopup {
     }
 
     public Optional<Refusal> refusal() {
-        return refusal;
+        return answer.refusal();
     }
 
     public String typedText() {
@@ -133,14 +130,18 @@ public final class GridPopup implements ListPopup {
         return search.place(id);
     }
 
+    public ScreenRectangle cross() {
+        return new ScreenRectangle(layout.crossLeft(), layout.crossTop(), GridLayout.CROSS, GridLayout.CROSS);
+    }
+
     private void paint(Canvas canvas, Font font, int mouseX, int mouseY) {
         List<String> chosen = choice.chosen();
         int pointed = layout.cellAt(mouseX, mouseY);
         painter.frame(canvas);
-        painter.title(canvas, title, choice.count(chosen));
+        painter.title(canvas, title, choice.count(chosen), layout.onCross(mouseX, mouseY));
         canvas.draw(search.box(), mouseX, mouseY);
         painter.cells(canvas, search.shown(), new HashSet<>(chosen), input.highlighted(pointed));
-        painter.message(canvas, message);
+        painter.message(canvas, answer.message());
         if (pointed != GridInput.NONE) {
             painter.tooltip(canvas, search.shown().get(pointed), mouseX, mouseY);
         }

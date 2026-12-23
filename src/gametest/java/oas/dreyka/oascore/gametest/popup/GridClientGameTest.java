@@ -31,6 +31,7 @@ public final class GridClientGameTest implements FabricClientGameTest {
             refusesOneTooMany(context, screen);
             keyboardAdds(context, screen);
             neverOffersPlayers(context, screen);
+            crossCloses(context, screen);
             context.setScreen(() -> null);
         }
     }
@@ -78,6 +79,14 @@ public final class GridClientGameTest implements FabricClientGameTest {
         search(context, screen, "minecraft:player");
         ScreenSteps.check(context.computeOnClient(client -> current(screen).cell("minecraft:player").isEmpty()), "no player in the grid");
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+    }
+
+    private static void crossCloses(ClientGameTestContext context, ConfigScreen screen) {
+        open(context, screen, "softItems");
+        List<String> before = List.copyOf(DemoOptions.SOFT_ITEMS.get());
+        TestScreens.clickAt(context, context.computeOnClient(client -> TestScreens.center(current(screen).cross())));
+        ScreenSteps.await(context, "the grid closed by its cross", client -> !screen.overlay().showsPopup());
+        ScreenSteps.check(before.equals(DemoOptions.SOFT_ITEMS.get()), "softItems kept by the cross");
     }
 
     private static void toggle(ClientGameTestContext context, ConfigScreen screen, String id, boolean held) {

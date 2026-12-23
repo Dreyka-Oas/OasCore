@@ -65,10 +65,10 @@ class EntriesLayoutTest {
     @Test
     void scrollingStopsAtBothEndsAndMovesTheLines() {
         EntriesLayout layout = fitted(200, new Shown(20, false, 0));
-        layout.scroll(1);
+        layout.scrollTo(-1);
         assertEquals(0, layout.first());
         for (int step = 0; step < 30; step++) {
-            layout.scroll(-1);
+            layout.scrollTo(layout.first() + 1);
         }
         assertEquals(12, layout.first());
         assertEquals(new ScreenRectangle(10, 48, 186, 16), layout.line(12));
@@ -81,8 +81,12 @@ class EntriesLayoutTest {
         assertEquals(51, lines.handleHeight());
         assertEquals(48, lines.handleTop());
         for (int step = 0; step < 12; step++) {
-            layout.scroll(-1);
+            layout.scrollTo(layout.first() + 1);
         }
+        assertEquals(125, lines.handleTop());
+        lines.bar().orElseThrow().move().accept(0);
+        assertEquals(48, lines.handleTop());
+        lines.bar().orElseThrow().move().accept(lines.bar().orElseThrow().lastFirst());
         assertEquals(125, lines.handleTop());
     }
 

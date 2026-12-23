@@ -1,6 +1,8 @@
 package oas.dreyka.oascore.client.screen.widget.popup;
 
+import java.util.Optional;
 import net.minecraft.client.gui.Font;
+import oas.dreyka.oascore.client.screen.widget.popup.bar.Bar;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
@@ -21,7 +23,14 @@ public interface Popup {
 
     boolean keyPressed(KeyPress key);
 
-    boolean charTyped(Typed typed);
+    default boolean charTyped(Typed typed) {
+        return false;
+    }
+
+    /** The scrollbar shown now, which the mouse can hold. */
+    default Optional<Bar> bar() {
+        return Optional.empty();
+    }
 
     boolean isClosed();
 

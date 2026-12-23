@@ -4,9 +4,9 @@ import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.widget.popup.bar.Bar;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
 import oas.dreyka.oascore.client.view.Canvas;
-import oas.dreyka.oascore.config.Numbers;
 
 /** Draws the popup of choices. */
 final class ChoicePainter {
@@ -16,7 +16,6 @@ final class ChoicePainter {
     private static final int TEXT_DROP = 3;
     private static final int CHECKMARK_MARGIN = 3;
     private static final int CHECKMARK_ROOM = 6;
-    private static final int SHORTEST_HANDLE = 8;
     private static final int HOVER = 0x33FFFFFF;
     private static final int TEXT = 0xFFFFFFFF;
     private static final int CURRENT_TEXT = 0xFFFFFF55;
@@ -56,25 +55,16 @@ final class ChoicePainter {
                     itemTop + (ChoiceWindow.ITEM_HEIGHT - CHECKMARK_HEIGHT) / 2, CHECKMARK_WIDTH, CHECKMARK_HEIGHT);
             }
         });
-        if (window.scrolls()) {
-            scrollbar(canvas);
-        }
+        window.bar().ifPresent(bar -> scrollbar(canvas, bar));
         int hovered = window.indexAt(mouseX, mouseY);
         if (hovered >= 0) {
             shown.get(hovered).tooltip(canvas, font, mouseX, mouseY);
         }
     }
 
-    private void scrollbar(Canvas canvas) {
-        int rows = window.rows();
-        int size = window.size();
-        int trackTop = window.top() + ChoiceWindow.PADDING;
-        int trackHeight = rows * ChoiceWindow.ITEM_HEIGHT;
-        int handleHeight = Numbers.clamp((long) trackHeight * rows / size, SHORTEST_HANDLE, trackHeight);
-        int handleTop = trackTop + (trackHeight - handleHeight) * window.first() / Math.max(size - rows, 1);
-        int x = window.scrollbarX();
-        canvas.sprite(SCROLLER_BACKGROUND, x, trackTop, ChoiceWindow.SCROLLBAR_WIDTH, trackHeight);
-        canvas.sprite(SCROLLER, x, handleTop, ChoiceWindow.SCROLLBAR_WIDTH, handleHeight);
+    private void scrollbar(Canvas canvas, Bar bar) {
+        canvas.sprite(SCROLLER_BACKGROUND, bar.left(), bar.top(), bar.width(), bar.height());
+        canvas.sprite(SCROLLER, bar.left(), bar.handleTop(), bar.width(), bar.handleHeight());
     }
 
     private List<ShortText> labels(Font font) {

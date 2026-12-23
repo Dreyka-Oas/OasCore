@@ -4,7 +4,6 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.client.screen.OptionList;
 import oas.dreyka.oascore.client.screen.RowHost;
@@ -15,24 +14,27 @@ import oas.dreyka.oascore.client.screen.model.ScreenModel;
 import oas.dreyka.oascore.client.screen.row.OptionRow;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
 import oas.dreyka.oascore.client.screen.widget.popup.PopupLayer;
+import oas.dreyka.oascore.client.view.PointerHold;
+import oas.dreyka.oascore.client.view.ViewScreen;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.Click;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 
 /** What lies above the list: the open popup, the status line and the refusals. */
-public final class ScreenOverlay implements RowHost {
-    private final Screen screen;
+public final class ScreenOverlay implements RowHost, PointerHold {
+    private final ViewScreen screen;
     private final ScreenModel model;
     private final StatusBar status;
     private final PopupLayer popups = new PopupLayer();
     private final Supplier<OptionList> list;
 
-    public ScreenOverlay(Screen screen, ScreenModel model, ScreenContent content, Supplier<OptionList> list) {
+    public ScreenOverlay(ViewScreen screen, ScreenModel model, ScreenContent content, Supplier<OptionList> list) {
         this.screen = screen;
         this.model = model;
         this.status = new StatusBar(content);
         this.list = list;
+        screen.holds(this);
     }
 
     @Override
@@ -105,6 +107,16 @@ public final class ScreenOverlay implements RowHost {
     public void extract(Canvas canvas, int pointerX, int mouseX, int mouseY) {
         status.extract(canvas, screen.height - ScreenLayout.BOTTOM + ScreenTexts.TEXT_HALF_HEIGHT, pointerX, mouseY);
         popups.extract(canvas, getFont(), mouseX, mouseY);
+    }
+
+    @Override
+    public boolean drag(double mouseY) {
+        return popups.drag(mouseY);
+    }
+
+    @Override
+    public boolean release() {
+        return popups.release();
     }
 
     public boolean click(Click click) {

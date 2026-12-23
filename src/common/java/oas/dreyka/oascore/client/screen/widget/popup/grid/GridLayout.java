@@ -10,6 +10,8 @@ final class GridLayout {
     static final int BOX_HEIGHT = 20;
     static final int GAP = 4;
     static final int MESSAGE_HEIGHT = 12;
+    static final int CROSS = 12;
+    private static final int CROSS_LIFT = 2;
     private static final int SCREEN_MARGIN = 8;
     private static final int MOST_COLUMNS = 18;
     private static final int MOST_ROWS = 12;
@@ -77,6 +79,26 @@ final class GridLayout {
 
     int titleTop() {
         return top() + PADDING;
+    }
+
+    int screenWidth() {
+        return screenWidth;
+    }
+
+    int screenHeight() {
+        return screenHeight;
+    }
+
+    int crossLeft() {
+        return contentLeft() + contentWidth() - CROSS;
+    }
+
+    int crossTop() {
+        return titleTop() - CROSS_LIFT;
+    }
+
+    boolean onCross(double mouseX, double mouseY) {
+        return mouseX >= crossLeft() && mouseX < crossLeft() + CROSS && mouseY >= crossTop() && mouseY < crossTop() + CROSS;
     }
 
     int boxTop() {

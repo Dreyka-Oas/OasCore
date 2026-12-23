@@ -11,6 +11,8 @@ import net.minecraft.network.chat.Component;
 
 /** A screen of the game with one set of methods to fill in, whatever the version calls its own. */
 public abstract class ViewScreen extends Screen {
+    private PointerHold hold = PointerHold.NONE;
+
     protected ViewScreen(Component title) {
         super(title);
     }
@@ -45,6 +47,10 @@ public abstract class ViewScreen extends Screen {
 
     protected boolean takesText(Typed typed) {
         return false;
+    }
+
+    public final void holds(PointerHold held) {
+        hold = held;
     }
 
     protected void dropFocus() {
@@ -82,6 +88,16 @@ public abstract class ViewScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         return takesClick(Inputs.of(event, doubled)) || super.mouseClicked(event, doubled);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        return hold.drag(event.y()) || super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        return hold.release() || super.mouseReleased(event);
     }
 
     @Override

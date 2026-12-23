@@ -1,7 +1,9 @@
 package oas.dreyka.oascore.client.screen.widget.popup;
 
+import java.util.Optional;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.components.AbstractWidget;
+import oas.dreyka.oascore.client.screen.widget.popup.bar.Bar;
 import oas.dreyka.oascore.config.Numbers;
 
 /** Where the popup of choices goes and which of its rows are visible. */
@@ -9,6 +11,7 @@ final class ChoiceWindow {
     static final int ITEM_HEIGHT = 14;
     static final int PADDING = 3;
     static final int SCROLLBAR_WIDTH = 6;
+    private static final int SHORTEST_HANDLE = 8;
     private static final int SCROLLBAR_INSET = 3;
 
     private final AbstractWidget anchor;
@@ -43,6 +46,18 @@ final class ChoiceWindow {
         rows = Numbers.clamp((room - 2 * PADDING) / ITEM_HEIGHT, 1, Math.max(size, 1));
         first = Numbers.clamp(first, 0, Math.max(size - rows, 0));
         top = top(anchor.getY(), anchorBottom(), height(), screenHeight);
+    }
+
+    Optional<Bar> bar() {
+        if (!scrolls()) {
+            return Optional.empty();
+        }
+        int trackTop = top + PADDING;
+        int trackHeight = rows * ITEM_HEIGHT;
+        int handleHeight = Numbers.clamp((long) trackHeight * rows / size, SHORTEST_HANDLE, trackHeight);
+        int handleTop = trackTop + (trackHeight - handleHeight) * first / (size - rows);
+        return Optional.of(new Bar(scrollbarX(), SCROLLBAR_WIDTH, trackTop, trackHeight, handleTop, handleHeight,
+            size - rows, line -> first = line));
     }
 
     void highlight(int index) {

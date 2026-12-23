@@ -3,12 +3,14 @@ package oas.dreyka.oascore.client.screen.widget.popup;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.client.gui.Font;
+import oas.dreyka.oascore.client.screen.widget.popup.bar.BarDrag;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
 import oas.dreyka.oascore.client.view.Typed;
 
 /** Holds the open popup and hands it the mouse and the keyboard first. */
 public final class PopupLayer {
+    private final BarDrag hand = new BarDrag();
     private Optional<Popup> open = Optional.empty();
 
     public void open(Popup popup, int screenHeight) {
@@ -29,6 +31,7 @@ public final class PopupLayer {
 
     public boolean close() {
         boolean wasOpen = open.isPresent();
+        hand.release();
         open.ifPresent(Popup::close);
         open = Optional.empty();
         return wasOpen;
@@ -57,11 +60,22 @@ public final class PopupLayer {
         if (open.isEmpty()) {
             return false;
         }
+        if (open.flatMap(Popup::bar).filter(bar -> hand.press(mouseX, mouseY, bar)).isPresent()) {
+            return true;
+        }
         if (!open.get().mouseClicked(mouseX, mouseY)) {
             close();
         }
         dropClosed();
         return true;
+    }
+
+    public boolean drag(double mouseY) {
+        return open.flatMap(Popup::bar).filter(bar -> hand.drag(mouseY, bar)).isPresent();
+    }
+
+    public boolean release() {
+        return hand.release();
     }
 
     public boolean keyPressed(KeyPress key) {

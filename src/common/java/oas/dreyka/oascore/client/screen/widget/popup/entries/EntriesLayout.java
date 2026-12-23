@@ -52,8 +52,8 @@ final class EntriesLayout {
         first = previous.first;
     }
 
-    void scroll(double amount) {
-        first = Numbers.clamp(first + (amount > 0 ? -1 : 1), 0, lastFirst());
+    void scrollTo(int line) {
+        first = Numbers.clamp(line, 0, lastFirst());
     }
 
     int first() {

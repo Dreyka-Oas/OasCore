@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import oas.dreyka.oascore.client.screen.widget.popup.bar.BarDrag;
 import org.junit.jupiter.api.Test;
 
 /** Checks the size and the scrolling of the grid of icons. */
@@ -45,9 +46,26 @@ class GridLayoutTest {
     @Test
     void aClickOnTheBarGoesToThatPart() {
         GridLayout layout = fitted(640, 360, 1500);
-        layout.scroll().toPointer(layout.cellsTop() + layout.cellsHeight() - 1);
+        BarDrag hand = new BarDrag();
+        double x = layout.scroll().barX() + 1;
+        hand.press(x, layout.cellsTop() + layout.cellsHeight() - 1, layout.scroll().bar().orElseThrow());
         assertEquals(1500, layout.scroll().endShown());
-        layout.scroll().toPointer(layout.cellsTop());
+        hand.press(x, layout.cellsTop(), layout.scroll().bar().orElseThrow());
+        assertEquals(0, layout.scroll().firstRow());
+    }
+
+    @Test
+    void theHeldBarFollowsThePointerUntilLetGo() {
+        GridLayout layout = fitted(640, 360, 1500);
+        BarDrag hand = new BarDrag();
+        hand.press(layout.scroll().barX() + 1, layout.scroll().handleTop() + 1, layout.scroll().bar().orElseThrow());
+        assertEquals(0, layout.scroll().firstRow());
+        assertTrue(hand.drag(10_000, layout.scroll().bar().orElseThrow()));
+        assertEquals(1500, layout.scroll().endShown());
+        assertTrue(hand.drag(-10_000, layout.scroll().bar().orElseThrow()));
+        assertEquals(0, layout.scroll().firstRow());
+        assertTrue(hand.release());
+        assertFalse(hand.drag(10_000, layout.scroll().bar().orElseThrow()));
         assertEquals(0, layout.scroll().firstRow());
     }
 

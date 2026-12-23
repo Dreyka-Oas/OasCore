@@ -1,14 +1,15 @@
 package oas.dreyka.oascore.client.screen.widget.popup;
 
+import java.util.Optional;
 import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.widget.popup.bar.Bar;
 import oas.dreyka.oascore.client.view.Canvas;
 import oas.dreyka.oascore.client.view.KeyPress;
-import oas.dreyka.oascore.client.view.Typed;
 
 /** The list of choices that opens at a button. */
 public final class ChoicePopup implements Popup {
@@ -89,6 +90,11 @@ public final class ChoicePopup implements Popup {
     }
 
     @Override
+    public Optional<Bar> bar() {
+        return window.bar();
+    }
+
+    @Override
     public boolean mouseClicked(double mouseX, double mouseY) {
         if (!contains(mouseX, mouseY)) {
             return false;
@@ -117,11 +123,6 @@ public final class ChoicePopup implements Popup {
             move(key.isDown() ? 1 : -1);
         }
         return !key.isCycleFocus();
-    }
-
-    @Override
-    public boolean charTyped(Typed typed) {
-        return false;
     }
 
     @Override

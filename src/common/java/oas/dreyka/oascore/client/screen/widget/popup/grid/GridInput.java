@@ -33,14 +33,12 @@ final class GridInput {
     }
 
     boolean click(double mouseX, double mouseY, GridSearch search) {
-        if (!layout.contains(mouseX, mouseY)) {
+        if (!layout.contains(mouseX, mouseY) || layout.onCross(mouseX, mouseY)) {
             return false;
         }
         int clicked = layout.cellAt(mouseX, mouseY);
         if (clicked != NONE) {
             toggle.accept(search.shown().get(clicked).id());
-        } else if (layout.scroll().onBar(mouseX, mouseY)) {
-            layout.scroll().toPointer(mouseY);
         } else if (layout.onBox(mouseX, mouseY)) {
             search.box().click(Click.left(mouseX, mouseY));
         }

@@ -9,6 +9,8 @@ import net.minecraft.network.chat.Component;
 
 /** A screen of the game with one set of methods to fill in, whatever the version calls its own. */
 public abstract class ViewScreen extends Screen {
+    private PointerHold hold = PointerHold.NONE;
+
     protected ViewScreen(Component title) {
         super(title);
     }
@@ -43,6 +45,10 @@ public abstract class ViewScreen extends Screen {
 
     protected boolean takesText(Typed typed) {
         return false;
+    }
+
+    public final void holds(PointerHold held) {
+        hold = held;
     }
 
     protected void dropFocus() {
@@ -81,12 +87,20 @@ public abstract class ViewScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (hold.release()) {
+            return true;
+        }
         if (isDragging() && getFocused() != null) {
             // The game only tells the widget under the pointer, a drag let go elsewhere would never end.
             setDragging(false);
             return getFocused().mouseReleased(mouseX, mouseY, button);
         }
         return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        return hold.drag(mouseY) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override

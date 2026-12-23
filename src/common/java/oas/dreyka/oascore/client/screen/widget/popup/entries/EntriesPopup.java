@@ -6,6 +6,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.client.screen.widget.popup.bar.Bar;
 import oas.dreyka.oascore.client.screen.widget.popup.ListPopup;
 import oas.dreyka.oascore.client.screen.widget.popup.ListSource;
 import oas.dreyka.oascore.client.screen.widget.popup.Popup;
@@ -61,6 +62,11 @@ public final class EntriesPopup implements ListPopup {
     }
 
     @Override
+    public Optional<Bar> bar() {
+        return lines.bar();
+    }
+
+    @Override
     public boolean mouseClicked(double mouseX, double mouseY) {
         if (!contains(mouseX, mouseY)) {
             return false;
@@ -81,7 +87,7 @@ public final class EntriesPopup implements ListPopup {
         if (!contains(mouseX, mouseY)) {
             return false;
         }
-        layout.scroll(amount);
+        layout.scrollTo(layout.first() + (amount > 0 ? -1 : 1));
         return true;
     }
 

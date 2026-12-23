@@ -7,6 +7,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import oas.dreyka.oascore.api.option.Refusal;
+import oas.dreyka.oascore.api.option.list.IdKind;
 import oas.dreyka.oascore.client.screen.IdLookup;
 import oas.dreyka.oascore.client.screen.RowHost;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
@@ -48,9 +49,13 @@ public final class EntriesRow extends OptionRow {
     }
 
     private ListPopup panel() {
-        ListPopup opened = edit.idKind().filter(GridPopup::offers).map(kind -> grid()).orElseGet(this::lines);
+        ListPopup opened = edit.idKind().filter(EntriesRow::picksInGrid).map(kind -> grid()).orElseGet(this::lines);
         panel = Optional.of(opened);
         return opened;
+    }
+
+    private static boolean picksInGrid(IdKind kind) {
+        return kind == IdKind.ITEM || kind == IdKind.ENTITY;
     }
 
     private ListPopup grid() {

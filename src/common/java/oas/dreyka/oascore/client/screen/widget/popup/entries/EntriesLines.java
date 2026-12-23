@@ -1,9 +1,11 @@
 package oas.dreyka.oascore.client.screen.widget.popup.entries;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import oas.dreyka.oascore.client.screen.widget.popup.bar.Bar;
 import oas.dreyka.oascore.client.screen.ScreenTexts;
 import oas.dreyka.oascore.client.screen.model.list.ListEdit;
 import oas.dreyka.oascore.client.screen.widget.ShortText;
@@ -73,6 +75,12 @@ final class EntriesLines {
 
     int handleHeight() {
         return Numbers.clamp((long) trackHeight() * layout.rows() / layout.count(), SHORTEST_HANDLE, trackHeight());
+    }
+
+    Optional<Bar> bar() {
+        int left = layout.right() - EntriesLayout.MARGIN - EntriesLayout.SCROLLBAR_WIDTH;
+        return layout.scrolls() ? Optional.of(new Bar(left, EntriesLayout.SCROLLBAR_WIDTH, trackTop(), trackHeight(),
+            handleTop(), handleHeight(), layout.count() - layout.rows(), layout::scrollTo)) : Optional.empty();
     }
 
     int handleTop() {

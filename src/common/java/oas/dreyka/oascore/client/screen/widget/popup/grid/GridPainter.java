@@ -19,6 +19,9 @@ final class GridPainter {
     private static final int LETTERS_DROP = 6;
     private static final int TEXT_DROP = 2;
     private static final int WHITE = 0xFFFFFFFF;
+    private static final int VEIL = 0xE6000000;
+    private static final String CROSS_SPRITE = "minecraft:widget/cross_button";
+    private static final String CROSS_LIT = "minecraft:widget/cross_button_highlighted";
     private static final int RED = 0xFFFF5555;
     private static final int CHOSEN_EDGE = 0xFF55FF55;
     private static final int CHOSEN_FILL = 0xFF1F5F1F;
@@ -38,13 +41,16 @@ final class GridPainter {
         this.layout = layout;
     }
 
+    /** The screen behind is darkened so only the window can be read. */
     void frame(Canvas canvas) {
+        canvas.fill(0, 0, layout.screenWidth(), layout.screenHeight(), VEIL);
         canvas.frame(layout.left() + FRAME_INSET, layout.top() + FRAME_INSET,
             layout.width() - 2 * FRAME_INSET, layout.height() - 2 * FRAME_INSET);
     }
 
-    void title(Canvas canvas, Component title, String count) {
-        int countX = layout.contentLeft() + layout.contentWidth() - font.width(count);
+    void title(Canvas canvas, Component title, String count, boolean onCross) {
+        canvas.sprite(onCross ? CROSS_LIT : CROSS_SPRITE, layout.crossLeft(), layout.crossTop(), GridLayout.CROSS, GridLayout.CROSS);
+        int countX = layout.crossLeft() - GridLayout.GAP - font.width(count);
         canvas.text(font, count, countX, layout.titleTop(), ScreenTexts.GREY);
         int room = countX - layout.contentLeft() - GridLayout.GAP;
         canvas.text(font, ShortText.of(font, title.getString(), room).shown(), layout.contentLeft(), layout.titleTop(), WHITE);

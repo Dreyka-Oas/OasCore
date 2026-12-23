@@ -1,5 +1,7 @@
 package oas.dreyka.oascore.client.screen.widget.popup.grid;
 
+import java.util.Optional;
+import oas.dreyka.oascore.client.screen.widget.popup.bar.Bar;
 import oas.dreyka.oascore.config.Numbers;
 
 /** Which rows of the grid the window shows, and the bar right of the cells that moves them. */
@@ -62,15 +64,9 @@ final class GridScroll {
         return layout.contentLeft() + layout.columns() * GridLayout.CELL + GridLayout.GAP;
     }
 
-    boolean onBar(double mouseX, double mouseY) {
-        return barShown() && mouseX >= barX() && mouseX < barX() + BAR_WIDTH
-            && mouseY >= layout.cellsTop() && mouseY < layout.cellsTop() + layout.cellsHeight();
-    }
-
-    /** A click on the bar goes straight to that part of the list. */
-    void toPointer(double mouseY) {
-        double part = (mouseY - layout.cellsTop() - handleHeight() / 2.0) / Math.max(1, layout.cellsHeight() - handleHeight());
-        to((int) Math.round(part * lastFirstRow()));
+    Optional<Bar> bar() {
+        return barShown() ? Optional.of(new Bar(barX(), BAR_WIDTH, layout.cellsTop(), layout.cellsHeight(),
+            handleTop(), handleHeight(), lastFirstRow(), this::to)) : Optional.empty();
     }
 
     int handleHeight() {
