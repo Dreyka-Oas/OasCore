@@ -88,6 +88,6 @@ Seen on the way, none from OasCore:
 - The NeoForge 1.21.11 installer ran out of threads when the test announced one processor; it announces two now.
 
 Version 1.4.2 (commit 3b832df): build, unit and game tests passed, dedicated servers `PASS 14 / 14` on 26 and on the
-9 oldest Fabric loaders (26.2 failed one hand-edit check once on a loaded disk and passed when run again), startup 18 of
+9 oldest Fabric loaders (26.2 failed one check once because another session stopped its server, and passed when run again), startup 18 of
 18, in the game `PASS 22 / 22` on 26 of 26 (list pictures looked at). Scrollbars dragged by hand on NeoForge 1.21.1:
 item window and word list; the drop-down list only by unit test.
