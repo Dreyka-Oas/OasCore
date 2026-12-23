@@ -15,6 +15,10 @@ public final class Players {
         return player.hasPermissions(GAMEMASTER);
     }
 
+    public static boolean hasLevel(Player player, int level) {
+        return player.hasPermissions(level);
+    }
+
     public static boolean ownsTheWorld(MinecraftServer server, ServerPlayer player) {
         return server.isSingleplayerOwner(player.getGameProfile());
     }

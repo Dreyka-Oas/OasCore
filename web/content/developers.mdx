@@ -20,7 +20,7 @@ Demandez ensuite le fichier de votre chargeur et de votre version de Minecraft :
 repositories { mavenLocal() }
 
 dependencies {
-    implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.4.2"
+    implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.4.3"
 }
 ```
 
@@ -47,6 +47,8 @@ public final class ExampleOptions {
 ```
 
 La catégorie dit [à qui est le réglage](/sides) : `rules` au serveur, `display` au joueur, `local` à l'ordinateur.
+
+Sur un serveur, un opérateur de niveau 2 change les règles. Pour en demander plus, de 2 à 4 : `OasConfig.define("examplemod").rulesLevel(4)`.
 
 Enregistrez-les au démarrage du mod :
 

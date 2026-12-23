@@ -20,7 +20,7 @@ Then ask for the file of your loader and Minecraft version:
 repositories { mavenLocal() }
 
 dependencies {
-    implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.4.2"
+    implementation "oas.dreyka.oascore:oascore-fabric-26.4.1:1.4.3"
 }
 ```
 
@@ -47,6 +47,8 @@ public final class ExampleOptions {
 ```
 
 The category says [who the setting belongs to](/en/sides): `rules` to the server, `display` to the player, `local` to the computer.
+
+On a server, an operator of level 2 changes the rules. To ask for more, from 2 to 4: `OasConfig.define("examplemod").rulesLevel(4)`.
 
 Register them when the mod starts:
 

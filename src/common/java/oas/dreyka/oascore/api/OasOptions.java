@@ -27,6 +27,15 @@ public final class OasOptions {
         return ConfigRegistry.global().edit(modId(), option.key(), option.format(value), setting.side()).isAccepted();
     }
 
+    /**
+     * Operator level a player of a server needs to see and change the rules of this mod in the settings screen: 2, the
+     * default, to 4. For a mod whose rules open rights to others. Called before register.
+     */
+    public OasOptions rulesLevel(int level) {
+        settings.rulesLevel(level);
+        return this;
+    }
+
     public OptionGroup rules(String category) {
         return new OptionGroup(category, Side.RULES, settings);
     }

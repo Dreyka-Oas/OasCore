@@ -177,6 +177,11 @@ and its category on the screen. In the file the value is an object, `{"monsters"
 an empty list lets everything in, `"all"` blocks everything and `"!egg"` everything but eggs. Each click sends one line
 only, so two operators never undo each other.
 
+On a server, an operator of level 2, the one of `/gamerule`, may change the rules. A mod whose rules open rights to others,
+such as the level one of its commands needs, asks for more, from 2 to 4, with
+`OasConfig.define("examplemod").rulesLevel(4)`. Operators under that level neither see nor change the rules of that mod.
+The player who hosts the world always can.
+
 `OPTIONS.set(option, value)` changes a setting from the mod's own code, a command for instance, as the screen would: the
 limits are checked, the file is saved and the players get the value. Call it on the server thread for a rule.
 

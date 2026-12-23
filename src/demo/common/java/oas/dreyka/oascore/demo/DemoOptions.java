@@ -20,7 +20,8 @@ import org.slf4j.LoggerFactory;
 /** The settings of a mod that exists only to try every type of option, in the tests and by hand. */
 public final class DemoOptions {
     public static final String MOD_ID = "oascore_demo";
-    public static final OasOptions OPTIONS = OasConfig.define(MOD_ID);
+    public static final OasOptions OPTIONS = OasConfig.define(MOD_ID)
+        .rulesLevel(Integer.getInteger("oascore.demo.rulesLevel", 2));
 
     private static final OptionGroup GENERAL = OPTIONS.rules("general");
     public static final BoolOption ENABLED = GENERAL.bool("enabled", true);

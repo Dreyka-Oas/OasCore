@@ -13,6 +13,7 @@ in `results.md`. A bug found gets a test that fails first.
 | 6 | Server game tests: a rule edited by an operator, refused to others | 26.1.2 and later, Fabric | `./gradlew runGameTest` | all pass |
 | 7 | Client game tests: every control with mouse and keyboard, search, lists, popups, icons, long names, startup screen, leaving a world, French and English | 26.1.2 and later, Fabric | `./gradlew runClientGameTest` | all pass, pictures looked at |
 | 8 | Update notice: the address in the jar answers, read by the loader without error | NeoForge, Forge | after the site is online: start one server of each with `versionCheck = true` in `config/fml.toml` | no `Failed to process update information` in the log |
+| 9 | Made-up players on a dedicated server whose mod asks for level 3: no rights, level 2, level 3, and one who never announced OasCore (12 points) | 1.21.1, every loader | `projet/tests/forged.py` | `PASS 12 / 12` |
 
 ## The 14 points of test 3
 

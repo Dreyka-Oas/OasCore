@@ -12,8 +12,13 @@ import oas.dreyka.oascore.api.option.Option;
 
 /** The settings of one mod. Nothing can be added once they are registered. */
 public final class ModSettings {
+    /** Game masters, the players allowed to use /gamerule. */
+    public static final int DEFAULT_RULES_LEVEL = 2;
+    private static final int OWNER_LEVEL = 4;
+
     private final String modId;
     private final List<Setting<?>> settings = new CopyOnWriteArrayList<>();
+    private int rulesLevel = DEFAULT_RULES_LEVEL;
     private boolean sealed;
 
     public ModSettings(String modId) {
@@ -37,6 +42,22 @@ public final class ModSettings {
         }
         slot.describe(modId, option.key());
         settings.add(new Setting<>(category, side, option, slot));
+    }
+
+    /** Operator level needed to change the rules of this mod, never under the default one. */
+    public synchronized void rulesLevel(int level) {
+        if (sealed) {
+            throw new IllegalStateException(modId + " sets its rules level after register: set it before register");
+        }
+        if (level < DEFAULT_RULES_LEVEL || level > OWNER_LEVEL) {
+            throw new IllegalArgumentException(
+                modId + " asks for rules level " + level + ", it goes from " + DEFAULT_RULES_LEVEL + " to " + OWNER_LEVEL);
+        }
+        rulesLevel = level;
+    }
+
+    public synchronized int rulesLevel() {
+        return rulesLevel;
     }
 
     public synchronized void seal() {

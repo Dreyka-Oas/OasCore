@@ -49,7 +49,7 @@ class RulesSchemaTest {
     @Test
     void aModPastTheBudgetIsLeftOutOfTheSchemaAnOperatorGets() {
         registerHeavy("heavy");
-        List<ModSchema> sent = RuleEdits.rulesSchema(registry, TestTexts.NONE, "en_us").mods();
+        List<ModSchema> sent = RuleEdits.rulesSchema(RuleEdits.withRules(registry), TestTexts.NONE, "en_us").mods();
 
         assertEquals(List.of("demo"), sent.stream().map(ModSchema::modId).toList());
     }
@@ -58,8 +58,8 @@ class RulesSchemaTest {
     void twoScreenOpeningsSayOnceThatAModIsLeftOut() {
         registerHeavy("heavy_twice");
         List<String> lines = warningsAbout("heavy_twice", () -> {
-            RuleEdits.rulesSchema(registry, TestTexts.NONE, "en_us");
-            RuleEdits.rulesSchema(registry, TestTexts.NONE, "en_us");
+            RuleEdits.rulesSchema(RuleEdits.withRules(registry), TestTexts.NONE, "en_us");
+            RuleEdits.rulesSchema(RuleEdits.withRules(registry), TestTexts.NONE, "en_us");
         });
 
         assertEquals(List.of("heavy_twice is left out of the rules screen, its settings do not fit in one packet"), lines);

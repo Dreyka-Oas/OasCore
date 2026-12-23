@@ -30,9 +30,9 @@ public final class ServerSync {
         this.registry = registry;
         this.texts = texts;
         registry.events().onRulesChanged(settings -> whileRunning(server -> RuleBroadcast.sendAll(server, settings)));
-        registry.events().onBrokenFile(file -> whileRunning(server -> OpsNotice.brokenFile(server, file, texts)));
+        registry.events().onBrokenFile(file -> whileRunning(server -> OpsNotice.brokenFile(server, file, registry, texts)));
         registry.events().onProblemsFound((modId, report) ->
-            whileRunning(server -> OpsNotice.problemsFound(server, modId, report, texts)));
+            whileRunning(server -> OpsNotice.problemsFound(server, modId, report, registry, texts)));
     }
 
     /** Before the worlds load. */

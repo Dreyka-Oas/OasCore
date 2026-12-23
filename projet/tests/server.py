@@ -2,7 +2,8 @@
 
 Starts the server of that version and loader with the demo mod, which carries OasCore, and checks every file rule.
 --stay leaves it running until the file <server folder>/stop exists, for a client to join. Lines added meanwhile to
-<server folder>/commands are typed in its console. --oldest takes the oldest Fabric loader the mod accepts."""
+<server folder>/commands are typed in its console. --oldest takes the oldest Fabric loader the mod accepts.
+OASCORE_JAVA adds options to Java, OASCORE_OPS is written in ops.json."""
 import json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
@@ -56,7 +57,7 @@ if L != "fabric":
     (D / "config/fml.toml").write_text("versionCheck = false\n")
 (D / "stop").unlink(missing_ok=True)
 (D / "commands").write_text("")
-(D / "ops.json").unlink(missing_ok=True)
+(D / "ops.json").write_text(os.environ.get("OASCORE_OPS", "[]"))
 shutil.copy(JAR, D / "mods")
 if L == "fabric":
     launcher.fill_mods(D, [str(JAR)], V, L)
@@ -71,7 +72,7 @@ own.mkdir(parents=True, exist_ok=True)
 (own / "oascore_demo-local.json").write_text('{"workerThreads": oops')
 out = D / "out.txt"
 with out.open("w") as log:
-    p = subprocess.Popen(CAP + [JAVA, "-XX:ActiveProcessorCount=1", "-Xmx1G", *run], cwd=D, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
+    p = subprocess.Popen(CAP + [JAVA, "-XX:ActiveProcessorCount=1", "-Xmx1G", *os.environ.get("OASCORE_JAVA", "").split(), *run], cwd=D, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
 
 
 def text():

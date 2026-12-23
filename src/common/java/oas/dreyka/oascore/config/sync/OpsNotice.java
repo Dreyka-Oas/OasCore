@@ -23,10 +23,10 @@ public final class OpsNotice {
     }
 
     public static void onJoin(MinecraftServer server, ServerPlayer player, ConfigRegistry registry, ModTexts texts) {
-        if (!EditPermission.canEdit(server, player)) {
-            return;
-        }
         for (ModSettings settings : registry.registered()) {
+            if (!EditPermission.canEdit(server, player, settings.rulesLevel())) {
+                continue;
+            }
             String modId = settings.modId();
             registry.lastRulesReport(modId).filter(report -> report.faults() > 0).ifPresent(report ->
                 player.sendSystemMessage(message(LOAD_PROBLEMS, texts.name(modId),
@@ -34,16 +34,18 @@ public final class OpsNotice {
         }
     }
 
-    public static void brokenFile(MinecraftServer server, BrokenFile file, ModTexts texts) {
+    public static void brokenFile(MinecraftServer server, BrokenFile file, ConfigRegistry registry,
+                                  ModTexts texts) {
         if (isRules(file.modId(), file.file())) {
-            tellOperators(server, message("oascore.notice.broken_file", texts.name(file.modId()),
+            tellOperators(server, EditPermission.level(registry, file.modId()), message("oascore.notice.broken_file", texts.name(file.modId()),
                 shownPath(file.modId(), file.file())));
         }
     }
 
-    public static void problemsFound(MinecraftServer server, String modId, LoadReport report, ModTexts texts) {
+    public static void problemsFound(MinecraftServer server, String modId, LoadReport report, ConfigRegistry registry,
+                                     ModTexts texts) {
         if (report.faults() > 0 && isRules(modId, report.file())) {
-            tellOperators(server, message(LOAD_PROBLEMS, texts.name(modId), report.faults(),
+            tellOperators(server, EditPermission.level(registry, modId), message(LOAD_PROBLEMS, texts.name(modId), report.faults(),
                 shownPath(modId, report.file())));
         }
     }
@@ -52,9 +54,9 @@ public final class OpsNotice {
         return file.getFileName().toString().equals(ConfigPaths.fileName(modId, Side.RULES));
     }
 
-    private static void tellOperators(MinecraftServer server, Component message) {
+    private static void tellOperators(MinecraftServer server, int level, Component message) {
         server.getPlayerList().getPlayers().stream()
-            .filter(player -> EditPermission.canEdit(server, player))
+            .filter(player -> EditPermission.canEdit(server, player, level))
             .forEach(player -> player.sendSystemMessage(message));
     }
 

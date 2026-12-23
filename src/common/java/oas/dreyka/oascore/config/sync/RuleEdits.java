@@ -9,6 +9,7 @@ import oas.dreyka.oascore.api.option.Refusal;
 import oas.dreyka.oascore.config.ConfigRegistry;
 import oas.dreyka.oascore.config.EditKey;
 import oas.dreyka.oascore.config.EditOutcome;
+import oas.dreyka.oascore.config.ModSettings;
 import oas.dreyka.oascore.config.ModTexts;
 import oas.dreyka.oascore.config.Setting;
 import oas.dreyka.oascore.config.storage.LogText;
@@ -34,15 +35,25 @@ public final class RuleEdits {
 
     public static RulesSchemaPayload schemaFor(MinecraftServer server, ServerPlayer player, ConfigRegistry registry,
                                                ModTexts texts) {
-        if (!EditPermission.canEdit(server, player)) {
+        List<ModSettings> rules = withRules(registry);
+        List<ModSettings> allowed = rules.stream()
+            .filter(settings -> EditPermission.canEdit(server, player, settings.rulesLevel()))
+            .toList();
+        boolean canEdit = rules.isEmpty()
+            ? EditPermission.canEdit(server, player, ModSettings.DEFAULT_RULES_LEVEL)
+            : !allowed.isEmpty();
+        if (!canEdit) {
             return new RulesSchemaPayload(false, List.of());
         }
-        return rulesSchema(registry, texts, Players.language(player));
+        return rulesSchema(allowed, texts, Players.language(player));
     }
 
-    static RulesSchemaPayload rulesSchema(ConfigRegistry registry, ModTexts texts, String language) {
-        List<ModSchema> mods = registry.registered().stream()
-            .filter(settings -> settings.hasSide(Side.RULES))
+    static List<ModSettings> withRules(ConfigRegistry registry) {
+        return registry.registered().stream().filter(settings -> settings.hasSide(Side.RULES)).toList();
+    }
+
+    static RulesSchemaPayload rulesSchema(List<ModSettings> allowed, ModTexts texts, String language) {
+        List<ModSchema> mods = allowed.stream()
             .map(settings -> SchemaBuilder.build(settings, Side.RULES, texts, language))
             .toList();
         return new RulesSchemaPayload(true, SchemaBuilder.fit(mods, RuleEdits::reportLeftOut));
@@ -60,7 +71,7 @@ public final class RuleEdits {
         if (!RATE.allows(player.getUUID())) {
             return RATE.answersRefusal(player.getUUID()) ? Optional.of(refusedTooFast(edit, registry)) : Optional.empty();
         }
-        if (!EditPermission.canEdit(server, player)) {
+        if (!EditPermission.canEdit(server, player, EditPermission.level(registry, edit.modId()))) {
             return Optional.of(refusedWithoutRights(edit, registry));
         }
         String before = rule(edit, registry).map(setting -> setting.currentText(EditKey.of(edit.key()).part())).orElse("");

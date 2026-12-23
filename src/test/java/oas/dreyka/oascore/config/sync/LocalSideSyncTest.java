@@ -48,7 +48,7 @@ class LocalSideSyncTest {
 
     @Test
     void theSchemaSentToAPlayerLeavesLocalSettingsOut() {
-        RuleEdits.rulesSchema(registry, TestTexts.NONE, "en_us").mods().forEach(mod ->
+        RuleEdits.rulesSchema(RuleEdits.withRules(registry), TestTexts.NONE, "en_us").mods().forEach(mod ->
             assertFalse(mod.options().stream().anyMatch(option -> option.key().equals("cpuThreads"))));
     }
 
