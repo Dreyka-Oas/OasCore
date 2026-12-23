@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.3
+
+This version closes a way around the rights of a server.
+
+- A mod can ask for a higher operator level than 2 before its rules are seen or changed: `OasConfig.define(id).rulesLevel(4)`.
+  Operators under that level, 2 or 3, no longer get the rules of that mod in the settings screen, nor its messages about
+  a damaged file. Mods that ask for nothing keep level 2.
+- Fixed: a player whose game never announced OasCore could fill the log of a NeoForge server with errors. Such a player
+  gets no answer any more.
+
 ## 1.4.2
 
 This version makes the pick windows of the settings screen easier to use.

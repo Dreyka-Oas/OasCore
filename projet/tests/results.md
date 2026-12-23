@@ -1,5 +1,18 @@
 # Results
 
+## Version 1.4.3, 2026-12-23, computer shared with other work
+
+| Test | Cells | Result |
+|---|---|---|
+| Unit tests, demo jars | 9 on Fabric, 26 builds | passed |
+| Made-up players, `forged.py` | 1.21.1, every loader | `PASS 12 / 12` each |
+| In the game, alone then joined | NeoForge 1.21.1, Fabric 26.4.1, Forge 1.20.1 | `PASS 22 / 22` each |
+| Server game test | Fabric 26.4.1 | passed |
+
+Before the fixes `forged.py` failed: an operator of level 2 changed a rule, got the screen and the message about a damaged
+file of a mod asking for level 3, and 200 packets of a player who never announced OasCore wrote 404 errors, 730,809
+characters, in the log of NeoForge. The other cells, the oldest accepted loaders and the startup check were not replayed.
+
 ## Speed and security, step 8, 2026-12-22, fixes of commit 22023d3
 
 Flood of one player, one packet per millisecond for 10 seconds, on a simulated clock with the classes built for Fabric 26.4.1.
