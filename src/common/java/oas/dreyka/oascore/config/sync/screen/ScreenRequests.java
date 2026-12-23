@@ -1,9 +1,7 @@
 package oas.dreyka.oascore.config.sync.screen;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.LongSupplier;
 import java.util.function.ObjLongConsumer;
@@ -14,7 +12,7 @@ public final class ScreenRequests {
 
     private final LongSupplier millis;
     private final Map<UUID, Long> answered = new HashMap<>();
-    private final Set<UUID> owed = new HashSet<>();
+    private final Map<UUID, Object> owed = new HashMap<>();
 
     public ScreenRequests(LongSupplier millis) {
         this.millis = millis;
@@ -25,11 +23,14 @@ public final class ScreenRequests {
         answered.values().removeIf(at -> now - at >= GAP_MILLIS);
         Long last = answered.get(player);
         if (last == null) {
+            owed.remove(player);
             answered.put(player, now);
             answer.run();
-        } else if (owed.add(player)) {
+        } else if (!owed.containsKey(player)) {
+            Object ticket = new Object();
+            owed.put(player, ticket);
             later.accept(() -> {
-                if (owed.remove(player)) {
+                if (owed.remove(player, ticket)) {
                     answered.put(player, millis.getAsLong());
                     answer.run();
                 }
