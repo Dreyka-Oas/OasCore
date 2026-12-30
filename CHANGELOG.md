@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+This version tells players how to open the settings.
+
+- The first time you enter a world with an OAS mod, a message in the chat says how to open the settings, with a link to
+  click. It comes once. A modpack can turn it off: `settingsHint` in `config/oas/oascore/oascore-client.json`.
+
 ## 1.4.3
 
 This version closes a way around the rights of a server.

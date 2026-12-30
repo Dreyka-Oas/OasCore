@@ -30,6 +30,8 @@ change applies right away, with no restart.
 | `/oas` | opens the settings screen |
 | `/oas <modid>` | opens it on one mod |
 
+The first time you enter a world, a message in the chat tells you so, with a link to click. It comes only once.
+
 ## Who changes what
 
 | Kind of setting | Who changes it | Where it stays |

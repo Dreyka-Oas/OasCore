@@ -24,7 +24,9 @@ Required: [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric, nothing o
 ## Changing settings
 
 The pause menu has a square OAS button to the left of Options. It opens the settings screen, and so
-does `/oas` in chat, while `/oas <modid>` opens it on one mod.
+does `/oas` in chat, while `/oas <modid>` opens it on one mod. Since 1.5.0, the first time you enter a world with
+an OAS mod, a message in the chat says so, with a link to click. It comes once; to never see it, set
+`settingsHint` to `false` in `config/oas/oascore/oascore-client.json`.
 
 The mods are listed in a column on the left, with the categories of the selected mod under its
 name. Each setting gets the control that fits it: a switch, a slider next to the exact number, a
