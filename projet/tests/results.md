@@ -1,5 +1,15 @@
 # Results
 
+## Version 1.5.0, 2026-12-30, computer shared with other work
+
+| Test | Cells | Result |
+|---|---|---|
+| Unit tests | 26 builds | passed |
+| In the game, alone then joined, message of the first world included | 26 cells | `PASS 26 / 26` each |
+
+The link of the message opens the settings on every cell. NeoForge 1.21.11 was replayed: the first run was stopped by the
+limit of programs of the test computer, not by the mod. `forged.py` and the server game test were not replayed.
+
 ## Version 1.4.3, 2026-12-23, computer shared with other work
 
 | Test | Cells | Result |
