@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import oas.dreyka.oascore.client.entry.OasCommand;
 import oas.dreyka.oascore.client.entry.PauseMenuButton;
+import oas.dreyka.oascore.client.entry.SettingsHint;
 import oas.dreyka.oascore.client.platform.PacketFromServer;
 import oas.dreyka.oascore.client.screen.ConfigScreen;
 import oas.dreyka.oascore.client.sync.ClientSync;
@@ -37,6 +38,8 @@ public final class OasCoreNeoForgeClient {
             }
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientSync.tick());
+        Runnable hint = SettingsHint.onTicks(registry);
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> hint.run());
         NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) ->
             event.getDispatcher().register(OasCommand.tree(registry, CommandSourceStack::sendFailure)));
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post event) -> addPauseButton(event, registry));

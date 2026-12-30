@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.components.AbstractWidget;
 import oas.dreyka.oascore.client.entry.OasCommand;
 import oas.dreyka.oascore.client.entry.PauseMenuButton;
+import oas.dreyka.oascore.client.entry.SettingsHint;
 import oas.dreyka.oascore.client.platform.ClientNetwork;
 import oas.dreyka.oascore.client.platform.ScreenWidgets;
 import oas.dreyka.oascore.client.sync.ClientSync;
@@ -25,6 +26,8 @@ public final class OasCoreClient implements ClientModInitializer {
         ClientPlayConnectionEvents.INIT.register((handler, client) -> sync.connected(handler));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> sync.disconnected(handler));
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientSync.tick());
+        Runnable hint = SettingsHint.onTicks(registry);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> hint.run());
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) ->
             dispatcher.register(OasCommand.tree(registry, FabricClientCommandSource::sendError)));
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {

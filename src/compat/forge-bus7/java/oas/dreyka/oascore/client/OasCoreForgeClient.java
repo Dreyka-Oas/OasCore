@@ -9,6 +9,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import oas.dreyka.oascore.client.entry.OasCommand;
+import oas.dreyka.oascore.client.entry.SettingsHint;
 import oas.dreyka.oascore.client.platform.PacketFromServer;
 import oas.dreyka.oascore.client.sync.ClientSync;
 import oas.dreyka.oascore.config.ConfigRegistry;
@@ -27,6 +28,8 @@ public final class OasCoreForgeClient {
         ClientPlayerNetworkEvent.LoggingIn.BUS.addListener(event -> sync.connected(event.getConnection()));
         ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(event -> left(sync, event.getConnection()));
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> ClientSync.tick());
+        Runnable hint = SettingsHint.onTicks(registry);
+        TickEvent.ClientTickEvent.Post.BUS.addListener(event -> hint.run());
         RegisterClientCommandsEvent.BUS.addListener(event -> registerCommand(event, registry));
         ScreenEvent.Init.Post.BUS.addListener(event -> ForgeScreens.addPauseButton(event, registry));
         return sync::receive;

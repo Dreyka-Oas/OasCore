@@ -94,7 +94,8 @@ def play(*options):
         # With a fixed MCWEB_SLOT, the page of the game just stopped still holds the port for a moment.
         time.sleep(5)
         for folder in set(INSTANCES.glob(f"{V}-{L}*")) - played_by_others():
-            shutil.rmtree(folder / "config/oas/oascore_demo", ignore_errors=True)
+            for mod in ("oascore_demo", "oascore"):
+                shutil.rmtree(folder / "config/oas" / mod, ignore_errors=True)
         # A file, not a pipe: the game keeps the pipe open and reading it would never end.
         with said.open("w") as f:
             subprocess.run(["mcweb", "play", V, L, str(JAR), "--lock", "--cores", "2", "--wait", "200", *options], stdout=f, stderr=f, stdin=subprocess.DEVNULL, timeout=500)
@@ -123,6 +124,23 @@ def open_screen(done):
     return False
 
 
+def hint_said(log):
+    return len(re.findall(r"(?m)\[CHAT\].* /oas, ", log.read_text(errors="replace")))
+
+
+def follow_hint(log, config):
+    """The message of the first world: said once, and a click on it opens the settings."""
+    told = config.parent / "oascore/oascore-client.json"
+    res["hint said once"] = until(lambda: hint_said(log) == 1, 15) and until(lambda: values(told)["settingsHint"] is False)
+    key("KeyT")
+    shot("hint")
+    clicked = mc("click", "--on", "clique ici")
+    time.sleep(.8)
+    shot("from-hint")
+    res["hint opens the settings"] = clicked.returncode == 0 and mc("click", "--on", "Terminé").returncode == 0
+    time.sleep(.5)
+
+
 def complaints(log):
     # The address of the update notice answers once the site is online: a test of its own (see suite.md).
     return [l[:240] for l in log.read_text(errors="replace").splitlines()
@@ -133,6 +151,7 @@ def single():
     log, config = play("--new", "--world", "flat")
     rules, client, local = (config / f"oascore_demo{end}.json" for end in ("", "-client", "-local"))
     res["three files"] = until(lambda: rules.exists() and client.exists() and local.exists(), 10)
+    follow_hint(log, config)
     key("Escape")
     shot("pause")
     click((410, 352))
@@ -182,6 +201,7 @@ def single():
     res["hand edit in game"] = until(lambda: "demo enabled = true" in log.read_text(errors="replace"), 15)
     say("/oas nothing_here")
     shot("unknown")
+    res["hint not repeated"] = hint_said(log) == 1
     res["no complaint"] = complaints(log) or True
 
 
@@ -195,6 +215,7 @@ def join(server):
     own = config / "oascore_demo.json"
     res["rules of the server"] = until(lambda: "demo sleepDistance = 256" in text(log))
     res["own file untouched"] = values(own)["sleepDistance"] == 48
+    res["hint said on a server"] = until(lambda: hint_said(log) == 1, 15)
     say("/oas oascore_demo")
     time.sleep(1)
     click(TOGGLE)

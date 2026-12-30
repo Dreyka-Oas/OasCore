@@ -10,6 +10,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import oas.dreyka.oascore.client.entry.OasCommand;
+import oas.dreyka.oascore.client.entry.SettingsHint;
 import oas.dreyka.oascore.client.platform.PacketFromServer;
 import oas.dreyka.oascore.client.sync.ClientSync;
 import oas.dreyka.oascore.config.ConfigRegistry;
@@ -26,13 +27,16 @@ public final class OasCoreForgeClient {
             event.enqueueWork(() -> ForgeScreens.addConfigButtons(registry)));
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> sync.connected(event.getConnection()));
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> left(sync, event.getConnection()));
+        Runnable hint = SettingsHint.onTicks(registry);
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
             if (event.phase == TickEvent.Phase.END) {
                 ClientSync.tick();
+                hint.run();
             }
         });
         MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> registerCommand(event, registry));
         MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Init.Post event) -> ForgeScreens.addPauseButton(event, registry));
+        MinecraftForge.EVENT_BUS.addListener(ForgeChatLink::follow);
         return sync::receive;
     }
 
