@@ -23,6 +23,7 @@ t = tuple(map(int, V.split(".")))
 JAVA = "/usr/lib/jvm/java-%s-openjdk/bin/java" % (25 if t >= (26,) else 21 if t >= (1, 20, 5) else 17)
 # One core is enough for these small worlds: mcweb names the least busy one.
 CAP = ["taskset", "-c", subprocess.run(["mcweb", "cores"], capture_output=True, text=True, check=True).stdout.strip(), "nice", "-n", "10"]
+LIGHT = ["-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=240m"]
 env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS")}
 
 
@@ -72,7 +73,7 @@ own.mkdir(parents=True, exist_ok=True)
 (own / "oascore_demo-local.json").write_text('{"workerThreads": oops')
 out = D / "out.txt"
 with out.open("w") as log:
-    p = subprocess.Popen(CAP + [JAVA, "-XX:ActiveProcessorCount=1", "-Xmx1G", *os.environ.get("OASCORE_JAVA", "").split(), *run], cwd=D, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
+    p = subprocess.Popen(CAP + [JAVA, "-XX:ActiveProcessorCount=1", *LIGHT, "-Xmx1G", *os.environ.get("OASCORE_JAVA", "").split(), *run], cwd=D, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
 
 
 def text():

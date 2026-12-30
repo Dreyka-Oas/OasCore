@@ -21,6 +21,7 @@ D = Path(os.environ.get("OASCORE_SERVERS", "/tmp/oascore-servers")) / (f"{V}-fab
 t = tuple(map(int, V.split(".")))
 JAVA = "/usr/lib/jvm/java-%s-openjdk/bin/java" % (25 if t >= (26,) else 21 if t >= (1, 20, 5) else 17)
 CAP = ["taskset", "-c", subprocess.run(["mcweb", "cores"], capture_output=True, text=True, check=True).stdout.strip(), "nice", "-n", "10"]
+LIGHT = ["-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=240m"]
 env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS")}
 MADE = D / "fixtures"
 shutil.rmtree(MADE, ignore_errors=True)
@@ -73,7 +74,7 @@ for name, (mods, api, expected, unwanted) in SCENARIOS.items():
             jar.unlink()
     out = D / "boot.txt"
     with out.open("w") as log:
-        p = subprocess.Popen(CAP + [JAVA, "-XX:ActiveProcessorCount=1", "-Xmx1G", "-jar", "server.jar", "nogui"], cwd=D, env=env,
+        p = subprocess.Popen(CAP + [JAVA, "-XX:ActiveProcessorCount=1", *LIGHT, "-Xmx1G", "-jar", "server.jar", "nogui"], cwd=D, env=env,
             stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
     end = time.time() + 240
     while p.poll() is None and time.time() < end and "Done (" not in out.read_text(errors="replace"):
